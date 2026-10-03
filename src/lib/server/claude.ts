@@ -1,9 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 /*
-  One place for model choice. Claude Opus 5 by default; TRADEBRIDGE_MODEL can
-  switch to Sonnet 5 if on-stage latency needs it. Both take adaptive thinking
-  and `effort`, so the request shape doesn't change between them.
+  One place for model choice. Sonnet 5 by default, chosen for the stage: on
+  the real listing prompt it took ~9 s against Opus 5's 11.6-15.4 s, and it
+  passed the same never-guess-the-price check. TRADEBRIDGE_MODEL=claude-opus-5
+  switches back. Both take adaptive thinking and `effort`, so the request
+  shape doesn't change between them.
 */
 
 const ALLOWED_MODELS = ["claude-opus-5", "claude-sonnet-5"] as const;
@@ -13,7 +15,7 @@ export function modelId(): Model {
   const requested = process.env.TRADEBRIDGE_MODEL;
   return (ALLOWED_MODELS as readonly string[]).includes(requested ?? "")
     ? (requested as Model)
-    : "claude-opus-5";
+    : "claude-sonnet-5";
 }
 
 /**

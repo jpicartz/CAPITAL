@@ -35,20 +35,20 @@ dot on the shipping steps is the only sign; the audience won't notice it.
    (Optional: **En otro dispositivo** shows the QR handoff.) → **Ya lo publiqué**.
 10. Long-press the logo → **Simular una venta**. Tap the notification.
     The shipping guide is written in the background as soon as the item is posted
-    (about 25–35 s), so the time spent on the Facebook step covers it. Fire the
+    (about 20 s), so the time spent on the Facebook step covers it. Fire the
     sale sooner and the guide screen shows "Preparing…" until it lands.
 11. Walk 2–3 shipping steps: point at the **Fuente** chips (grounded in official
     seller help) and the label options. Finish with **Marcar como enviado**.
 
 ## Timing (measured 2026-10-03, real AI)
 
-| Call | Opus 5 (default) | Sonnet 5 |
+| Call | Sonnet 5 (default) | Opus 5 |
 |---|---|---|
-| Build the listing | 11.6–15.4 s | ~9 s |
-| Shipping guide (background) | 26–34 s | not measured |
+| Build the listing | 9.0–9.5 s | 11.6–15.4 s |
+| Shipping guide (background) | ~19 s | 26–34 s |
 
-The building screen narrates for ~5.5 s. To switch models, set
-`TRADEBRIDGE_MODEL=claude-sonnet-5` in `.env.local` and in Vercel, then restart / redeploy.
+The building screen narrates for ~5.5 s. To use Opus instead, set
+`TRADEBRIDGE_MODEL=claude-opus-5` in `.env.local` and in Vercel, then restart / redeploy.
 
 ## Before the pitch
 

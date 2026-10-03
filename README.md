@@ -23,8 +23,8 @@ npm run dev
 Without a key the app still works end to end: every AI call falls back to the saved
 results in `src/lib/demo.ts`.
 
-Optional: `TRADEBRIDGE_MODEL=claude-sonnet-5` switches from the default `claude-opus-5`
-if on-stage latency needs it.
+The default model is `claude-sonnet-5`, picked for on-stage speed (~9 s per listing
+vs 11.6–15.4 s on Opus 5). `TRADEBRIDGE_MODEL=claude-opus-5` switches to Opus.
 
 ## How it fits together
 
