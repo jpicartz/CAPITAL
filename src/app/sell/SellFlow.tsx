@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
-import { generateListing } from "@/lib/ai";
+import { demoListing, errorReason, generateListing } from "@/lib/ai";
 import { applyAnswer, readbackFor } from "@/lib/answers";
 import { useLang, useT } from "@/lib/i18n";
 import { preparePhoto, type PreparedPhoto } from "@/lib/image";
@@ -17,7 +17,7 @@ import { useDictation, useSpeechSupported } from "@/lib/speech";
 import { getState, newId, setState, useAppState } from "@/lib/store";
 import { isPlatformId, type PlatformId } from "@/lib/types";
 
-type Step = "photo" | "speak" | "building" | "review" | "where" | "posting";
+type Step = "photo" | "speak" | "building" | "failed" | "review" | "where" | "posting";
 
 export function SellFlow() {
   const router = useRouter();
@@ -32,20 +32,30 @@ export function SellFlow() {
   const [source, setSource] = useState<"ai" | "backup">("ai");
   const [listingId, setListingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<PlatformId[]>(preselected ? [preselected] : []);
+  const [failure, setFailure] = useState<unknown>(null);
 
   // Each step is a new screen; don't carry the last one's scroll position.
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [step]);
 
+  const show = (value: ListingDraft, from: "ai" | "backup") => {
+    setDraft(value);
+    setOriginal(value);
+    setSource(from);
+    setStep("review");
+  };
+
   const build = async () => {
     if (!photo) return;
     setStep("building");
-    const result = await generateListing(photo.upload, transcript, getState().profile);
-    setDraft(result.value);
-    setOriginal(result.value);
-    setSource(result.source);
-    setStep("review");
+    try {
+      const result = await generateListing(photo.upload, transcript, getState().profile);
+      show(result.value, result.source);
+    } catch (error) {
+      setFailure(error);
+      setStep("failed");
+    }
   };
 
   const approve = () => {
@@ -81,6 +91,7 @@ export function SellFlow() {
     photo: "/home",
     speak: () => setStep("photo"),
     building: undefined,
+    failed: () => setStep("speak"),
     review: () => setStep("speak"),
     where: undefined,
     posting: undefined,
@@ -101,6 +112,14 @@ export function SellFlow() {
         <SpeakStep photo={photo} transcript={transcript} onTranscript={setTranscript} onBuild={build} />
       )}
       {step === "building" && <BuildingStep platform={preselected} />}
+      {step === "failed" && (
+        <FailedStep
+          failure={failure}
+          onRetry={build}
+          onEdit={() => setStep("speak")}
+          onDemo={() => show(demoListing(), "backup")}
+        />
+      )}
       {step === "review" && draft && original && photo && (
         <ReviewStep photo={photo} draft={draft} original={original} source={source} onChange={setDraft} onApprove={approve} />
       )}
@@ -219,40 +238,47 @@ function SpeakStep({
 
   return (
     <section className="rise flex flex-1 flex-col">
-      <div className="mt-4 flex items-start gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-        <img src={photo.thumb} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
-        <div>
-          <h1 className="font-display text-[28px] font-semibold leading-tight text-deep">{t("speakTitle")}</h1>
-        </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+      <img src={photo.thumb} alt="" className="mt-4 aspect-[4/3] w-full rounded-3xl object-cover" />
+
+      <h1 className="mt-5 font-display text-[28px] font-semibold leading-tight text-deep">{t("speakTitle")}</h1>
+      <p className="mt-1 text-[16px] leading-relaxed text-muted">{t("speakSub")}</p>
+
+      {/* The description box: typed or dictated, the AI writes the copy from these words. */}
+      <div
+        className={`mt-4 rounded-3xl border-2 bg-card p-4 transition focus-within:border-teal ${listening ? "border-accent" : "border-line"}`}
+      >
+        <label htmlFor="description" className="flex items-baseline justify-between gap-2">
+          <span className="text-[15px] font-bold text-ink">{t("describeLabel")}</span>
+          <span className="text-right text-[12px] text-muted">{t("describeHint")}</span>
+        </label>
+        <textarea
+          id="description"
+          value={transcript}
+          onChange={(e) => onTranscript(e.target.value)}
+          placeholder={t("describePlaceholder")}
+          rows={6}
+          className="mt-2 w-full resize-none bg-transparent text-[17px] leading-relaxed text-ink outline-none placeholder:text-muted/70"
+        />
+        {supported ? (
+          <div className="mt-2 flex items-center justify-end gap-3">
+            {listening && <span className="text-[14px] font-semibold text-accent-ink">{t("listening")}</span>}
+            <button
+              type="button"
+              aria-pressed={listening}
+              onClick={() => (listening ? stop() : start(transcript))}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-bold text-white transition active:scale-95 ${listening ? "listening bg-accent" : "bg-deep"}`}
+            >
+              <Icon name={listening ? "stop" : "mic"} size={20} />
+              {listening ? t("stop") : t("dictate")}
+            </button>
+          </div>
+        ) : (
+          <p className="mt-2 text-[13px] leading-relaxed text-muted">{t("noSpeech")}</p>
+        )}
       </div>
-      <p className="mt-3 text-[16px] leading-relaxed text-muted">{t("speakSub")}</p>
 
-      {supported ? (
-        <div className="mt-7 flex flex-col items-center gap-3">
-          <MicButton
-            listening={listening}
-            label={listening ? t("tapToStop") : t("tapToTalk")}
-            onClick={() => (listening ? stop() : start(transcript))}
-            size={104}
-          />
-          <span className={`text-[16px] font-semibold ${listening ? "text-accent-ink" : "text-deep"}`}>
-            {listening ? t("listening") : t("tapToTalk")}
-          </span>
-        </div>
-      ) : (
-        <p className="mt-6 rounded-2xl bg-peach/70 p-3 text-[14px] leading-relaxed text-ink">{t("noSpeech")}</p>
-      )}
-
-      <textarea
-        value={transcript}
-        onChange={(e) => onTranscript(e.target.value)}
-        placeholder={t("typeHere")}
-        rows={5}
-        className="mt-6 w-full resize-none rounded-2xl border border-line bg-card p-4 text-[17px] leading-relaxed outline-none focus:border-teal"
-      />
-
-      <div className="mt-auto pt-6">
+      <div className="sticky bottom-0 -mx-4 mt-auto bg-gradient-to-t from-cream via-cream to-cream/0 px-4 pb-2 pt-6">
         <button
           type="button"
           className={btn.accent}
@@ -261,6 +287,43 @@ function SpeakStep({
         >
           <Icon name="checkCircle" size={22} />
           {t("buildListing")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function FailedStep({
+  failure,
+  onRetry,
+  onEdit,
+  onDemo,
+}: {
+  failure: unknown;
+  onRetry: () => void;
+  onEdit: () => void;
+  onDemo: () => void;
+}) {
+  const t = useT();
+  const lang = useLang();
+  return (
+    <section className="rise flex flex-1 flex-col justify-center gap-4 py-10">
+      <span className="grid size-16 place-items-center rounded-2xl bg-peach text-accent-ink">
+        <Icon name="close" size={30} />
+      </span>
+      <h1 className="font-display text-[28px] font-semibold leading-tight text-deep">{t("failTitle")}</h1>
+      <p className="text-[17px] leading-relaxed text-ink">{errorReason(failure, lang)}</p>
+      <p className="text-[15px] text-muted">{t("failSub")}</p>
+      <div className="mt-4 flex flex-col gap-3">
+        <button type="button" className={btn.primary} onClick={onRetry}>
+          {t("retry")}
+        </button>
+        <button type="button" className={`${btn.ghost} w-full`} onClick={onEdit}>
+          <Icon name="edit" size={18} />
+          {t("editDescription")}
+        </button>
+        <button type="button" className={`${btn.quiet} justify-center py-2`} onClick={onDemo}>
+          {t("useDemoExample")}
         </button>
       </div>
     </section>
@@ -382,7 +445,11 @@ function ReviewStep({
         </div>
       </Card>
 
-      {source === "backup" && !demoMode && <p className="mt-3 text-center text-[12px] text-muted">{t("usedBackup")}</p>}
+      {source === "backup" && !demoMode && (
+        <p className="mt-3 rounded-2xl bg-peach/70 px-3 py-2 text-center text-[13px] font-semibold text-accent-ink">
+          {t("usedBackup")}
+        </p>
+      )}
 
       <div className="sticky bottom-0 -mx-4 mt-auto bg-gradient-to-t from-cream via-cream to-cream/0 px-4 pb-2 pt-6">
         <button type="button" className={btn.primary} disabled={blocked} onClick={onApprove}>

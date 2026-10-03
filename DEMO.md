@@ -13,18 +13,20 @@
 - **Script**: what to say so the offline backup matches.
 - **Reset everything**: wipes listings and profile; keeps the saved backup.
 
-If the AI fails or the network drops, the app silently uses the backup. A tiny grey
-dot on the shipping steps is the only sign; the audience won't notice it.
+If the AI fails or the network drops, the app retries once, then says so and offers
+**Try again** or **Use the demo example**. It never silently swaps in the example,
+because the example is one specific leather bag. For a pitch with shaky wifi, turn on
+**Offline demo mode** beforehand and stick to the bag script.
 
 ## Script (~2.5 min)
 
 1. Home screen, profile already set up (or show 1–2 onboarding steps, then **Usar perfil de demo**).
 2. Tap the **Shopify** tile → take a photo of the bag.
-3. Tap the mic and say (no price, on purpose):
+3. Tap **Dictar** in the description box and say (no price, on purpose), or type it:
    > Es un bolso de cuero que hago yo a mano en mi taller de Montevideo. Es de cuero
    > vacuno con curtido vegetal, color coñac, con correa larga regulable y hebilla de
    > bronce. Mide más o menos treinta por veinticinco centímetros. Tengo tres disponibles.
-4. **Crear mi anuncio**: the four agents narrate while it builds.
+4. **Escribir mi anuncio**: the four agents narrate while it builds.
 5. The listing appears, and **it asks for the price instead of inventing one**. Say
    "cuatro mil quinientos pesos" → **Guardar**.
 6. **Escucharlo en voz alta**: the read-back in Spanish.

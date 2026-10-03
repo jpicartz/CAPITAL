@@ -7,10 +7,14 @@ import { getState } from "./store";
 import type { Listing, Profile, Sale } from "./types";
 
 /*
-  Client side of the AI calls. Every call has the same contract: it always
-  resolves with something showable. Demo mode skips the network; any failure
-  (no wifi, timeout, API error) falls back to the saved backup, and the caller
-  is told which one it got so the presenter can see it, discreetly.
+  Client side of the AI calls.
+
+  Demo mode skips the network on purpose and returns the saved example (the
+  stage safety net). Otherwise a call is tried twice and, if it still fails,
+  throws an AiError so the screen can say so and offer "try again" or "use
+  the demo example". It never silently swaps in the example: that example is
+  one specific leather bag, and showing it for someone else's product is
+  worse than an honest error.
 */
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -21,9 +25,41 @@ export interface Result<T> {
   ms: number;
 }
 
-async function withFallback<T>(
+export class AiError extends Error {
+  /** HTTP status, or null when the request never got an answer (offline, timeout). */
+  constructor(
+    readonly status: number | null,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function postJson<T>(url: string, body: unknown, signal: AbortSignal): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch {
+    throw new AiError(null, signal.aborted ? "timeout" : "offline");
+  }
+  if (!res.ok) {
+    const detail = await res
+      .json()
+      .then((j: { error?: string }) => j.error ?? "")
+      .catch(() => "");
+    throw new AiError(res.status, detail || `HTTP ${res.status}`);
+  }
+  return (await res.json()) as T;
+}
+
+async function run<T>(
   call: (signal: AbortSignal) => Promise<T>,
-  backup: T,
+  demo: T,
   { timeoutMs, minMs }: { timeoutMs: number; minMs: number },
 ): Promise<Result<T>> {
   const started = Date.now();
@@ -34,41 +70,44 @@ async function withFallback<T>(
     return { value, source, ms: Date.now() - started };
   };
 
-  if (getState().demo.demoMode) return finish(backup, "backup");
+  if (getState().demo.demoMode) return finish(demo, "backup");
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await finish(await call(controller.signal), "ai");
-  } catch (error) {
-    console.warn("AI call failed, using backup:", error);
-    return finish(backup, "backup");
-  } finally {
-    clearTimeout(timer);
+  let lastError: AiError = new AiError(null, "offline");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await finish(await call(controller.signal), "ai");
+    } catch (error) {
+      lastError = error instanceof AiError ? error : new AiError(null, String(error));
+      console.warn(`AI call failed (attempt ${attempt}):`, lastError.status, lastError.message);
+      // A 4xx won't change on retry (bad input, refused, blocked origin).
+      if (lastError.status !== null && lastError.status < 500) break;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastError;
 }
 
-async function postJson<T>(url: string, body: unknown, signal: AbortSignal): Promise<T> {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal,
-  });
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
-  return (await res.json()) as T;
+/** The saved example: the rehearsal backup if one was saved, else the built-in leather bag. */
+export function demoListing(): ListingDraft {
+  return getState().demo.backupListing ?? GOLDEN_LISTING;
 }
 
-export function generateListing(photo: string, transcript: string, profile: Profile | null) {
-  const backup = getState().demo.backupListing ?? GOLDEN_LISTING;
-  return withFallback(
+export function demoGuide(): ShipGuide {
+  return getState().demo.backupGuide ?? GOLDEN_GUIDE;
+}
+
+export function generateListing(photo: string, description: string, profile: Profile | null) {
+  return run(
     async (signal) =>
       (
         await postJson<{ draft: ListingDraft }>(
           "/api/listing",
           {
             image: base64Of(photo),
-            transcript,
+            transcript: description,
             profile: profile && {
               businessName: profile.businessName,
               businessType: profile.businessType,
@@ -79,15 +118,14 @@ export function generateListing(photo: string, transcript: string, profile: Prof
           signal,
         )
       ).draft,
-    backup,
+    demoListing(),
     { timeoutMs: 45_000, minMs: 4_500 },
   );
 }
 
 export function generateShipGuide(listing: Listing, sale: Sale, profile: Profile | null) {
-  const backup = getState().demo.backupGuide ?? GOLDEN_GUIDE;
   const details = listing.draft.attributes.map((a) => `${a.key}: ${a.en}`).join("; ");
-  return withFallback(
+  return run(
     async (signal) =>
       (
         await postJson<{ guide: ShipGuide }>(
@@ -101,7 +139,17 @@ export function generateShipGuide(listing: Listing, sale: Sale, profile: Profile
           signal,
         )
       ).guide,
-    backup,
-    { timeoutMs: 45_000, minMs: 1_200 },
+    demoGuide(),
+    { timeoutMs: 60_000, minMs: 1_200 },
   );
+}
+
+/** A short, plain reason for the error screen. */
+export function errorReason(error: unknown, lang: "es" | "en"): string {
+  const e = error instanceof AiError ? error : new AiError(null, "offline");
+  const es = lang === "es";
+  if (e.status === null) return e.message === "timeout" ? (es ? "La IA tardó demasiado." : "The AI took too long.") : es ? "No hay conexión a internet." : "No internet connection.";
+  if (e.message === "AI not configured") return es ? "Falta la clave de la IA en el servidor." : "The server has no AI key set.";
+  if (e.status === 429 || e.status === 503) return es ? "La IA está ocupada en este momento." : "The AI is busy right now.";
+  return es ? "La IA no pudo responder." : "The AI couldn't respond.";
 }

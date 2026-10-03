@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { Card, CopyButton, ListenButton, PlatformMark, Screen, StepDots, TopBar, btn } from "@/components/ui";
 import { ensureShipGuide } from "@/lib/actions";
+import { AiError, demoGuide, errorReason } from "@/lib/ai";
 import { demoRates } from "@/lib/demo";
 import { useLang, useT } from "@/lib/i18n";
 import { articleById } from "@/lib/knowledge";
@@ -60,6 +61,8 @@ export default function ShipPage() {
         <Shipped />
       ) : listing.shipGuide ? (
         <Wizard listing={listing} guide={listing.shipGuide} />
+      ) : listing.shipGuideError ? (
+        <GuideFailed listing={listing} />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
           <span className="size-10 animate-spin rounded-full border-4 border-teal border-t-transparent" />
@@ -219,6 +222,30 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
           </button>
         )}
       </div>
+    </section>
+  );
+}
+
+function GuideFailed({ listing }: { listing: Listing }) {
+  const t = useT();
+  const lang = useLang();
+  const { status, message } = listing.shipGuideError!;
+  return (
+    <section className="rise flex flex-1 flex-col justify-center gap-4 py-10">
+      <h2 className="font-display text-[26px] font-semibold leading-tight text-deep">{t("guideFailTitle")}</h2>
+      <p className="text-[17px] leading-relaxed text-ink">{errorReason(new AiError(status, message), lang)}</p>
+      <button type="button" className={`${btn.primary} mt-2`} onClick={() => void ensureShipGuide(listing.id)}>
+        {t("retry")}
+      </button>
+      <button
+        type="button"
+        className={`${btn.quiet} justify-center py-2`}
+        onClick={() =>
+          updateListing(listing.id, (l) => ({ ...l, shipGuide: demoGuide(), shipGuideSource: "backup", shipGuideError: undefined }))
+        }
+      >
+        {t("useDemoGuide")}
+      </button>
     </section>
   );
 }

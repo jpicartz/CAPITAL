@@ -1,6 +1,6 @@
 "use client";
 
-import { generateShipGuide } from "./ai";
+import { AiError, generateShipGuide } from "./ai";
 import { demoSale } from "./demo";
 import { getState, setState, updateListing } from "./store";
 import { PLATFORM_IDS, type Listing, type PlatformId } from "./types";
@@ -36,10 +36,18 @@ export async function prefetchShipGuide(listingId: string) {
     updateListing(listingId, (l) => {
       // If the sale already fired while this ran, hand the guide straight over.
       if (l.sale?.platform === platform && !l.shipGuide) {
-        return { ...l, shipGuide: result.value, shipGuideSource: result.source };
+        return { ...l, shipGuide: result.value, shipGuideSource: result.source, shipGuideError: undefined };
       }
       return { ...l, shipGuidePrefetch: { platform, guide: result.value, source: result.source } };
     });
+  } catch {
+    // Quietly: this was only a head start. If the sale already fired and is
+    // waiting on us, ensureShipGuide below takes over.
+    const current = getState().listings.find((l) => l.id === listingId);
+    if (current?.sale?.platform === platform && !current.shipGuide) {
+      guidesInFlight.delete(key);
+      void ensureShipGuide(listingId);
+    }
   } finally {
     guidesInFlight.delete(key);
   }
@@ -52,9 +60,13 @@ export async function ensureShipGuide(listingId: string) {
   // A prefetch for this store is already running; it delivers on finish.
   if (guidesInFlight.has(listingId) || guidesInFlight.has(`${listingId}:${listing.sale.platform}`)) return;
   guidesInFlight.add(listingId);
+  updateListing(listingId, (l) => ({ ...l, shipGuideError: undefined }));
   try {
     const result = await generateShipGuide(listing, listing.sale, getState().profile);
     updateListing(listingId, (l) => ({ ...l, shipGuide: result.value, shipGuideSource: result.source }));
+  } catch (error) {
+    const e = error instanceof AiError ? error : new AiError(null, String(error));
+    updateListing(listingId, (l) => ({ ...l, shipGuideError: { status: e.status, message: e.message } }));
   } finally {
     guidesInFlight.delete(listingId);
   }
@@ -78,6 +90,7 @@ export function simulateSale(): string | null {
     platforms: { ...l.platforms, [platform]: "sold" },
     shipGuide: ready?.guide,
     shipGuideSource: ready?.source,
+    shipGuideError: undefined,
     shipStep: 0,
   }));
   setState((s) => ({ ...s, notification: listing.id }));

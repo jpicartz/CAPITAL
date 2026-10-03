@@ -58,6 +58,8 @@ export interface Listing {
   shipGuideSource?: "ai" | "backup";
   /** Written right after posting, so the guide is instant when the sale fires. */
   shipGuidePrefetch?: { platform: PlatformId; guide: ShipGuide; source: "ai" | "backup" };
+  /** Set when writing the guide failed at sale time; the ship screen offers a retry. */
+  shipGuideError?: { status: number | null; message: string };
   shipStep?: number;
 }
 
