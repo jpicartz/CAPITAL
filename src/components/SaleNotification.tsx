@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-import { useLang, useT } from "@/lib/i18n";
+import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { platformMeta } from "@/lib/platforms";
 import { setState, useAppState } from "@/lib/store";
 
@@ -65,7 +65,7 @@ export function SaleNotification() {
           <PlatformMark id={sale.platform} size={44} />
           <span className="min-w-0">
             <span className="block text-[16px] font-bold leading-snug">
-              {t("soldTitle", { item: listing.draft.item_name[lang] })}
+              {t("soldTitle", { item: lowerFirst(listing.draft.item_name[lang]) })}
             </span>
             <span className="block text-[13px] leading-snug text-teal-soft">
               {t("soldSub", { platform: platformMeta(sale.platform).name, order: sale.orderNumber, city: sale.buyerCity })}

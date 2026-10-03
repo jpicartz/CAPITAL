@@ -45,13 +45,6 @@ export function parsePrice(text: string, profile: Profile | null): { amount: num
   return { amount, currency: currencyFor(text, profile) };
 }
 
-const FIELD_TO_ATTRIBUTE: Record<Exclude<MissingField, "price">, ListingDraft["attributes"][number]["key"]> = {
-  dimensions: "dimensions",
-  material: "material",
-  quantity: "quantity",
-  condition: "condition",
-};
-
 /** Apply one answer. Returns null if a price answer had no number in it. */
 export function applyAnswer(
   draft: ListingDraft,
@@ -68,8 +61,9 @@ export function applyAnswer(
     return price ? { ...draft, price, missing } : null;
   }
 
-  const key = FIELD_TO_ATTRIBUTE[field];
-  const attributes = [...draft.attributes.filter((a) => a.key !== key), { key, es: text, en: text }];
+  // Missing-field names match attribute keys (dimensions, material, ...), and
+  // anything off-list still lands as its own attribute rather than vanishing.
+  const attributes = [...draft.attributes.filter((a) => a.key !== field), { key: field, es: text, en: text }];
   return { ...draft, attributes, missing };
 }
 
@@ -78,7 +72,8 @@ export function applyAnswer(
  * read back the finished listing instead.
  */
 export function readbackFor(draft: ListingDraft, original: ListingDraft, lang: Lang, price: string | null): string {
-  if (draft.missing.length > 0 || original.missing.length === 0) return draft.readback[lang];
+  // Untouched since the AI wrote it: its own read-back is still accurate.
+  if (draft.missing.length === original.missing.length) return draft.readback[lang];
   const tail =
     lang === "es"
       ? `${price ? `El precio es ${price}. ` : ""}¿Lo publicamos?`

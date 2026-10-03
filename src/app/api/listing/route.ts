@@ -1,6 +1,6 @@
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
-import { ListingDraftSchema } from "@/lib/schema";
+import { ListingDraftSchema, normalizeDraft } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
 import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
 
@@ -28,7 +28,7 @@ Rules that matter more than polish:
 - Write warmly and plainly, the way a good shop assistant talks. No hype, no emoji, no exclamation marks.
 - Every bilingual field needs natural Spanish (neutral Latin American, addressing the owner as "tú") and natural English. Translate meaning, not word for word.
 - "readback" is spoken aloud to the owner by a phone voice. Write it as speech: start with what the listing says, end by naming what is still missing. No lists, no symbols.
-- Ask at most two questions in "missing", most important first. Price comes first when it is missing.
+- Ask at most two questions in "missing", most important first. Price comes first when it is missing. Approximate measurements or quantities the owner gave count as given; do not ask for more precision.
 - tags_en: buyer search phrases a shopper would actually type, lowercase, under 20 characters each.`;
 
 export async function POST(request: Request) {
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
     }
 
     return Response.json(
-      { draft: response.parsed_output, model: response.model, ms: Date.now() - started },
+      { draft: normalizeDraft(response.parsed_output), model: response.model, ms: Date.now() - started },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

@@ -2,7 +2,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
 import { articlesFor } from "@/lib/knowledge";
 import { platformMeta } from "@/lib/platforms";
-import { ShipGuideSchema } from "@/lib/schema";
+import { ShipGuideSchema, normalizeGuide } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
 import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
 import { isPlatformId } from "@/lib/types";
@@ -30,7 +30,9 @@ Return exactly six steps, in this order and with these kinds: pack, measure, lab
 - message: telling the buyer it is on its way (the app shows the drafted message separately).
 - confirm: marking the order shipped / adding tracking on this platform.
 
-For each step, list in source_ids the IDs of the articles it relies on (only IDs from the list). The checklist items should be physical, concrete actions. Spanish is neutral Latin American addressing the owner as "tú". buyer_message is written in the buyer's language first (the "es" or "en" field matching the buyer), and both fields must be filled.`;
+For each step, list in source_ids the IDs of the articles it relies on (only IDs from the list). Keep it short: detail is one or two sentences, and the checklist has 2-4 physical, concrete actions.
+
+safety_tip is about protecting the seller from buyer scams or mistakes (for example: only ship to the address on the order, keep proof of drop-off), not about packing. Spanish is neutral Latin American addressing the owner as "tú". buyer_message is written in the buyer's language first (the "es" or "en" field matching the buyer), and both fields must be filled.`;
 
 export async function POST(request: Request) {
   if (!requestAllowed(request)) return fail(403, "Forbidden origin");
@@ -87,11 +89,11 @@ export async function POST(request: Request) {
     });
 
     if (response.stop_reason === "refusal") return fail(422, "The AI declined this request");
-    const guide = response.parsed_output;
-    if (response.stop_reason === "max_tokens" || !guide) {
+    if (response.stop_reason === "max_tokens" || !response.parsed_output) {
       console.error("Ship guide output incomplete:", response.stop_reason);
       return fail(502, "The AI response was incomplete");
     }
+    const guide = normalizeGuide(response.parsed_output);
 
     // A citation must point at an article we actually gave it.
     for (const step of guide.steps) {

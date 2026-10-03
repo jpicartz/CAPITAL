@@ -87,6 +87,8 @@ const en = {
   missingWhy: "We never guess this for you.",
   answerVoice: "Answer with your voice",
   answerType: "Type the answer",
+  skip: "Skip",
+  questionOf: "{n} of {total}",
   save: "Save",
   price: "Price",
   priceMissing: "Not set",
@@ -246,6 +248,8 @@ const es: Record<Key, string> = {
   missingWhy: "Esto nunca lo adivinamos por ti.",
   answerVoice: "Responder con tu voz",
   answerType: "Escribir la respuesta",
+  skip: "Saltar",
+  questionOf: "{n} de {total}",
   save: "Guardar",
   price: "Precio",
   priceMissing: "Sin definir",
@@ -345,6 +349,11 @@ export function useLang(): Lang {
 export function useT(): T {
   const lang = useLang();
   return (key, vars) => translate(lang, key, vars);
+}
+
+/** "Handmade leather bag" -> "handmade leather bag", for use mid-sentence. */
+export function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
 export function setUiLang(lang: Lang) {

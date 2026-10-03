@@ -56,6 +56,8 @@ export interface Listing {
   sale?: Sale;
   shipGuide?: ShipGuide;
   shipGuideSource?: "ai" | "backup";
+  /** Written right after posting, so the guide is instant when the sale fires. */
+  shipGuidePrefetch?: { platform: PlatformId; guide: ShipGuide; source: "ai" | "backup" };
   shipStep?: number;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { prefetchShipGuide } from "./actions";
 import { platformMeta } from "./platforms";
 import { updateListing } from "./store";
 import type { PlatformId } from "./types";
@@ -18,8 +19,10 @@ export function publishTo(listingId: string, platforms: PlatformId[]) {
     }
     return { ...l, platforms: next };
   });
+  void prefetchShipGuide(listingId);
 }
 
 export function markGuidedDone(listingId: string, platform: PlatformId) {
   updateListing(listingId, (l) => ({ ...l, platforms: { ...l.platforms, [platform]: "listed" } }));
+  void prefetchShipGuide(listingId);
 }

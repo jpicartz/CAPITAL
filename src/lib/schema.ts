@@ -7,6 +7,12 @@ import { z } from "zod";
 
   Every human-facing string is bilingual so the owner can flip the whole
   screen between Spanish and English without another AI call.
+
+  The "one of" fields are plain strings on purpose. The SDK's zod helper
+  turns z.enum into description text rather than a JSON-schema enum, so the
+  API only enforces "string" and a strict client-side enum then rejected the
+  whole listing over one unexpected label. Accept any string here; the
+  normalize functions below and the screens handle values outside the list.
 */
 
 const Bilingual = z.object({
@@ -41,7 +47,7 @@ export const ListingDraftSchema = z.object({
   attributes: z
     .array(
       z.object({
-        key: z.enum(ATTRIBUTE_KEYS),
+        key: z.string().describe(`One of: ${ATTRIBUTE_KEYS.join(", ")}`),
         es: z.string(),
         en: z.string(),
       }),
@@ -56,7 +62,7 @@ export const ListingDraftSchema = z.object({
   missing: z
     .array(
       z.object({
-        field: z.enum(MISSING_FIELDS),
+        field: z.string().describe(`One of: ${MISSING_FIELDS.join(", ")}`),
         question: Bilingual.describe("A short, friendly question to the owner"),
       }),
     )
@@ -66,15 +72,14 @@ export const ListingDraftSchema = z.object({
 });
 
 export type ListingDraft = z.infer<typeof ListingDraftSchema>;
-export type AttributeKey = (typeof ATTRIBUTE_KEYS)[number];
-export type MissingField = (typeof MISSING_FIELDS)[number];
+export type MissingField = string;
 
 export const STEP_KINDS = ["pack", "measure", "label", "dropoff", "message", "confirm"] as const;
 
 export const ShipGuideSchema = z.object({
   steps: z.array(
     z.object({
-      kind: z.enum(STEP_KINDS),
+      kind: z.string().describe(`One of: ${STEP_KINDS.join(", ")}`),
       title: Bilingual,
       detail: Bilingual.describe("1-3 short sentences, plain language"),
       checklist: z.array(Bilingual).describe("2-5 concrete items"),
@@ -87,3 +92,26 @@ export const ShipGuideSchema = z.object({
 
 export type ShipGuide = z.infer<typeof ShipGuideSchema>;
 export type StepKind = (typeof STEP_KINDS)[number];
+
+const lower = (value: string) => value.trim().toLowerCase().replace(/[\s-]+/g, "_");
+
+/** Lowercase the keys the screens look up, so "Material" still finds material. */
+export function normalizeDraft(draft: ListingDraft): ListingDraft {
+  return {
+    ...draft,
+    attributes: draft.attributes.map((a) => ({ ...a, key: lower(a.key) })),
+    missing: draft.missing.map((m) => ({ ...m, field: lower(m.field) })),
+  };
+}
+
+/** The guide must be the six steps in order; an off-list kind takes its slot's kind. */
+export function normalizeGuide(guide: ShipGuide): ShipGuide {
+  return {
+    ...guide,
+    steps: guide.steps.map((step, i) => {
+      const kind = lower(step.kind);
+      const known = (STEP_KINDS as readonly string[]).includes(kind);
+      return { ...step, kind: known ? kind : (STEP_KINDS[i] ?? "pack") };
+    }),
+  };
+}

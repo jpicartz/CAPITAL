@@ -106,7 +106,7 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
       <div key={index} className="rise mt-5 flex flex-col gap-4">
         <div className="flex items-start gap-3">
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-white">
-            <Icon name={STEP_ICON[step.kind]} size={28} />
+            <Icon name={STEP_ICON[step.kind as StepKind] ?? "pack"} size={28} />
           </span>
           <h2 className="font-display text-[26px] font-semibold leading-tight text-deep">{step.title[lang]}</h2>
         </div>

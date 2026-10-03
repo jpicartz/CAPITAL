@@ -334,6 +334,8 @@ function ReviewStep({
   const demoMode = useAppState((s) => s.demo.demoMode);
   const price = formatPrice(draft, lang);
   const question = draft.missing[0];
+  // Only a missing price blocks posting; other questions can be skipped.
+  const blocked = draft.missing.some((m) => m.field === "price");
   const tags = lang === "es" ? draft.tags_es : draft.tags_en;
 
   return (
@@ -352,7 +354,9 @@ function ReviewStep({
         </div>
       </Card>
 
-      {question && <QuestionCard key={question.field} draft={draft} onChange={onChange} />}
+      {question && (
+        <QuestionCard key={question.field} draft={draft} total={original.missing.length} onChange={onChange} />
+      )}
 
       <div className="mt-4">
         <ListenButton text={readbackFor(draft, original, lang, price)} lang={lang} label={t("readback")} />
@@ -381,9 +385,9 @@ function ReviewStep({
       {source === "backup" && !demoMode && <p className="mt-3 text-center text-[12px] text-muted">{t("usedBackup")}</p>}
 
       <div className="sticky bottom-0 -mx-4 mt-auto bg-gradient-to-t from-cream via-cream to-cream/0 px-4 pb-2 pt-6">
-        <button type="button" className={btn.primary} disabled={Boolean(question)} onClick={onApprove}>
+        <button type="button" className={btn.primary} disabled={blocked} onClick={onApprove}>
           <Icon name="check" size={22} strokeWidth={2.5} />
-          {question ? t("fixFirst") : t("looksGood")}
+          {blocked ? t("fixFirst") : t("looksGood")}
         </button>
       </div>
     </section>
@@ -391,7 +395,15 @@ function ReviewStep({
 }
 
 /** The guardrail, on screen: the AI asks instead of guessing. */
-function QuestionCard({ draft, onChange }: { draft: ListingDraft; onChange: (d: ListingDraft) => void }) {
+function QuestionCard({
+  draft,
+  total,
+  onChange,
+}: {
+  draft: ListingDraft;
+  total: number;
+  onChange: (d: ListingDraft) => void;
+}) {
   const t = useT();
   const lang = useLang();
   const profile = useAppState((s) => s.profile);
@@ -413,7 +425,14 @@ function QuestionCard({ draft, onChange }: { draft: ListingDraft; onChange: (d: 
 
   return (
     <div className="rise mt-4 rounded-3xl border-2 border-accent/50 bg-peach/60 p-4">
-      <p className="text-[13px] font-bold uppercase tracking-wide text-accent-ink">{t("missingTitle")}</p>
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] font-bold uppercase tracking-wide text-accent-ink">{t("missingTitle")}</p>
+        {total > 1 && (
+          <span className="text-[12px] font-semibold text-muted">
+            {t("questionOf", { n: total - draft.missing.length + 1, total })}
+          </span>
+        )}
+      </div>
       <p className="mt-1 font-display text-[22px] font-semibold leading-snug text-deep">{question.question[lang]}</p>
       <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
         <Icon name="shield" size={14} />
@@ -447,14 +466,25 @@ function QuestionCard({ draft, onChange }: { draft: ListingDraft; onChange: (d: 
           className={`min-w-0 flex-1 rounded-2xl border bg-card px-4 py-3.5 text-[18px] outline-none focus:border-teal ${invalid ? "border-accent" : "border-line"}`}
         />
       </div>
-      <button
-        type="button"
-        className={`${btn.primary} mt-3`}
-        disabled={!answer.trim() || listening}
-        onClick={() => submit(answer)}
-      >
-        {t("save")}
-      </button>
+      <div className="mt-3 flex gap-2">
+        {question.field !== "price" && (
+          <button
+            type="button"
+            className={`${btn.ghost} flex-1`}
+            onClick={() => onChange({ ...draft, missing: draft.missing.filter((m) => m.field !== question.field) })}
+          >
+            {t("skip")}
+          </button>
+        )}
+        <button
+          type="button"
+          className={`${btn.primary} flex-[2]`}
+          disabled={!answer.trim() || listening}
+          onClick={() => submit(answer)}
+        >
+          {t("save")}
+        </button>
+      </div>
     </div>
   );
 }

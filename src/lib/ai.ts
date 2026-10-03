@@ -4,7 +4,7 @@ import { GOLDEN_GUIDE, GOLDEN_LISTING } from "./demo";
 import { base64Of } from "./image";
 import type { ListingDraft, ShipGuide } from "./schema";
 import { getState } from "./store";
-import type { Listing, Profile } from "./types";
+import type { Listing, Profile, Sale } from "./types";
 
 /*
   Client side of the AI calls. Every call has the same contract: it always
@@ -84,9 +84,8 @@ export function generateListing(photo: string, transcript: string, profile: Prof
   );
 }
 
-export function generateShipGuide(listing: Listing, profile: Profile | null) {
+export function generateShipGuide(listing: Listing, sale: Sale, profile: Profile | null) {
   const backup = getState().demo.backupGuide ?? GOLDEN_GUIDE;
-  const sale = listing.sale!;
   const details = listing.draft.attributes.map((a) => `${a.key}: ${a.en}`).join("; ");
   return withFallback(
     async (signal) =>

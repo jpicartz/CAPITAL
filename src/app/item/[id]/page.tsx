@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { Card, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
-import { useLang, useT } from "@/lib/i18n";
+import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
 import { publishTo } from "@/lib/publish";
 import { useAppState, useHydrated } from "@/lib/store";
@@ -60,7 +60,7 @@ export default function ItemPage() {
       {sale && !shipped && (
         <div className="rise mt-5 rounded-3xl bg-deep p-4 text-cream">
           <p className="font-display text-[22px] font-semibold">
-            {t("soldTitle", { item: listing.draft.item_name[lang] })}
+            {t("soldTitle", { item: lowerFirst(listing.draft.item_name[lang]) })}
           </p>
           <p className="mt-1 text-[14px] text-teal-soft">
             {t("soldSub", { platform: platformMeta(sale.platform).name, order: sale.orderNumber, city: sale.buyerCity })}
