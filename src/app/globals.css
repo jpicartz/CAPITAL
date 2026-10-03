@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/*
+  Palette lifted from the pitch deck so the app and the slides read as one
+  product: deep teal ink, a brighter teal for action, the orange accent, and
+  the warm cream page.
+*/
+:root {
+  --cream: #faf5ec;
+  --sand: #e9dfcc;
+  --peach: #f6e3d0;
+  --ink: #1f2d33;
+  --muted: #5e6b70;
+  --deep: #0b3c49;
+  --teal: #138a8a;
+  --teal-soft: #c9d8db;
+  --accent: #e8853d;
+  --accent-ink: #b85e1c;
+  --ok: #2f7d4f;
+  --card: #ffffff;
+  --line: #e4dccd;
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-sand: var(--sand);
+  --color-peach: var(--peach);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-deep: var(--deep);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+html {
+  background: var(--deep);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* iOS zooms the page when an input under 16px gets focus. */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-120%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(232 133 61 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 26px rgb(232 133 61 / 0);
+  }
+}
+
+.rise {
+  animation: rise 0.35s ease-out both;
+}
+
+.drop-in {
+  animation: drop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.listening {
+  animation: pulse-ring 1.2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .drop-in,
+  .listening {
+    animation: none;
+  }
+}

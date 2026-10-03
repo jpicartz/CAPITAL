@@ -1,0 +1,78 @@
+import type { ListingDraft, ShipGuide } from "./schema";
+
+export type Lang = "es" | "en";
+
+export const PLATFORM_IDS = [
+  "shopify",
+  "facebook",
+  "etsy",
+  "ebay",
+  "mercadolibre",
+  "whatnot",
+] as const;
+
+export type PlatformId = (typeof PLATFORM_IDS)[number];
+
+export function isPlatformId(value: unknown): value is PlatformId {
+  return typeof value === "string" && (PLATFORM_IDS as readonly string[]).includes(value);
+}
+
+export interface Profile {
+  name: string;
+  email: string;
+  businessName: string;
+  businessType: string;
+  location: string;
+  language: Lang;
+}
+
+/**
+ * "listed" covers both publish styles: a connected store got its draft, or the
+ * owner finished the guided copy-and-paste. Nothing actually leaves the app.
+ */
+export type PlatformStatus = "guided" | "listed" | "sold" | "shipped";
+
+export interface Sale {
+  platform: PlatformId;
+  orderNumber: string;
+  buyerName: string;
+  buyerCity: string;
+  buyerCountry: string;
+  soldAt: number;
+}
+
+export interface Listing {
+  id: string;
+  createdAt: number;
+  photo: string; // small JPEG data URL, kept for display only
+  transcript: string;
+  draft: ListingDraft;
+  /** The AI's draft before the owner answered questions; what "save as backup" keeps. */
+  originalDraft: ListingDraft;
+  draftSource: "ai" | "backup";
+  platforms: Partial<Record<PlatformId, PlatformStatus>>;
+  /** Fields copied so far in guided setup, per platform. */
+  guidedCopied: Partial<Record<PlatformId, string[]>>;
+  sale?: Sale;
+  shipGuide?: ShipGuide;
+  shipGuideSource?: "ai" | "backup";
+  shipStep?: number;
+}
+
+export interface DemoSettings {
+  /** Skip the network entirely and use the saved results. */
+  demoMode: boolean;
+  /** Last real AI results, saved during rehearsal to use as the safety net. */
+  backupListing?: ListingDraft;
+  backupGuide?: ShipGuide;
+}
+
+export interface AppState {
+  version: 1;
+  profile: Profile | null;
+  uiLang: Lang;
+  listings: Listing[];
+  demo: DemoSettings;
+  /** Listing whose sale notification is currently showing. */
+  notification: string | null;
+}

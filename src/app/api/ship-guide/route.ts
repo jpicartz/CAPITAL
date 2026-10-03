@@ -1,0 +1,109 @@
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+
+import { articlesFor } from "@/lib/knowledge";
+import { platformMeta } from "@/lib/platforms";
+import { ShipGuideSchema } from "@/lib/schema";
+import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
+import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { isPlatformId } from "@/lib/types";
+
+/**
+ * The fulfillment guide: a sold item -> step-by-step shipping instructions,
+ * grounded in the platform's own seller-help articles (lib/knowledge.ts).
+ */
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const MAX_BODY_BYTES = 8 * 1024;
+
+const SYSTEM = `You are the fulfillment guide inside TradeBridge. An owner who has never shipped an online order just made a sale. Walk them through shipping it, one small step at a time, in plain words a first-time seller understands.
+
+Ground every instruction in the reference articles provided. They are summaries of the platform's official seller help. If an article says a feature is only available in certain countries and the owner is elsewhere, say what to do instead (for example: buy postage from a local carrier, then add the tracking number). Do not state platform rules, deadlines or prices that are not in the articles. Never quote shipping prices.
+
+Return exactly six steps, in this order and with these kinds: pack, measure, label, dropoff, message, confirm.
+- pack: protect this specific item, based on what it is made of.
+- measure: weigh and measure the packed box, and why it matters for the label.
+- label: how to get the label on this platform from the owner's country.
+- dropoff: where to take the package and any deadline the articles state.
+- message: telling the buyer it is on its way (the app shows the drafted message separately).
+- confirm: marking the order shipped / adding tracking on this platform.
+
+For each step, list in source_ids the IDs of the articles it relies on (only IDs from the list). The checklist items should be physical, concrete actions. Spanish is neutral Latin American addressing the owner as "tú". buyer_message is written in the buyer's language first (the "es" or "en" field matching the buyer), and both fields must be filled.`;
+
+export async function POST(request: Request) {
+  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
+  if (rateLimited(request, 12)) return fail(429, "Too many requests");
+
+  const body = await readJson(request, MAX_BODY_BYTES);
+  if (body instanceof Response) return body;
+  const { platform, item, sale, profile } = (body ?? {}) as Record<string, unknown>;
+
+  if (!isPlatformId(platform)) return fail(400, "Unknown platform");
+  const i = (item ?? {}) as Record<string, unknown>;
+  const s = (sale ?? {}) as Record<string, unknown>;
+  const p = (profile ?? {}) as Record<string, unknown>;
+
+  const articles = articlesFor(platform);
+  const knownIds = new Set(articles.map((a) => a.id));
+  const reference = articles
+    .map((a) => `<article id="${a.id}" title="${a.title}">\n${a.summary}\n</article>`)
+    .join("\n\n");
+
+  const facts = [
+    `Platform: ${platformMeta(platform).name}`,
+    `Item: ${cleanText(i.name, 120)}`,
+    `What it's made of / details: ${cleanText(i.details, 400) || "not stated"}`,
+    `Owner's location: ${cleanText(p.location, 80) || "unknown"}`,
+    `Buyer: ${cleanText(s.buyerName, 60)}, ${cleanText(s.buyerCity, 60)}, ${cleanText(s.buyerCountry, 60)}`,
+    `Order number: ${cleanText(s.orderNumber, 20)}`,
+    `Owner's business: ${cleanText(p.businessName, 80)}`,
+  ].join("\n");
+
+  const client = claude();
+  if (!client) {
+    console.error("ANTHROPIC_API_KEY is not configured");
+    return fail(503, "AI not configured");
+  }
+
+  const model = modelId();
+  const started = Date.now();
+
+  try {
+    const response = await client.beta.messages.parse({
+      model,
+      max_tokens: 8000,
+      thinking: { type: "adaptive" },
+      output_config: { effort: "low", format: betaZodOutputFormat(ShipGuideSchema) },
+      ...fallbackParams(model),
+      system: SYSTEM,
+      messages: [
+        {
+          role: "user",
+          content: `Reference articles:\n\n${reference}\n\nThe sale:\n${facts}`,
+        },
+      ],
+    });
+
+    if (response.stop_reason === "refusal") return fail(422, "The AI declined this request");
+    const guide = response.parsed_output;
+    if (response.stop_reason === "max_tokens" || !guide) {
+      console.error("Ship guide output incomplete:", response.stop_reason);
+      return fail(502, "The AI response was incomplete");
+    }
+
+    // A citation must point at an article we actually gave it.
+    for (const step of guide.steps) {
+      step.source_ids = step.source_ids.filter((id) => knownIds.has(id));
+    }
+
+    return Response.json(
+      { guide, model: response.model, ms: Date.now() - started },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("Ship guide generation failed:", error);
+    return fail(upstreamStatus(error), "The AI could not build the shipping guide");
+  }
+}

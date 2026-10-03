@@ -1,0 +1,137 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { Icon } from "@/components/Icon";
+import { VariantPreview } from "@/components/VariantPreview";
+import { Card, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
+import { useLang, useT } from "@/lib/i18n";
+import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
+import { publishTo } from "@/lib/publish";
+import { useAppState, useHydrated } from "@/lib/store";
+import { PLATFORM_IDS, type PlatformId, type PlatformStatus } from "@/lib/types";
+
+const STATUS_TONE: Record<PlatformStatus, string> = {
+  guided: "bg-sand text-ink",
+  listed: "bg-teal/15 text-teal",
+  sold: "bg-accent text-white",
+  shipped: "bg-ok/15 text-ok",
+};
+
+export default function ItemPage() {
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const t = useT();
+  const lang = useLang();
+  const hydrated = useHydrated();
+  const listing = useAppState((s) => s.listings.find((l) => l.id === id));
+  const [open, setOpen] = useState<PlatformId | null>(null);
+
+  if (!listing) {
+    return (
+      <Screen>
+        <TopBar back="/home" />
+        {hydrated && <p className="mt-10 text-center text-muted">—</p>}
+      </Screen>
+    );
+  }
+
+  const active = PLATFORM_IDS.filter((p) => listing.platforms[p]);
+  const more = PLATFORMS.filter((p) => !listing.platforms[p.id]);
+  const sale = listing.sale;
+  const shipped = sale && listing.platforms[sale.platform] === "shipped";
+  const price = formatPrice(listing.draft, lang);
+
+  return (
+    <Screen>
+      <TopBar back="/home" />
+
+      <section className="rise mt-3 flex gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+        <img src={listing.photo} alt="" className="size-28 shrink-0 rounded-3xl object-cover" />
+        <div className="min-w-0">
+          <h1 className="font-display text-[22px] font-semibold leading-snug text-deep">{listing.draft.title[lang]}</h1>
+          <p className="mt-1 text-[18px] font-bold text-ink">{price ?? t("priceMissing")}</p>
+        </div>
+      </section>
+
+      {sale && !shipped && (
+        <div className="rise mt-5 rounded-3xl bg-deep p-4 text-cream">
+          <p className="font-display text-[22px] font-semibold">
+            {t("soldTitle", { item: listing.draft.item_name[lang] })}
+          </p>
+          <p className="mt-1 text-[14px] text-teal-soft">
+            {t("soldSub", { platform: platformMeta(sale.platform).name, order: sale.orderNumber, city: sale.buyerCity })}
+          </p>
+          <Link href={`/item/${listing.id}/ship`} className={`${btn.accent} mt-4`}>
+            <Icon name="truck" size={22} />
+            {t("shipNow")}
+          </Link>
+        </div>
+      )}
+
+      <section className="mt-7">
+        <h2 className="mb-3 font-display text-[22px] font-semibold text-deep">{t("storesTitle")}</h2>
+        <div className="flex flex-col gap-2.5">
+          {active.map((p) => {
+            const status = listing.platforms[p]!;
+            return (
+              <Card key={p} className="p-3">
+                <div className="flex items-center gap-3">
+                  <PlatformMark id={p} size={40} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-bold text-ink">{platformMeta(p).name}</span>
+                    <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[12px] font-bold ${STATUS_TONE[status]}`}>
+                      {t(`status_${status}`)}
+                    </span>
+                  </span>
+                  {status === "guided" ? (
+                    <Link href={`/item/${listing.id}/post/${p}`} className={`${btn.ghost} text-teal`}>
+                      {t("finishPosting")}
+                    </Link>
+                  ) : status === "sold" ? (
+                    <Link href={`/item/${listing.id}/ship`} className={`${btn.ghost} text-accent-ink`}>
+                      {t("shipNow")}
+                    </Link>
+                  ) : (
+                    <button type="button" className="px-2 text-[14px] font-bold text-teal" onClick={() => setOpen(open === p ? null : p)}>
+                      {open === p ? t("hidePreview") : t("preview")}
+                    </button>
+                  )}
+                </div>
+                {open === p && <VariantPreview id={p} draft={listing.draft} />}
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {more.length > 0 && (
+        <section className="mt-7">
+          <h2 className="mb-3 font-display text-[19px] font-semibold text-deep">{t("addStores")}</h2>
+          <div className="flex flex-col gap-2">
+            {more.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  publishTo(listing.id, [p.id]);
+                  if (p.mode === "guided") router.push(`/item/${listing.id}/post/${p.id}`);
+                }}
+                className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-card/60 p-3 text-left active:bg-card"
+              >
+                <PlatformMark id={p.id} size={32} />
+                <span className="flex-1 text-[15px] font-semibold text-ink">{p.name}</span>
+                <Icon name="plus" size={20} className="text-teal" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <p className="mt-8 text-center text-[12px] text-muted">{t("demoNote")}</p>
+    </Screen>
+  );
+}

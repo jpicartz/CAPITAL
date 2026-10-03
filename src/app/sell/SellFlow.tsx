@@ -1,0 +1,569 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { Icon } from "@/components/Icon";
+import { VariantPreview } from "@/components/VariantPreview";
+import { Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
+import { generateListing } from "@/lib/ai";
+import { applyAnswer, readbackFor } from "@/lib/answers";
+import { useLang, useT } from "@/lib/i18n";
+import { preparePhoto, type PreparedPhoto } from "@/lib/image";
+import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
+import { publishTo } from "@/lib/publish";
+import type { ListingDraft } from "@/lib/schema";
+import { useDictation, useSpeechSupported } from "@/lib/speech";
+import { getState, newId, setState, useAppState } from "@/lib/store";
+import { isPlatformId, type PlatformId } from "@/lib/types";
+
+type Step = "photo" | "speak" | "building" | "review" | "where" | "posting";
+
+export function SellFlow() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const preselected = isPlatformId(params.get("platform")) ? (params.get("platform") as PlatformId) : null;
+
+  const [step, setStep] = useState<Step>("photo");
+  const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
+  const [transcript, setTranscript] = useState("");
+  const [draft, setDraft] = useState<ListingDraft | null>(null);
+  const [original, setOriginal] = useState<ListingDraft | null>(null);
+  const [source, setSource] = useState<"ai" | "backup">("ai");
+  const [listingId, setListingId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<PlatformId[]>(preselected ? [preselected] : []);
+
+  // Each step is a new screen; don't carry the last one's scroll position.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
+
+  const build = async () => {
+    if (!photo) return;
+    setStep("building");
+    const result = await generateListing(photo.upload, transcript, getState().profile);
+    setDraft(result.value);
+    setOriginal(result.value);
+    setSource(result.source);
+    setStep("review");
+  };
+
+  const approve = () => {
+    if (!draft || !original || !photo) return;
+    const id = newId();
+    setState((s) => ({
+      ...s,
+      listings: [
+        {
+          id,
+          createdAt: Date.now(),
+          photo: photo.thumb,
+          transcript,
+          draft,
+          originalDraft: original,
+          draftSource: source,
+          platforms: {},
+          guidedCopied: {},
+        },
+        ...s.listings,
+      ],
+    }));
+    setListingId(id);
+    setStep("where");
+  };
+
+  const post = () => {
+    if (!listingId) return;
+    setStep("posting");
+  };
+
+  const back: Record<Step, string | (() => void) | undefined> = {
+    photo: "/home",
+    speak: () => setStep("photo"),
+    building: undefined,
+    review: () => setStep("speak"),
+    where: undefined,
+    posting: undefined,
+  };
+
+  return (
+    <Screen>
+      <TopBar back={back[step]} />
+      {preselected && step !== "posting" && (
+        <div className="mt-1 inline-flex w-fit items-center gap-2 rounded-full border border-line bg-card py-1 pl-1 pr-3 text-[13px] font-semibold text-ink">
+          <PlatformMark id={preselected} size={22} />
+          <SellingOn platform={preselected} />
+        </div>
+      )}
+
+      {step === "photo" && <PhotoStep photo={photo} onPhoto={setPhoto} onNext={() => setStep("speak")} />}
+      {step === "speak" && photo && (
+        <SpeakStep photo={photo} transcript={transcript} onTranscript={setTranscript} onBuild={build} />
+      )}
+      {step === "building" && <BuildingStep platform={preselected} />}
+      {step === "review" && draft && original && photo && (
+        <ReviewStep photo={photo} draft={draft} original={original} source={source} onChange={setDraft} onApprove={approve} />
+      )}
+      {step === "where" && draft && (
+        <WhereStep draft={draft} selected={selected} onSelected={setSelected} onPost={post} />
+      )}
+      {step === "posting" && listingId && (
+        <PostingStep
+          platforms={selected}
+          onDone={() => {
+            publishTo(listingId, selected);
+            const guided = selected.find((p) => platformMeta(p).mode === "guided");
+            router.replace(guided ? `/item/${listingId}/post/${guided}` : `/item/${listingId}`);
+          }}
+        />
+      )}
+    </Screen>
+  );
+}
+
+function SellingOn({ platform }: { platform: PlatformId }) {
+  const t = useT();
+  return <>{t("sellingOn", { platform: platformMeta(platform).name })}</>;
+}
+
+function StepTitle({ title, sub }: { title: string; sub?: string }) {
+  return (
+    <div className="mt-4">
+      <h1 className="font-display text-[30px] font-semibold leading-tight text-deep">{title}</h1>
+      {sub && <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{sub}</p>}
+    </div>
+  );
+}
+
+function PhotoStep({
+  photo,
+  onPhoto,
+  onNext,
+}: {
+  photo: PreparedPhoto | null;
+  onPhoto: (p: PreparedPhoto) => void;
+  onNext: () => void;
+}) {
+  const t = useT();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <section className="rise flex flex-1 flex-col">
+      <StepTitle title={t("photoTitle")} sub={t("photoSub")} />
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setBusy(true);
+          try {
+            onPhoto(await preparePhoto(file));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+
+      {photo ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+          <img src={photo.thumb} alt="" className="rise mt-5 aspect-square w-full rounded-3xl object-cover" />
+          <div className="mt-auto flex gap-3 pt-6">
+            <button type="button" className={`${btn.ghost} flex-1`} onClick={() => input.current?.click()}>
+              <Icon name="camera" size={20} />
+              {t("retake")}
+            </button>
+            <button type="button" className={`${btn.primary} flex-[2]`} onClick={onNext}>
+              {t("usePhoto")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          disabled={busy}
+          className="mt-6 flex aspect-square w-full flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed border-teal/40 bg-card text-deep transition active:scale-[0.99]"
+        >
+          <span className="grid size-24 place-items-center rounded-full bg-deep text-cream">
+            <Icon name="camera" size={44} />
+          </span>
+          <span className="font-display text-[24px] font-semibold">{busy ? "…" : t("takePhoto")}</span>
+        </button>
+      )}
+    </section>
+  );
+}
+
+function SpeakStep({
+  photo,
+  transcript,
+  onTranscript,
+  onBuild,
+}: {
+  photo: PreparedPhoto;
+  transcript: string;
+  onTranscript: (text: string) => void;
+  onBuild: () => void;
+}) {
+  const t = useT();
+  const profileLang = useAppState((s) => s.profile?.language ?? "es");
+  const supported = useSpeechSupported();
+  const { listening, start, stop } = useDictation(profileLang, (text) => onTranscript(text));
+
+  return (
+    <section className="rise flex flex-1 flex-col">
+      <div className="mt-4 flex items-start gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+        <img src={photo.thumb} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
+        <div>
+          <h1 className="font-display text-[28px] font-semibold leading-tight text-deep">{t("speakTitle")}</h1>
+        </div>
+      </div>
+      <p className="mt-3 text-[16px] leading-relaxed text-muted">{t("speakSub")}</p>
+
+      {supported ? (
+        <div className="mt-7 flex flex-col items-center gap-3">
+          <MicButton
+            listening={listening}
+            label={listening ? t("tapToStop") : t("tapToTalk")}
+            onClick={() => (listening ? stop() : start(transcript))}
+            size={104}
+          />
+          <span className={`text-[16px] font-semibold ${listening ? "text-accent-ink" : "text-deep"}`}>
+            {listening ? t("listening") : t("tapToTalk")}
+          </span>
+        </div>
+      ) : (
+        <p className="mt-6 rounded-2xl bg-peach/70 p-3 text-[14px] leading-relaxed text-ink">{t("noSpeech")}</p>
+      )}
+
+      <textarea
+        value={transcript}
+        onChange={(e) => onTranscript(e.target.value)}
+        placeholder={t("typeHere")}
+        rows={5}
+        className="mt-6 w-full resize-none rounded-2xl border border-line bg-card p-4 text-[17px] leading-relaxed outline-none focus:border-teal"
+      />
+
+      <div className="mt-auto pt-6">
+        <button
+          type="button"
+          className={btn.accent}
+          disabled={transcript.trim().length < 3 || listening}
+          onClick={onBuild}
+        >
+          <Icon name="checkCircle" size={22} />
+          {t("buildListing")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Narrates the four agents while the request runs. The steps are paced by a
+ * timer, not by real progress: the call is a single request, and this is the
+ * story of what happens inside it.
+ */
+function BuildingStep({ platform }: { platform: PlatformId | null }) {
+  const t = useT();
+  const steps = [
+    t("buildListen"),
+    t("buildLook"),
+    platform ? `${t("buildWrite")} · ${platformMeta(platform).name}` : t("buildWrite"),
+    t("buildTranslate"),
+    t("buildCheck"),
+  ];
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrent((c) => Math.min(c + 1, steps.length - 1)), 1100);
+    return () => clearInterval(timer);
+  }, [steps.length]);
+
+  return (
+    <section className="rise flex flex-1 flex-col justify-center gap-6 py-10">
+      <h1 className="font-display text-[30px] font-semibold text-deep">{t("building")}</h1>
+      <ol className="flex flex-col gap-4">
+        {steps.map((label, i) => (
+          <li
+            key={label}
+            className={`flex items-center gap-3 text-[18px] transition-opacity ${i > current ? "opacity-30" : "opacity-100"}`}
+          >
+            <span
+              className={`grid size-8 shrink-0 place-items-center rounded-full ${i < current ? "bg-teal text-white" : i === current ? "border-2 border-teal" : "border-2 border-line"}`}
+            >
+              {i < current ? (
+                <Icon name="check" size={16} strokeWidth={3} />
+              ) : i === current ? (
+                <span className="size-2.5 animate-ping rounded-full bg-teal" />
+              ) : null}
+            </span>
+            <span className={i === current ? "font-semibold text-deep" : "text-ink"}>{label}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function ReviewStep({
+  photo,
+  draft,
+  original,
+  source,
+  onChange,
+  onApprove,
+}: {
+  photo: PreparedPhoto;
+  draft: ListingDraft;
+  original: ListingDraft;
+  source: "ai" | "backup";
+  onChange: (d: ListingDraft) => void;
+  onApprove: () => void;
+}) {
+  const t = useT();
+  const lang = useLang();
+  const demoMode = useAppState((s) => s.demo.demoMode);
+  const price = formatPrice(draft, lang);
+  const question = draft.missing[0];
+  const tags = lang === "es" ? draft.tags_es : draft.tags_en;
+
+  return (
+    <section className="rise flex flex-1 flex-col">
+      <StepTitle title={t("reviewTitle")} sub={t("reviewSub")} />
+
+      <Card flush className="mt-5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+        <img src={photo.thumb} alt="" className="aspect-[4/3] w-full object-cover" />
+        <div className="p-4">
+          <h2 className="font-display text-[23px] font-semibold leading-snug text-deep">{draft.title[lang]}</h2>
+          <p className={`mt-1 text-[20px] font-bold ${price ? "text-ink" : "text-accent-ink"}`}>
+            {price ?? `${t("price")}: ${t("priceMissing")}`}
+          </p>
+          <p className="mt-3 text-[16px] leading-relaxed text-ink">{draft.description[lang]}</p>
+        </div>
+      </Card>
+
+      {question && <QuestionCard key={question.field} draft={draft} onChange={onChange} />}
+
+      <div className="mt-4">
+        <ListenButton text={readbackFor(draft, original, lang, price)} lang={lang} label={t("readback")} />
+      </div>
+
+      <Card className="mt-4">
+        <h3 className="text-[13px] font-bold uppercase tracking-wide text-muted">{t("details")}</h3>
+        <ul className="mt-2 flex flex-col gap-1.5">
+          {draft.attributes.map((a) => (
+            <li key={a.key} className="flex items-start gap-2 text-[15px] text-ink">
+              <Icon name="check" size={16} strokeWidth={2.5} className="mt-0.5 shrink-0 text-teal" />
+              {a[lang]}
+            </li>
+          ))}
+        </ul>
+        <h3 className="mt-4 text-[13px] font-bold uppercase tracking-wide text-muted">{t("tags")}</h3>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <span key={tag} className="rounded-full bg-cream px-2.5 py-1 text-[13px] text-ink">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </Card>
+
+      {source === "backup" && !demoMode && <p className="mt-3 text-center text-[12px] text-muted">{t("usedBackup")}</p>}
+
+      <div className="sticky bottom-0 -mx-4 mt-auto bg-gradient-to-t from-cream via-cream to-cream/0 px-4 pb-2 pt-6">
+        <button type="button" className={btn.primary} disabled={Boolean(question)} onClick={onApprove}>
+          <Icon name="check" size={22} strokeWidth={2.5} />
+          {question ? t("fixFirst") : t("looksGood")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** The guardrail, on screen: the AI asks instead of guessing. */
+function QuestionCard({ draft, onChange }: { draft: ListingDraft; onChange: (d: ListingDraft) => void }) {
+  const t = useT();
+  const lang = useLang();
+  const profile = useAppState((s) => s.profile);
+  const question = draft.missing[0];
+  const [answer, setAnswer] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const supported = useSpeechSupported();
+
+  const submit = (text: string) => {
+    const next = applyAnswer(draft, question.field, text, profile);
+    if (next) onChange(next);
+    else setInvalid(true);
+  };
+
+  const { listening, start, stop } = useDictation(profile?.language ?? lang, (text) => {
+    setAnswer(text);
+    setInvalid(false);
+  });
+
+  return (
+    <div className="rise mt-4 rounded-3xl border-2 border-accent/50 bg-peach/60 p-4">
+      <p className="text-[13px] font-bold uppercase tracking-wide text-accent-ink">{t("missingTitle")}</p>
+      <p className="mt-1 font-display text-[22px] font-semibold leading-snug text-deep">{question.question[lang]}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
+        <Icon name="shield" size={14} />
+        {t("missingWhy")}
+      </p>
+
+      <div className="mt-4 flex items-center gap-3">
+        {supported && (
+          <MicButton
+            size={60}
+            listening={listening}
+            label={t("answerVoice")}
+            onClick={() => {
+              if (listening) {
+                stop();
+              } else {
+                setAnswer("");
+                start();
+              }
+            }}
+          />
+        )}
+        <input
+          value={answer}
+          onChange={(e) => {
+            setAnswer(e.target.value);
+            setInvalid(false);
+          }}
+          placeholder={question.field === "price" ? `${lang === "es" ? "Ej.:" : "e.g."} 4500` : t("answerType")}
+          inputMode={question.field === "price" ? "decimal" : "text"}
+          className={`min-w-0 flex-1 rounded-2xl border bg-card px-4 py-3.5 text-[18px] outline-none focus:border-teal ${invalid ? "border-accent" : "border-line"}`}
+        />
+      </div>
+      <button
+        type="button"
+        className={`${btn.primary} mt-3`}
+        disabled={!answer.trim() || listening}
+        onClick={() => submit(answer)}
+      >
+        {t("save")}
+      </button>
+    </div>
+  );
+}
+
+function WhereStep({
+  draft,
+  selected,
+  onSelected,
+  onPost,
+}: {
+  draft: ListingDraft;
+  selected: PlatformId[];
+  onSelected: (ids: PlatformId[]) => void;
+  onPost: () => void;
+}) {
+  const t = useT();
+  const lang = useLang();
+  const [open, setOpen] = useState<PlatformId | null>(null);
+  const toggle = (id: PlatformId) =>
+    onSelected(selected.includes(id) ? selected.filter((p) => p !== id) : [...selected, id]);
+
+  return (
+    <section className="rise flex flex-1 flex-col">
+      <StepTitle title={t("whereTitle")} sub={t("whereSub")} />
+      <div className="mt-5 flex flex-col gap-2.5">
+        {PLATFORMS.map((p) => {
+          const on = selected.includes(p.id);
+          return (
+            <div key={p.id} className={`rounded-2xl border-2 bg-card p-3 transition ${on ? "border-teal" : "border-line"}`}>
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={() => toggle(p.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-pressed={on}>
+                  <span
+                    className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 ${on ? "border-teal bg-teal text-white" : "border-line"}`}
+                  >
+                    {on && <Icon name="check" size={16} strokeWidth={3} />}
+                  </span>
+                  <PlatformMark id={p.id} size={36} />
+                  <span className="min-w-0">
+                    <span className="block text-[16px] font-bold text-ink">{p.name}</span>
+                    <span className="block text-[13px] text-muted">
+                      {p.mode === "connected" ? t("connected") : t("guidedSetup")} · {p.blurb[lang]}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOpen(open === p.id ? null : p.id)}
+                  className="shrink-0 rounded-full px-2 py-1 text-[13px] font-bold text-teal"
+                >
+                  {open === p.id ? t("hidePreview") : t("preview")}
+                </button>
+              </div>
+              {open === p.id && <VariantPreview id={p.id} draft={draft} />}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="sticky bottom-0 -mx-4 mt-auto bg-gradient-to-t from-cream via-cream to-cream/0 px-4 pb-2 pt-6">
+        <button type="button" className={btn.accent} disabled={selected.length === 0} onClick={onPost}>
+          {selected.length === 1 ? t("publish1") : t("publishN", { n: selected.length })}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function PostingStep({ platforms, onDone }: { platforms: PlatformId[]; onDone: () => void }) {
+  const t = useT();
+  const [done, setDone] = useState(0);
+  const onDoneRef = useRef(onDone);
+
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
+
+  useEffect(() => {
+    if (done >= platforms.length) {
+      const timer = setTimeout(() => onDoneRef.current(), 700);
+      return () => clearTimeout(timer);
+    }
+    const timer = setTimeout(() => setDone((d) => d + 1), 750);
+    return () => clearTimeout(timer);
+  }, [done, platforms.length]);
+
+  return (
+    <section className="rise flex flex-1 flex-col justify-center gap-6 py-10">
+      <h1 className="font-display text-[30px] font-semibold text-deep">{t("posting")}</h1>
+      <ul className="flex flex-col gap-3">
+        {platforms.map((id, i) => {
+          const meta = platformMeta(id);
+          const finished = i < done;
+          return (
+            <li key={id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
+              <PlatformMark id={id} size={40} />
+              <span className="flex-1 text-[16px] font-bold text-ink">{meta.name}</span>
+              {finished ? (
+                <span className="inline-flex items-center gap-1 text-[14px] font-bold text-ok">
+                  <Icon name="checkCircle" size={20} />
+                  {meta.mode === "connected" ? t("posted") : t("status_guided")}
+                </span>
+              ) : (
+                <span className="size-5 animate-spin rounded-full border-2 border-teal border-t-transparent" />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="text-center text-[13px] text-muted">{t("demoNote")}</p>
+    </section>
+  );
+}

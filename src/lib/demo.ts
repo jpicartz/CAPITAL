@@ -1,0 +1,216 @@
+import type { ListingDraft, ShipGuide } from "./schema";
+import type { Lang, Profile, Sale } from "./types";
+
+/*
+  The safety net. If the venue wifi dies or the API errors mid-pitch, the app
+  quietly uses these instead and the demo keeps going. Better still: rehearse
+  once with the real bag, then "Save last result as backup" in the demo panel
+  so the fallback matches the prop exactly.
+
+  The golden listing deliberately has no price, so the "we never guess, we
+  ask" moment still happens offline.
+*/
+
+export const DEMO_PROFILE: Profile = {
+  name: "Lúcia",
+  email: "lucia@cuerolucia.uy",
+  businessName: "Cuero Lúcia",
+  businessType: "Artesanía",
+  location: "Montevideo, Uruguay",
+  language: "es",
+};
+
+/** What the presenter says to match the golden listing. */
+export const DEMO_SCRIPT =
+  "Es un bolso de cuero que hago yo a mano en mi taller de Montevideo. Es de cuero vacuno con curtido vegetal, color coñac, con correa larga regulable y hebilla de bronce. Mide más o menos treinta por veinticinco centímetros. Tengo tres disponibles.";
+
+export const GOLDEN_LISTING: ListingDraft = {
+  item_name: { es: "bolso de cuero", en: "leather bag" },
+  title: {
+    es: "Bolso de cuero coñac hecho a mano con correa regulable",
+    en: "Handmade Cognac Leather Crossbody Bag, Adjustable Strap",
+  },
+  description: {
+    es: "Bolso de cuero vacuno con curtido vegetal, hecho a mano en mi taller de Montevideo. Es color coñac, tiene una correa larga regulable y cierra con una hebilla de bronce. Mide aproximadamente 30 × 25 cm, un buen tamaño para llevar lo de todos los días. Tengo tres disponibles.",
+    en: "A vegetable-tanned cowhide leather bag, made by hand in my workshop in Montevideo, Uruguay. It's a warm cognac color, with a long adjustable strap and a brass buckle closure. It measures about 30 × 25 cm (12 × 10 in), a good size for everyday essentials. Three are available.",
+  },
+  short_pitch: {
+    es: "Un bolso de cuero coñac hecho a mano en Montevideo, para usar todos los días.",
+    en: "A cognac leather bag handmade in Montevideo, made for everyday use.",
+  },
+  category: { es: "Carteras y bolsos", en: "Bags & purses" },
+  attributes: [
+    { key: "material", es: "Cuero vacuno, curtido vegetal", en: "Vegetable-tanned cowhide leather" },
+    { key: "color", es: "Coñac", en: "Cognac" },
+    { key: "dimensions", es: "Aprox. 30 × 25 cm", en: "Approx. 30 × 25 cm (12 × 10 in)" },
+    { key: "condition", es: "Nuevo, hecho a mano", en: "New, handmade" },
+    { key: "quantity", es: "3 disponibles", en: "3 available" },
+    { key: "style", es: "Bandolera con hebilla de bronce", en: "Crossbody with brass buckle" },
+  ],
+  tags_en: [
+    "leather bag",
+    "handmade bag",
+    "crossbody bag",
+    "cognac leather",
+    "leather purse",
+    "shoulder bag",
+    "uruguay leather",
+    "artisan bag",
+    "everyday bag",
+    "brown leather bag",
+    "vegetable tanned",
+    "made in uruguay",
+    "gift for her",
+  ],
+  tags_es: [
+    "bolso de cuero",
+    "cartera de cuero",
+    "bandolera",
+    "hecho a mano",
+    "cuero uruguayo",
+    "bolso artesanal",
+    "cartera coñac",
+    "regalo",
+  ],
+  price: { amount: null, currency: null },
+  missing: [
+    {
+      field: "price",
+      question: {
+        es: "¿Cuánto quieres cobrar por este bolso?",
+        en: "How much do you want to charge for this bag?",
+      },
+    },
+  ],
+  readback: {
+    es: "Tu anuncio dice: bolso de cuero coñac hecho a mano, con correa regulable y hebilla de bronce, de unos treinta por veinticinco centímetros, y tienes tres disponibles. Solo falta una cosa: el precio. ¿Cuánto quieres cobrar?",
+    en: "Your listing says: a handmade cognac leather bag with an adjustable strap and a brass buckle, about thirty by twenty-five centimeters, and you have three available. Just one thing is missing: the price. How much do you want to charge?",
+  },
+  photo_tip: {
+    es: "Suma una foto con el bolso abierto y una regla al lado: los compradores quieren ver el tamaño y el interior.",
+    en: "Add a photo with the bag open and a ruler beside it: buyers want to see the size and the inside.",
+  },
+};
+
+export const GOLDEN_GUIDE: ShipGuide = {
+  steps: [
+    {
+      kind: "pack",
+      title: { es: "Protege el bolso", en: "Protect the bag" },
+      detail: {
+        es: "El cuero se marca con roces. Envuélvelo y elige una caja un poco más grande, para rellenar los costados y que no se mueva.",
+        en: "Leather scuffs easily. Wrap it, and pick a box a little bigger than the bag so you can fill the sides and it can't move.",
+      },
+      checklist: [
+        { es: "Rellena el bolso con papel para que mantenga la forma", en: "Stuff the bag with paper so it keeps its shape" },
+        { es: "Envuélvelo en papel o en una bolsa de tela", en: "Wrap it in paper or a cloth bag" },
+        { es: "Rellena los costados de la caja: nada debe moverse", en: "Fill the sides of the box so nothing moves" },
+        { es: "Cierra con cinta de embalar ancha, no cinta de papel", en: "Seal with wide packing tape, not masking tape" },
+      ],
+      source_ids: ["general-packing"],
+    },
+    {
+      kind: "measure",
+      title: { es: "Pesa y mide la caja", en: "Weigh and measure the box" },
+      detail: {
+        es: "La empresa de envíos cobra según el peso y el tamaño de la caja cerrada. Con medidas correctas no hay sorpresas.",
+        en: "The carrier charges by the weight and size of the closed box. Accurate numbers mean no surprises.",
+      },
+      checklist: [
+        { es: "Pesa la caja cerrada (una balanza de cocina sirve)", en: "Weigh the closed box (a kitchen scale works)" },
+        { es: "Mide largo, ancho y alto en centímetros", en: "Measure length, width and height in cm" },
+        { es: "Anota los números", en: "Write the numbers down" },
+      ],
+      source_ids: ["shopify-labels"],
+    },
+    {
+      kind: "label",
+      title: { es: "Consigue la etiqueta", en: "Get the shipping label" },
+      detail: {
+        es: "Shopify vende etiquetas solo en algunos países, y Uruguay no está entre ellos. Por eso pagas el envío con una empresa local y guardas el número de seguimiento.",
+        en: "Shopify only sells labels in some countries, and Uruguay isn't one of them. So you pay a local carrier for the shipment and keep the tracking number.",
+      },
+      checklist: [
+        { es: "Elige una empresa de envíos", en: "Choose a carrier" },
+        { es: "Copia la dirección del comprador desde el pedido", en: "Copy the buyer's address from the order" },
+        { es: "Pon tu dirección como remitente", en: "Add your address as the sender" },
+      ],
+      source_ids: ["shopify-labels"],
+    },
+    {
+      kind: "dropoff",
+      title: { es: "Lleva el paquete", en: "Drop off the package" },
+      detail: {
+        es: "Llévalo a la sucursal de la empresa que elegiste y pide el comprobante con el número de seguimiento.",
+        en: "Take it to the carrier's branch and ask for the receipt with the tracking number.",
+      },
+      checklist: [
+        { es: "Lleva la caja y la dirección", en: "Bring the box and the address" },
+        { es: "Guarda el comprobante", en: "Keep the receipt" },
+        { es: "Saca una foto del número de seguimiento", en: "Take a photo of the tracking number" },
+      ],
+      source_ids: ["shopify-fulfill"],
+    },
+    {
+      kind: "message",
+      title: { es: "Avísale al comprador", en: "Tell the buyer" },
+      detail: {
+        es: "Un mensaje corto y amable genera confianza y buenas reseñas. Ya te lo dejamos escrito.",
+        en: "A short, friendly message builds trust and good reviews. We drafted it for you.",
+      },
+      checklist: [
+        { es: "Copia el mensaje", en: "Copy the message" },
+        { es: "Agrega el número de seguimiento", en: "Add the tracking number" },
+      ],
+      source_ids: ["shopify-fulfill"],
+    },
+    {
+      kind: "confirm",
+      title: { es: "Márcalo como enviado en Shopify", en: "Mark it shipped in Shopify" },
+      detail: {
+        es: "En Pedidos, abre el pedido y toca «Marcar como preparado» (Mark as fulfilled). Escribe el número de seguimiento y deja activada la notificación al cliente.",
+        en: "In Orders, open the order and click Mark as fulfilled. Enter the tracking number and keep Send a notification to the customer turned on.",
+      },
+      checklist: [
+        { es: "Abre el pedido en Shopify", en: "Open the order in Shopify" },
+        { es: "Escribe el número de seguimiento", en: "Enter the tracking number" },
+        { es: "Confirma con la notificación activada", en: "Confirm with the notification on" },
+      ],
+      source_ids: ["shopify-fulfill"],
+    },
+  ],
+  buyer_message: {
+    es: "¡Hola, Ana! Tu bolso ya va en camino a Punta del Este. Lo envolví con mucho cuidado. Te paso el número de seguimiento enseguida. ¡Gracias por tu compra! — Lúcia, Cuero Lúcia",
+    en: "Hi Ana! Your bag is on its way to Punta del Este. I wrapped it carefully. I'll send you the tracking number shortly. Thank you for your order! — Lúcia, Cuero Lúcia",
+  },
+  safety_tip: {
+    es: "Envía solo a la dirección que figura en el pedido. Si alguien te pide cambiarla por mensaje, confírmalo primero en la tienda.",
+    en: "Only ship to the address on the order. If someone asks you by message to change it, confirm it in the store first.",
+  },
+};
+
+/** A believable buyer near the owner, for the simulated sale. */
+export function demoSale(profile: Profile | null, platform: Sale["platform"]): Sale {
+  const inUS = /\b(usa|united states|fl|florida|ny|tx|ca)\b/i.test(profile?.location ?? "");
+  return inUS
+    ? { platform, orderNumber: "#1042", buyerName: "Daniel Ruiz", buyerCity: "Orlando, FL", buyerCountry: "USA", soldAt: Date.now() }
+    : { platform, orderNumber: "#1042", buyerName: "Ana Pereira", buyerCity: "Punta del Este", buyerCountry: "Uruguay", soldAt: Date.now() };
+}
+
+export interface ShippingOption {
+  id: string;
+  name: Record<Lang, string>;
+  days: Record<Lang, string>;
+  price: string;
+}
+
+/** Placeholder rates, clearly labeled as demo in the UI. */
+export function demoRates(sale: Sale): ShippingOption[] {
+  const usd = sale.buyerCountry === "USA";
+  const money = (n: number) => (usd ? `US$ ${n.toFixed(2)}` : `$ ${n}`);
+  return [
+    { id: "standard", name: { es: "Estándar", en: "Standard" }, days: { es: "2–4 días", en: "2–4 days" }, price: money(usd ? 8.4 : 290) },
+    { id: "fast", name: { es: "Rápido", en: "Express" }, days: { es: "1–2 días", en: "1–2 days" }, price: money(usd ? 14.9 : 420) },
+    { id: "pickup", name: { es: "Retiro en agencia", en: "Pickup point" }, days: { es: "2–3 días", en: "2–3 days" }, price: money(usd ? 6.9 : 240) },
+  ];
+}
