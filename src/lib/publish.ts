@@ -2,7 +2,7 @@
 
 import { prefetchShipGuide } from "./actions";
 import { platformMeta } from "./platforms";
-import { updateListing } from "./store";
+import { setState, updateListing } from "./store";
 import type { PlatformId } from "./types";
 
 /**
@@ -11,6 +11,13 @@ import type { PlatformId } from "./types";
  * Guided stores wait until the owner finishes copying and pasting.
  */
 export function publishTo(listingId: string, platforms: PlatformId[]) {
+  // Posting to a store that isn't set up yet sets it up in the same step, so
+  // the demo never detours through Settings.
+  setState((s) => {
+    const channels = { ...s.channels };
+    for (const p of platforms) channels[p] ??= platformMeta(p).mode === "connected" ? "connected" : "guided";
+    return { ...s, channels };
+  });
   updateListing(listingId, (l) => {
     const next = { ...l.platforms };
     for (const p of platforms) {

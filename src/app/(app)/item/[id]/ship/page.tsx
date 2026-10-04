@@ -5,10 +5,11 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Icon, type IconName } from "@/components/Icon";
-import { Card, CopyButton, ListenButton, PlatformMark, Screen, StepDots, TopBar, btn } from "@/components/ui";
+import { AskLink, Card, CopyButton, ListenButton, PlatformMark, Screen, StepDots, TopBar, btn } from "@/components/ui";
 import { ensureShipGuide } from "@/lib/actions";
 import { AiError, demoGuide, errorReason } from "@/lib/ai";
 import { demoRates } from "@/lib/demo";
+import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
 import { articleById } from "@/lib/knowledge";
 import type { ShipGuide, StepKind } from "@/lib/schema";
@@ -50,7 +51,7 @@ export default function ShipPage() {
       <section className="rise mt-3 flex items-center gap-3">
         <PlatformMark id={sale.platform} size={44} />
         <div className="min-w-0">
-          <h1 className="font-display text-[26px] font-semibold leading-tight text-deep">{t("shipTitle")}</h1>
+          <h1 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{t("shipTitle")}</h1>
           <p className="text-[14px] leading-snug text-muted">
             {t("shipFor", { order: sale.orderNumber, buyer: sale.buyerName, city: sale.buyerCity })}
           </p>
@@ -94,6 +95,7 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
     updateListing(listing.id, (l) => ({ ...l, platforms: { ...l.platforms, [sale.platform]: "shipped" } }));
 
   const spoken = [step.title[lang], step.detail[lang], ...step.checklist.map((c) => c[lang])].join(". ");
+  useHelpContext({ screen: "ship", platform: sale.platform, item: listing.draft.item_name[lang], step: step.title[lang] });
 
   return (
     <section className="flex flex-1 flex-col">
@@ -111,7 +113,7 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-white">
             <Icon name={STEP_ICON[step.kind as StepKind] ?? "pack"} size={28} />
           </span>
-          <h2 className="font-display text-[26px] font-semibold leading-tight text-deep">{step.title[lang]}</h2>
+          <h2 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{step.title[lang]}</h2>
         </div>
         <p className="text-[17px] leading-relaxed text-ink">{step.detail[lang]}</p>
 
@@ -187,6 +189,7 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <ListenButton text={spoken} lang={lang} />
+          <AskLink question={t("explainStep", { step: step.title[lang] })} />
           {step.source_ids.map((sid) => {
             const article = articleById(sid);
             return article ? (
@@ -232,7 +235,7 @@ function GuideFailed({ listing }: { listing: Listing }) {
   const { status, message } = listing.shipGuideError!;
   return (
     <section className="rise flex flex-1 flex-col justify-center gap-4 py-10">
-      <h2 className="font-display text-[26px] font-semibold leading-tight text-deep">{t("guideFailTitle")}</h2>
+      <h2 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{t("guideFailTitle")}</h2>
       <p className="text-[17px] leading-relaxed text-ink">{errorReason(new AiError(status, message), lang)}</p>
       <button type="button" className={`${btn.primary} mt-2`} onClick={() => void ensureShipGuide(listing.id)}>
         {t("retry")}
@@ -257,7 +260,7 @@ function Shipped() {
       <span className="grid size-24 place-items-center rounded-full bg-ok text-white">
         <Icon name="truck" size={48} />
       </span>
-      <h2 className="font-display text-[32px] font-semibold text-deep">{t("shippedTitle")}</h2>
+      <h2 className="text-[32px] font-bold tracking-tight text-deep">{t("shippedTitle")}</h2>
       <p className="max-w-[280px] text-[17px] leading-relaxed text-muted">{t("shippedSub")}</p>
       <Link href="/home" className={`${btn.primary} mt-4`}>
         {t("backHome")}

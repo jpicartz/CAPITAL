@@ -18,7 +18,9 @@
   --accent-ink: #b85e1c;
   --ok: #2f7d4f;
   --card: #ffffff;
-  --line: #e4dccd;
+  --line: #e8e1d4;
+  /* nav highlight, as in the CAPITAL mock */
+  --active: #fbebdd;
 }
 
 @theme inline {
@@ -35,12 +37,14 @@
   --color-ok: var(--ok);
   --color-card: var(--card);
   --color-line: var(--line);
+  --color-active: var(--active);
   --font-sans: var(--font-body);
-  --font-display: var(--font-display);
+  /* Headings use the same sans; "font-display" now just means heading style. */
+  --font-display: var(--font-body);
 }
 
 html {
-  background: var(--deep);
+  background: var(--cream);
 }
 
 body {

@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { saveBackupFromLatest, simulateSale } from "@/lib/actions";
-import { DEMO_PROFILE, DEMO_SCRIPT } from "@/lib/demo";
+import { enterDemoAccount } from "@/lib/account";
+import { DEMO_SCRIPT } from "@/lib/demo";
 import { useT } from "@/lib/i18n";
 import { resetAll, setState, useAppState } from "@/lib/store";
 
@@ -30,7 +31,7 @@ export function DemoPanel({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-deep">{t("demoPanel")}</h2>
+          <h2 className="text-xl font-semibold text-deep">{t("demoPanel")}</h2>
           <button type="button" onClick={onClose} aria-label={t("close")} className="grid size-9 place-items-center rounded-full bg-cream">
             <Icon name="close" size={18} />
           </button>
@@ -88,8 +89,8 @@ export function DemoPanel({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             className={row}
-            onClick={() => {
-              setState((s) => ({ ...s, profile: DEMO_PROFILE, uiLang: DEMO_PROFILE.language }));
+            onClick={async () => {
+              await enterDemoAccount();
               onClose();
               router.push("/home");
             }}

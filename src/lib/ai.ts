@@ -153,3 +153,34 @@ export function errorReason(error: unknown, lang: "es" | "en"): string {
   if (e.status === 429 || e.status === 503) return es ? "La IA está ocupada en este momento." : "The AI is busy right now.";
   return es ? "La IA no pudo responder." : "The AI couldn't respond.";
 }
+
+export interface HelpTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface HelpAnswer {
+  answer: string;
+  source_ids: string[];
+  follow_ups: string[];
+}
+
+/**
+ * Ask the "Help me" assistant. Tried even in demo mode: there is no saved
+ * answer to fall back on, and an offline phone fails fast. Throws AiError so
+ * the panel can show official help links instead.
+ */
+export async function askHelp(
+  question: string,
+  history: HelpTurn[],
+  context: Record<string, string | undefined>,
+  lang: "es" | "en",
+): Promise<HelpAnswer> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30_000);
+  try {
+    return await postJson<HelpAnswer>("/api/help", { question, history, context, lang }, controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}

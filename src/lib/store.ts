@@ -18,6 +18,9 @@ const KEY = "tradebridge:v1";
 
 const INITIAL: AppState = {
   version: 1,
+  account: null,
+  session: false,
+  channels: {},
   profile: null,
   uiLang: "es",
   listings: [],

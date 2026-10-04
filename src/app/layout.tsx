@@ -1,26 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, Fraunces } from "next/font/google";
+import type { ReactNode } from "react";
+import { Figtree } from "next/font/google";
 
+import { HelpMe } from "@/components/HelpMe";
 import { SaleNotification } from "@/components/SaleNotification";
 import "./globals.css";
 
-// latin-ext is required: without it Spanish accents fall back to a system font
-// mid-word.
-const display = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
-});
-
+// One clean sans for everything, like the teammate's CAPITAL mock. latin-ext is
+// required: without it Spanish accents fall back to a system font mid-word.
 const body = Figtree({
   variable: "--font-body",
   subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
-  title: "TradeBridge",
+  title: "CAPITAL",
   description: "Speak about what you sell. We help the world find it.",
-  appleWebApp: { capable: true, title: "TradeBridge", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "CAPITAL", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -30,12 +26,13 @@ export const viewport: Viewport = {
   themeColor: "#faf5ec",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${display.variable} ${body.variable} antialiased`}>
+    <html lang="es" className={`${body.variable} antialiased`}>
       <body className="min-h-dvh">
         <SaleNotification />
         {children}
+        <HelpMe />
       </body>
     </html>
   );

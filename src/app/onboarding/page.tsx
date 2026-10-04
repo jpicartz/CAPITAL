@@ -1,14 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/Icon";
 import { Screen, StepDots, TopBar, btn } from "@/components/ui";
-import { DEMO_PROFILE } from "@/lib/demo";
 import { useLang, useT } from "@/lib/i18n";
 import { useDictation, useSpeechSupported } from "@/lib/speech";
-import { setState } from "@/lib/store";
+import { setState, useAppState, useHydrated } from "@/lib/store";
 import type { Lang, Profile } from "@/lib/types";
 
 const BUSINESS_TYPES = ["bizHandmade", "bizClothing", "bizFood", "bizVintage", "bizServices", "bizOther"] as const;
@@ -67,19 +66,46 @@ function VoiceField({
   );
 }
 
+/**
+ * The business profile, right after sign-up (3 short steps). With a profile
+ * already saved it doubles as the editor behind My business → Edit.
+ */
 export default function Onboarding() {
   const router = useRouter();
-  const t = useT();
+  const hydrated = useHydrated();
   const uiLang = useLang();
+  const account = useAppState((s) => s.account);
+  const session = useAppState((s) => s.session);
+  const profile = useAppState((s) => s.profile);
+  const signedIn = Boolean(account && session);
+
+  useEffect(() => {
+    if (hydrated && !signedIn) router.replace("/");
+  }, [hydrated, signedIn, router]);
+
+  if (!hydrated || !account || !signedIn) return null;
+  return (
+    <OnboardingForm
+      editing={Boolean(profile)}
+      initial={
+        profile ?? {
+          name: account.name,
+          email: account.email,
+          businessName: "",
+          businessType: "",
+          location: "",
+          language: uiLang,
+        }
+      }
+    />
+  );
+}
+
+function OnboardingForm({ initial, editing }: { initial: Profile; editing: boolean }) {
+  const router = useRouter();
+  const t = useT();
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<Profile>({
-    name: "",
-    email: "",
-    businessName: "",
-    businessType: "",
-    location: "",
-    language: uiLang,
-  });
+  const [form, setForm] = useState<Profile>(initial);
 
   const set = <K extends keyof Profile>(key: K, value: Profile[K]) => setForm((f) => ({ ...f, [key]: value }));
   const fieldProps = (key: Field) => ({
@@ -88,23 +114,19 @@ export default function Onboarding() {
     lang: form.language,
   });
 
-  const finish = (profile: Profile) => {
-    setState((s) => ({ ...s, profile, uiLang: profile.language }));
-    router.push("/home");
+  const finish = () => {
+    setState((s) => ({ ...s, profile: form, uiLang: form.language }));
+    router.push(editing ? "/business" : "/home");
   };
 
   const canNext = [form.name.trim(), form.businessName.trim() && form.businessType, form.location.trim()][step];
-
   const titles = [t("obYouTitle"), t("obBizTitle"), t("obWhereTitle")];
 
   return (
     <Screen>
-      <TopBar back={step > 0 ? () => setStep(step - 1) : "/"} />
+      <TopBar back={step > 0 ? () => setStep(step - 1) : editing ? "/business" : undefined} />
       <div className="mt-2 flex items-center justify-between gap-4">
         <span className="text-[14px] font-semibold text-muted">{t("obStep", { n: step + 1 })}</span>
-        <button type="button" className={btn.quiet} onClick={() => finish(DEMO_PROFILE)}>
-          {t("obUseDemo")}
-        </button>
       </div>
       <div className="mt-3">
         <StepDots total={3} current={step} />
@@ -112,7 +134,7 @@ export default function Onboarding() {
 
       <section key={step} className="rise mt-7 flex flex-1 flex-col gap-5">
         <div>
-          <h1 className="font-display text-[32px] font-semibold leading-tight text-deep">{titles[step]}</h1>
+          <h1 className="text-[30px] font-bold leading-tight tracking-tight text-deep">{titles[step]}</h1>
           {step === 0 && <p className="mt-2 text-[16px] leading-relaxed text-muted">{t("obYouSub")}</p>}
         </div>
 
@@ -138,7 +160,7 @@ export default function Onboarding() {
                       type="button"
                       onClick={() => set("businessType", label)}
                       aria-pressed={on}
-                      className={`rounded-2xl border px-4 py-3.5 text-[16px] font-semibold transition ${on ? "border-teal bg-teal text-white" : "border-line bg-card text-ink"}`}
+                      className={`rounded-2xl border px-4 py-3.5 text-[16px] font-semibold transition ${on ? "border-deep bg-deep text-white" : "border-line bg-card text-ink hover:border-deep/30"}`}
                     >
                       {label}
                     </button>
@@ -164,7 +186,7 @@ export default function Onboarding() {
                       disabled={!l.live}
                       onClick={() => l.live && set("language", l.code as Lang)}
                       aria-pressed={on}
-                      className={`rounded-full border px-4 py-2.5 text-[15px] font-semibold ${on ? "border-teal bg-teal text-white" : "border-line bg-card text-ink"} disabled:text-muted`}
+                      className={`rounded-full border px-4 py-2.5 text-[15px] font-semibold ${on ? "border-deep bg-deep text-white" : "border-line bg-card text-ink"} disabled:text-muted`}
                     >
                       {l.label}
                       {!l.live && (
@@ -186,9 +208,9 @@ export default function Onboarding() {
           type="button"
           className={btn.primary}
           disabled={!canNext}
-          onClick={() => (step < 2 ? setStep(step + 1) : finish(form))}
+          onClick={() => (step < 2 ? setStep(step + 1) : finish())}
         >
-          {step < 2 ? t("continue") : t("obFinish")}
+          {step < 2 ? t("continue") : editing ? t("saveProfile") : t("obFinish")}
         </button>
       </div>
     </Screen>

@@ -5,6 +5,7 @@ export type Lang = "es" | "en";
 export const PLATFORM_IDS = [
   "shopify",
   "facebook",
+  "instagram",
   "etsy",
   "ebay",
   "mercadolibre",
@@ -63,6 +64,20 @@ export interface Listing {
   shipStep?: number;
 }
 
+/**
+ * A device-only account. This is a pitch demo: there is no server and no
+ * email. The password is kept as a SHA-256 hash, never as typed.
+ */
+export interface Account {
+  name: string;
+  email: string;
+  passwordHash: string;
+  createdAt: number;
+}
+
+/** How a store is set up: a (simulated) connection, or guided copy-and-paste. */
+export type ChannelState = "connected" | "guided";
+
 export interface DemoSettings {
   /** Skip the network entirely and use the saved results. */
   demoMode: boolean;
@@ -73,6 +88,10 @@ export interface DemoSettings {
 
 export interface AppState {
   version: 1;
+  account: Account | null;
+  /** Logged in on this device. Logging out keeps the data. */
+  session: boolean;
+  channels: Partial<Record<PlatformId, ChannelState>>;
   profile: Profile | null;
   uiLang: Lang;
   listings: Listing[];

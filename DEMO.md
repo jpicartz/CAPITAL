@@ -2,14 +2,17 @@
 
 ## The hidden panel
 
-**Long-press the TradeBridge logo** (top left, any screen) to open the demo panel:
+**Long-press the CAPITAL logo** (top left / sidebar, any screen) to open the demo panel.
+It's also in **Settings → Demo tools**.
 
 - **Simulate a sale**: the newest listed item sells (Shopify if it's listed there).
   The notification drops in with a chime.
 - **Offline demo mode**: skip the internet entirely and use the saved results.
 - **Save last result as backup**: makes the most recent real AI listing (and its
   shipping guide, if one was generated) the offline fallback.
-- **Load demo profile**: Lúcia, Cuero Lúcia, Montevideo, Spanish.
+- **Load demo profile**: signs in as Lúcia (Cuero Lúcia, Montevideo, Spanish), with
+  Shopify + Etsy connected and Facebook guided. Also on the sign-up / log-in screens as
+  **Usar cuenta de demo**. Demo password: `demo1234`.
 - **Script**: what to say so the offline backup matches.
 - **Reset everything**: wipes listings and profile; keeps the saved backup.
 
@@ -20,8 +23,9 @@ because the example is one specific leather bag. For a pitch with shaky wifi, tu
 
 ## Script (~2.5 min)
 
-1. Home screen, profile already set up (or show 1–2 onboarding steps, then **Usar perfil de demo**).
-2. Tap the **Shopify** tile → take a photo of the bag.
+1. Optional: show **Crear cuenta** for a few seconds (the account step), then use
+   **Usar cuenta de demo** to land on Home as Lúcia.
+2. Tap the **Shopify** card under "Tus canales de venta" → take a photo of the bag.
 3. Tap **Dictar** in the description box and say (no price, on purpose), or type it:
    > Es un bolso de cuero que hago yo a mano en mi taller de Montevideo. Es de cuero
    > vacuno con curtido vegetal, color coñac, con correa larga regulable y hebilla de
@@ -40,7 +44,13 @@ because the example is one specific leather bag. For a pitch with shaky wifi, tu
     (about 20 s), so the time spent on the Facebook step covers it. Fire the
     sale sooner and the guide screen shows "Preparing…" until it lands.
 11. Walk 2–3 shipping steps: point at the **Fuente** chips (grounded in official
-    seller help) and the label options. Finish with **Marcar como enviado**.
+    seller help) and the label options. Tap **¿No lo entiendes? Pregunta** on a step to
+    show **Ayúdame** answering about that exact step. Finish with **Marcar como enviado**.
+
+**Help me (Ayúdame)** works on every screen: the floating button on phones, **Pedir
+ayuda** in the desktop sidebar, **Preguntar a CAPITAL** on each store in Ayuda por
+tienda. It answers in the owner's language, knows the current screen, and cites the
+official article. If the AI is unreachable it says so and links the official help center.
 
 ## Timing (measured 2026-10-03, real AI)
 

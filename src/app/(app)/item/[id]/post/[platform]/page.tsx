@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { CopyButton, PlatformMark, Screen, StepDots, TopBar, btn } from "@/components/ui";
 import { encodeHandoff } from "@/lib/handoff";
+import { useHelpContext } from "@/lib/help";
 import { translate, useLang, useT } from "@/lib/i18n";
 import { buildVariant, platformMeta } from "@/lib/platforms";
 import { markGuidedDone } from "@/lib/publish";
@@ -31,6 +32,7 @@ export default function GuidedPost() {
   const [qr, setQr] = useState<string | null>(null);
 
   const platform = isPlatformId(params.platform) ? params.platform : null;
+  useHelpContext({ screen: "post", platform: platform ?? undefined, item: listing?.draft.item_name[lang] });
   const fields = listing && platform ? buildVariant(platform, listing.draft, profile, lang) : [];
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export default function GuidedPost() {
         <TopBar back={`/item/${listing.id}`} />
         <section className="rise mt-4">
           <PlatformMark id={platform} size={56} />
-          <h1 className="mt-4 font-display text-[30px] font-semibold leading-tight text-deep">{t("deviceQ")}</h1>
+          <h1 className="mt-4 text-[30px] font-bold tracking-tight leading-tight text-deep">{t("deviceQ")}</h1>
           <p className="mt-2 text-[16px] leading-relaxed text-muted">{t("deviceSub", { platform: meta.name })}</p>
         </section>
         <div className="mt-6 flex flex-col gap-3">
@@ -99,7 +101,7 @@ export default function GuidedPost() {
       <Screen>
         <TopBar back={() => setPhase("device")} />
         <section className="rise mt-4 flex flex-1 flex-col items-center text-center">
-          <h1 className="font-display text-[28px] font-semibold leading-tight text-deep">{t("scanTitle")}</h1>
+          <h1 className="text-[28px] font-bold tracking-tight leading-tight text-deep">{t("scanTitle")}</h1>
           <p className="mt-2 text-[15px] text-muted">{t("scanSub")}</p>
           <div className="mt-6 rounded-3xl border border-line bg-white p-4">
             {/* eslint-disable-next-line @next/next/no-img-element -- generated data URL */}
@@ -123,7 +125,7 @@ export default function GuidedPost() {
         <div className="flex items-center gap-3">
           <PlatformMark id={platform} size={44} />
           <div>
-            <h1 className="font-display text-[22px] font-semibold leading-tight text-deep">{meta.name}</h1>
+            <h1 className="text-[22px] font-bold tracking-tight leading-tight text-deep">{meta.name}</h1>
             <p className="text-[14px] font-semibold text-muted">
               {t("copyProgress", { n: copied.length, total: fields.length })}
             </p>

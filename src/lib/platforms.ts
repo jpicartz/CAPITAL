@@ -17,9 +17,13 @@ export interface PlatformMeta {
   mode: "connected" | "guided";
   /** Language the listing is written in for this store's buyers. */
   listingLang: "owner" | Lang;
+  /** Initials shown on the store's colored square. */
+  short: string;
   color: string;
   ink: string;
   blurb: Record<Lang, string>;
+  /** The store's official seller help center, linked from Platform help. */
+  helpUrl: string;
   createUrl?: string;
 }
 
@@ -29,55 +33,79 @@ export const PLATFORMS: PlatformMeta[] = [
     name: "Shopify",
     mode: "connected",
     listingLang: "owner",
-    color: "#5e8e3e",
+    short: "S",
+    color: "#7ab648",
     ink: "#ffffff",
     blurb: { es: "Tu propia tienda online", en: "Your own online store" },
+    helpUrl: "https://help.shopify.com",
   },
   {
     id: "facebook",
     name: "Facebook Marketplace",
     mode: "guided",
     listingLang: "owner",
+    short: "FB",
     color: "#1877f2",
     ink: "#ffffff",
     blurb: { es: "Vende a gente cerca tuyo", en: "Sell to people nearby" },
+    helpUrl: "https://www.facebook.com/help",
     createUrl: "https://www.facebook.com/marketplace/create/item",
+  },
+  {
+    id: "instagram",
+    name: "Instagram",
+    mode: "guided",
+    listingLang: "owner",
+    short: "IG",
+    color: "#e1306c",
+    ink: "#ffffff",
+    blurb: { es: "Muestra tus productos con fotos", en: "Show your products in photos" },
+    helpUrl: "https://help.instagram.com",
+    createUrl: "https://www.instagram.com/",
   },
   {
     id: "etsy",
     name: "Etsy",
     mode: "connected",
     listingLang: "en",
+    short: "E",
     color: "#f1641e",
     ink: "#ffffff",
     blurb: { es: "Hecho a mano, compradores de todo el mundo", en: "Handmade, buyers worldwide" },
+    helpUrl: "https://help.etsy.com",
   },
   {
     id: "ebay",
     name: "eBay",
     mode: "connected",
     listingLang: "en",
+    short: "eB",
     color: "#0064d2",
     ink: "#ffffff",
     blurb: { es: "Subastas y precio fijo", en: "Auctions and fixed price" },
+    helpUrl: "https://www.ebay.com/help/home",
   },
   {
     id: "mercadolibre",
     name: "Mercado Libre",
     mode: "connected",
     listingLang: "es",
+    short: "ML",
     color: "#ffe600",
     ink: "#2d3277",
     blurb: { es: "El mercado más grande de Latinoamérica", en: "Latin America's biggest marketplace" },
+    helpUrl: "https://www.mercadolibre.com.uy/ayuda",
   },
   {
     id: "whatnot",
     name: "Whatnot",
     mode: "guided",
     listingLang: "owner",
-    color: "#1b1b1b",
-    ink: "#ffd400",
+    short: "W",
+    color: "#7c3aed",
+    ink: "#ffffff",
     blurb: { es: "Vende en vivo por video", en: "Sell live on video" },
+    helpUrl: "https://help.whatnot.com",
     createUrl: "https://www.whatnot.com/",
   },
 ];
@@ -233,6 +261,25 @@ export function buildVariant(
         { key: "attributes", label: "Características", value: specifics.join("\n") || "—", multiline: true },
         { key: "description", label: "Descripción", value: draft.description.es, multiline: true },
       ];
+
+    case "instagram": {
+      const hashtags = (lang === "es" ? draft.tags_es : draft.tags_en)
+        .slice(0, 8)
+        .map((tag) => `#${tag.replace(/[^\p{L}\p{N}]/gu, "")}`)
+        .join(" ");
+      const caption = [
+        draft.short_pitch[lang],
+        specifics.length ? specifics.join(" · ") : null,
+        formatPrice(draft, lang) ? `${lang === "es" ? "Precio" : "Price"}: ${price}` : null,
+        lang === "es" ? "Escríbeme por mensaje para comprarlo." : "Send me a message to buy it.",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      return [
+        { key: "caption", label: uiLang === "es" ? "Texto de la publicación" : "Caption", value: caption, multiline: true },
+        { key: "hashtags", label: "Hashtags", value: hashtags },
+      ];
+    }
 
     case "whatnot": {
       const points = [draft.short_pitch[lang], ...specifics].map((p) => `• ${p}`).join("\n");

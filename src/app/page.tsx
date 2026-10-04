@@ -1,37 +1,28 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import { Logo } from "@/components/Icon";
-import { Screen, TopBar, btn } from "@/components/ui";
-import { useT } from "@/lib/i18n";
-import { useAppState } from "@/lib/store";
+import { getState, useHydrated } from "@/lib/store";
 
-export default function Welcome() {
-  const t = useT();
-  const profile = useAppState((s) => s.profile);
+/** Sends each visitor to the right first screen once stored state has loaded. */
+export default function Entry() {
+  const router = useRouter();
+  const hydrated = useHydrated();
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const { account, session, profile } = getState();
+    if (!account) router.replace("/signup");
+    else if (!session) router.replace("/login");
+    else if (!profile) router.replace("/onboarding");
+    else router.replace("/home");
+  }, [hydrated, router]);
 
   return (
-    <Screen>
-      <TopBar />
-      <section className="rise flex flex-1 flex-col justify-center gap-6 py-10">
-        <Logo size={72} />
-        <h1 className="font-display text-[40px] font-semibold leading-[1.08] tracking-tight text-deep">
-          {t("tagline")}
-        </h1>
-        <p className="text-[18px] leading-relaxed text-muted">{t("welcomeSub")}</p>
-      </section>
-      <div className="flex flex-col gap-3 pb-4">
-        {profile ? (
-          <Link href="/home" className={btn.accent}>
-            {t("continueAs", { name: profile.name })}
-          </Link>
-        ) : (
-          <Link href="/onboarding" className={btn.accent}>
-            {t("getStarted")}
-          </Link>
-        )}
-      </div>
-    </Screen>
+    <main className="grid min-h-dvh place-items-center">
+      <Logo size={56} />
+    </main>
   );
 }

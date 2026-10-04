@@ -19,7 +19,7 @@ export const maxDuration = 60;
 // A 1280px JPEG at q0.82 is ~150-450 KB; base64 adds a third.
 const MAX_BODY_BYTES = 2_500_000;
 
-const SYSTEM = `You are the listening agent inside TradeBridge, an app that helps small-business owners who have never sold online. The owner photographed one item and described it out loud, in their own words, often in Spanish. Turn that into one honest marketplace listing.
+const SYSTEM = `You are the listening agent inside CAPITAL, an app that helps small-business owners who have never sold online. The owner photographed one item and described it out loud, in their own words, often in Spanish. Turn that into one honest marketplace listing.
 
 Rules that matter more than polish:
 - Use only what the owner said and what the photo plainly shows. Color, shape and visible features are fine to read from the photo. Materials, dimensions, price, quantity, production time and condition come from the owner's words, unless the photo leaves no doubt.

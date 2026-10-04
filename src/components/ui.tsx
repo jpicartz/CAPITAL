@@ -4,88 +4,144 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 
+import { openHelp } from "@/lib/help";
 import { setUiLang, useLang, useT } from "@/lib/i18n";
 import { platformMeta } from "@/lib/platforms";
 import { speak, stopSpeaking } from "@/lib/speech";
 import type { Lang, PlatformId } from "@/lib/types";
 
 import { DemoPanel } from "./DemoPanel";
-import { Icon, Logo } from "./Icon";
+import { Brand, Icon } from "./Icon";
 
 export const btn = {
   primary:
-    "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep px-5 py-4 text-[17px] font-semibold text-cream shadow-[0_2px_0_rgb(0_0_0/0.15)] transition active:scale-[0.98] disabled:bg-sand disabled:text-muted disabled:shadow-none disabled:active:scale-100",
+    "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep px-5 py-4 text-[17px] font-semibold text-cream transition active:scale-[0.98] hover:bg-deep/90 disabled:bg-sand disabled:text-muted disabled:active:scale-100",
   accent:
-    "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-4 text-[17px] font-semibold text-white shadow-[0_2px_0_rgb(0_0_0/0.15)] transition active:scale-[0.98] disabled:bg-sand disabled:text-muted disabled:shadow-none disabled:active:scale-100",
+    "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-4 text-[17px] font-semibold text-white transition active:scale-[0.98] hover:bg-accent/90 disabled:bg-sand disabled:text-muted disabled:active:scale-100",
   ghost:
-    "inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-[15px] font-semibold text-ink transition active:scale-[0.98] disabled:opacity-40",
+    "inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-[15px] font-semibold text-ink transition active:scale-[0.98] hover:border-deep/30 disabled:opacity-40",
   quiet: "inline-flex items-center gap-1.5 text-[15px] font-semibold text-teal active:opacity-60",
+  /** Content-width versions, for buttons that sit inline with others. */
+  primarySm:
+    "inline-flex items-center justify-center gap-2 rounded-2xl bg-deep px-4 py-2.5 text-[15px] font-semibold text-cream transition hover:bg-deep/90 active:scale-[0.98]",
+  accentSm:
+    "inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-accent/90 active:scale-[0.98]",
 };
 
+/** A focused task screen (listing, posting, shipping): one column, phone-width. */
 export function Screen({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <main
-      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pb-[max(env(safe-area-inset-bottom),24px)] ${className}`}
+      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pb-[max(env(safe-area-inset-bottom),24px)] lg:max-w-[560px] lg:pt-6 ${className}`}
     >
       {children}
     </main>
   );
 }
 
+/** A main section (Home, Products, …): wide on desktop, room for the tab bar on phones. */
+export function Page({
+  title,
+  sub,
+  action,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <main className="mx-auto w-full max-w-[1100px] px-4 pb-32 pt-2 lg:px-10 lg:pb-14 lg:pt-10">
+      <div className="rise flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-deep lg:text-[34px]">{title}</h1>
+          {sub && <p className="mt-1 text-[16px] text-muted lg:text-[17px]">{sub}</p>}
+        </div>
+        {action}
+      </div>
+      <div className="mt-6 lg:mt-8">{children}</div>
+    </main>
+  );
+}
+
 /**
- * Header on every screen. Long-pressing the logo opens the demo panel, so the
- * presenter can trigger a sale without a visible "fake" button on stage.
+ * Wraps the logo: a long press opens the presenter's demo panel, so a sale can
+ * be triggered on stage without a visible "fake" button.
  */
-export function TopBar({ back }: { back?: string | (() => void) }) {
-  const router = useRouter();
-  const t = useT();
-  const lang = useLang();
+export function LogoPress({ children }: { children: ReactNode }) {
   const [panel, setPanel] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const startPress = () => {
-    timer.current = setTimeout(() => {
-      setPanel(true);
-      navigator.vibrate?.(30);
-    }, 650);
-  };
-  const endPress = () => {
+  const end = () => {
     if (timer.current) clearTimeout(timer.current);
   };
-
   return (
     <>
-      <header className="sticky top-0 z-20 -mx-4 flex items-center gap-2 bg-cream/90 px-4 pb-2 pt-[max(env(safe-area-inset-top),12px)] backdrop-blur">
-        {back && (
-          <button
-            type="button"
-            aria-label={t("back")}
-            onClick={() => (typeof back === "string" ? router.push(back) : back())}
-            className="-ml-2 grid size-10 place-items-center rounded-full text-deep active:bg-sand"
-          >
-            <Icon name="back" size={24} />
-          </button>
-        )}
-        <div
-          className="flex select-none items-center gap-2 [-webkit-touch-callout:none]"
-          onPointerDown={startPress}
-          onPointerUp={endPress}
-          onPointerLeave={endPress}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <Logo />
-          <span className="font-display text-[19px] font-semibold tracking-tight text-deep">TradeBridge</span>
-        </div>
-        <LangToggle lang={lang} />
-      </header>
+      <div
+        className="select-none [-webkit-touch-callout:none]"
+        onPointerDown={() => {
+          timer.current = setTimeout(() => {
+            setPanel(true);
+            navigator.vibrate?.(30);
+          }, 650);
+        }}
+        onPointerUp={end}
+        onPointerLeave={end}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        {children}
+      </div>
       {panel && <DemoPanel onClose={() => setPanel(false)} />}
     </>
   );
 }
 
-function LangToggle({ lang }: { lang: Lang }) {
+/**
+ * Header for task screens and the signed-out pages. On desktop the sidebar
+ * already shows the logo and language, so only the back button stays.
+ */
+export function TopBar({ back, help = true }: { back?: string | (() => void); help?: boolean }) {
+  const router = useRouter();
+  const t = useT();
+  const lang = useLang();
+
   return (
-    <div className="ml-auto flex rounded-full border border-line bg-card p-0.5 text-[13px] font-bold">
+    <header className="sticky top-0 z-20 -mx-4 flex items-center gap-2 bg-cream/90 px-4 pb-2 pt-[max(env(safe-area-inset-top),12px)] backdrop-blur lg:static lg:bg-transparent lg:backdrop-blur-none">
+      {back && (
+        <button
+          type="button"
+          aria-label={t("back")}
+          onClick={() => (typeof back === "string" ? router.push(back) : back())}
+          className="-ml-2 grid size-10 place-items-center rounded-full text-deep hover:bg-sand/60 active:bg-sand"
+        >
+          <Icon name="back" size={24} />
+        </button>
+      )}
+      <div className="lg:hidden">
+        <LogoPress>
+          <Brand size={28} />
+        </LogoPress>
+      </div>
+      <div className="ml-auto flex items-center gap-2 lg:hidden">
+        <LangToggle lang={lang} />
+        {help && (
+          <button
+            type="button"
+            aria-label={t("helpMe")}
+            onClick={() => openHelp()}
+            className="grid size-9 place-items-center rounded-full bg-accent text-white active:scale-95"
+          >
+            <Icon name="help" size={20} />
+          </button>
+        )}
+      </div>
+    </header>
+  );
+}
+
+export function LangToggle({ lang }: { lang: Lang }) {
+  return (
+    <div className="flex rounded-full border border-line bg-card p-0.5 text-[13px] font-bold">
       {(["es", "en"] as const).map((l) => (
         <button
           key={l}
@@ -103,14 +159,20 @@ function LangToggle({ lang }: { lang: Lang }) {
 
 export function PlatformMark({ id, size = 40 }: { id: PlatformId; size?: number }) {
   const meta = platformMeta(id);
-  const initials = id === "mercadolibre" ? "ML" : id === "facebook" ? "f" : meta.name[0];
   return (
     <span
-      className="grid shrink-0 place-items-center rounded-xl font-display font-bold"
-      style={{ width: size, height: size, background: meta.color, color: meta.ink, fontSize: size * 0.42 }}
+      className="grid shrink-0 place-items-center font-bold"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.3,
+        background: meta.color,
+        color: meta.ink,
+        fontSize: size * (meta.short.length > 1 ? 0.36 : 0.44),
+      }}
       aria-hidden="true"
     >
-      {initials}
+      {meta.short}
     </span>
   );
 }
@@ -141,13 +203,23 @@ export function MicButton({
 }
 
 /** Reads text aloud; tapping again stops. */
-export function ListenButton({ text, lang, label }: { text: string; lang: Lang; label?: string }) {
+export function ListenButton({
+  text,
+  lang,
+  label,
+  compact = false,
+}: {
+  text: string;
+  lang: Lang;
+  label?: string;
+  compact?: boolean;
+}) {
   const t = useT();
   const [speaking, setSpeaking] = useState(false);
   return (
     <button
       type="button"
-      className={btn.ghost}
+      className={compact ? "inline-flex items-center gap-1 text-[13px] font-semibold text-teal" : btn.ghost}
       onClick={() => {
         if (speaking) {
           stopSpeaking();
@@ -158,7 +230,7 @@ export function ListenButton({ text, lang, label }: { text: string; lang: Lang; 
         }
       }}
     >
-      <Icon name={speaking ? "stop" : "speaker"} size={20} />
+      <Icon name={speaking ? "stop" : "speaker"} size={compact ? 16 : 20} />
       {speaking ? t("stop") : (label ?? t("listen"))}
     </button>
   );
@@ -199,7 +271,7 @@ export function StepDots({ total, current }: { total: number; current: number })
 }
 
 export function Card({ children, className = "", flush = false }: { children: ReactNode; className?: string; flush?: boolean }) {
-  return <div className={`rounded-3xl border border-line bg-card ${flush ? "overflow-hidden" : "p-4"} ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-line bg-card ${flush ? "overflow-hidden" : "p-4"} ${className}`}>{children}</div>;
 }
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
@@ -207,5 +279,20 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
     <Link href={href} className={btn.quiet}>
       {children}
     </Link>
+  );
+}
+
+/** "Don't get it? Ask" — opens Help me with a question already filled in. */
+export function AskLink({ question }: { question: string }) {
+  const t = useT();
+  return (
+    <button
+      type="button"
+      onClick={() => openHelp(question)}
+      className="inline-flex items-center gap-1 text-[13px] font-semibold text-teal hover:underline"
+    >
+      <Icon name="help" size={15} />
+      {t("helpWhatsThis")}
+    </button>
   );
 }

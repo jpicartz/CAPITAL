@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
-import { Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
+import { ChannelStatus } from "@/components/Channels";
+import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
 import { demoListing, errorReason, generateListing } from "@/lib/ai";
 import { applyAnswer, readbackFor } from "@/lib/answers";
+import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
 import { preparePhoto, type PreparedPhoto } from "@/lib/image";
 import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
@@ -33,6 +35,16 @@ export function SellFlow() {
   const [listingId, setListingId] = useState<string | null>(null);
   const [selected, setSelected] = useState<PlatformId[]>(preselected ? [preselected] : []);
   const [failure, setFailure] = useState<unknown>(null);
+  const [connecting, setConnecting] = useState<PlatformId[]>([]);
+  const lang = useLang();
+
+  // Tell "Help me" where the owner is: the price question gets price help.
+  const asksPrice = step === "review" && Boolean(draft?.missing.some((m) => m.field === "price"));
+  useHelpContext({
+    screen: asksPrice ? "price" : step === "where" || step === "posting" ? "post" : "sell",
+    platform: preselected ?? undefined,
+    item: draft?.item_name[lang],
+  });
 
   // Each step is a new screen; don't carry the last one's scroll position.
   useEffect(() => {
@@ -84,6 +96,8 @@ export function SellFlow() {
 
   const post = () => {
     if (!listingId) return;
+    const channels = getState().channels;
+    setConnecting(selected.filter((p) => !channels[p] && platformMeta(p).mode === "connected"));
     setStep("posting");
   };
 
@@ -129,6 +143,7 @@ export function SellFlow() {
       {step === "posting" && listingId && (
         <PostingStep
           platforms={selected}
+          connecting={connecting}
           onDone={() => {
             publishTo(listingId, selected);
             const guided = selected.find((p) => platformMeta(p).mode === "guided");
@@ -148,7 +163,7 @@ function SellingOn({ platform }: { platform: PlatformId }) {
 function StepTitle({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="mt-4">
-      <h1 className="font-display text-[30px] font-semibold leading-tight text-deep">{title}</h1>
+      <h1 className="text-[30px] font-bold tracking-tight leading-tight text-deep">{title}</h1>
       {sub && <p className="mt-1.5 text-[16px] leading-relaxed text-muted">{sub}</p>}
     </div>
   );
@@ -213,7 +228,7 @@ function PhotoStep({
           <span className="grid size-24 place-items-center rounded-full bg-deep text-cream">
             <Icon name="camera" size={44} />
           </span>
-          <span className="font-display text-[24px] font-semibold">{busy ? "…" : t("takePhoto")}</span>
+          <span className="text-[24px] font-bold tracking-tight">{busy ? "…" : t("takePhoto")}</span>
         </button>
       )}
     </section>
@@ -239,9 +254,9 @@ function SpeakStep({
   return (
     <section className="rise flex flex-1 flex-col">
       {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-      <img src={photo.thumb} alt="" className="mt-4 aspect-[4/3] w-full rounded-3xl object-cover" />
+      <img src={photo.thumb} alt="" className="mt-4 aspect-[4/3] w-full rounded-3xl object-cover lg:aspect-[16/9]" />
 
-      <h1 className="mt-5 font-display text-[28px] font-semibold leading-tight text-deep">{t("speakTitle")}</h1>
+      <h1 className="mt-5 text-[28px] font-bold tracking-tight leading-tight text-deep">{t("speakTitle")}</h1>
       <p className="mt-1 text-[16px] leading-relaxed text-muted">{t("speakSub")}</p>
 
       {/* The description box: typed or dictated, the AI writes the copy from these words. */}
@@ -311,7 +326,7 @@ function FailedStep({
       <span className="grid size-16 place-items-center rounded-2xl bg-peach text-accent-ink">
         <Icon name="close" size={30} />
       </span>
-      <h1 className="font-display text-[28px] font-semibold leading-tight text-deep">{t("failTitle")}</h1>
+      <h1 className="text-[28px] font-bold tracking-tight leading-tight text-deep">{t("failTitle")}</h1>
       <p className="text-[17px] leading-relaxed text-ink">{errorReason(failure, lang)}</p>
       <p className="text-[15px] text-muted">{t("failSub")}</p>
       <div className="mt-4 flex flex-col gap-3">
@@ -353,7 +368,7 @@ function BuildingStep({ platform }: { platform: PlatformId | null }) {
 
   return (
     <section className="rise flex flex-1 flex-col justify-center gap-6 py-10">
-      <h1 className="font-display text-[30px] font-semibold text-deep">{t("building")}</h1>
+      <h1 className="text-[30px] font-bold tracking-tight text-deep">{t("building")}</h1>
       <ol className="flex flex-col gap-4">
         {steps.map((label, i) => (
           <li
@@ -407,9 +422,9 @@ function ReviewStep({
 
       <Card flush className="mt-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-        <img src={photo.thumb} alt="" className="aspect-[4/3] w-full object-cover" />
+        <img src={photo.thumb} alt="" className="aspect-[4/3] w-full object-cover lg:aspect-[16/9]" />
         <div className="p-4">
-          <h2 className="font-display text-[23px] font-semibold leading-snug text-deep">{draft.title[lang]}</h2>
+          <h2 className="text-[23px] font-bold tracking-tight leading-snug text-deep">{draft.title[lang]}</h2>
           <p className={`mt-1 text-[20px] font-bold ${price ? "text-ink" : "text-accent-ink"}`}>
             {price ?? `${t("price")}: ${t("priceMissing")}`}
           </p>
@@ -500,11 +515,14 @@ function QuestionCard({
           </span>
         )}
       </div>
-      <p className="mt-1 font-display text-[22px] font-semibold leading-snug text-deep">{question.question[lang]}</p>
-      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
-        <Icon name="shield" size={14} />
-        {t("missingWhy")}
-      </p>
+      <p className="mt-1 text-[22px] font-bold tracking-tight leading-snug text-deep">{question.question[lang]}</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-1.5 text-[13px] text-muted">
+          <Icon name="shield" size={14} />
+          {t("missingWhy")}
+        </p>
+        {question.field === "price" && <AskLink question={t("helpQ_price1")} />}
+      </div>
 
       <div className="mt-4 flex items-center gap-3">
         {supported && (
@@ -591,8 +609,9 @@ function WhereStep({
                   <PlatformMark id={p.id} size={36} />
                   <span className="min-w-0">
                     <span className="block text-[16px] font-bold text-ink">{p.name}</span>
-                    <span className="block text-[13px] text-muted">
-                      {p.mode === "connected" ? t("connected") : t("guidedSetup")} · {p.blurb[lang]}
+                    <span className="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+                      <ChannelStatus id={p.id} />
+                      {p.blurb[lang]}
                     </span>
                   </span>
                 </button>
@@ -619,7 +638,16 @@ function WhereStep({
   );
 }
 
-function PostingStep({ platforms, onDone }: { platforms: PlatformId[]; onDone: () => void }) {
+function PostingStep({
+  platforms,
+  connecting,
+  onDone,
+}: {
+  platforms: PlatformId[];
+  /** Stores being set up as part of this post (simulated connection). */
+  connecting: PlatformId[];
+  onDone: () => void;
+}) {
   const t = useT();
   const [done, setDone] = useState(0);
   const onDoneRef = useRef(onDone);
@@ -633,13 +661,13 @@ function PostingStep({ platforms, onDone }: { platforms: PlatformId[]; onDone: (
       const timer = setTimeout(() => onDoneRef.current(), 700);
       return () => clearTimeout(timer);
     }
-    const timer = setTimeout(() => setDone((d) => d + 1), 750);
+    const timer = setTimeout(() => setDone((d) => d + 1), connecting.includes(platforms[done]) ? 1300 : 750);
     return () => clearTimeout(timer);
-  }, [done, platforms.length]);
+  }, [done, platforms, connecting]);
 
   return (
     <section className="rise flex flex-1 flex-col justify-center gap-6 py-10">
-      <h1 className="font-display text-[30px] font-semibold text-deep">{t("posting")}</h1>
+      <h1 className="text-[30px] font-bold tracking-tight text-deep">{t("posting")}</h1>
       <ul className="flex flex-col gap-3">
         {platforms.map((id, i) => {
           const meta = platformMeta(id);
@@ -647,7 +675,12 @@ function PostingStep({ platforms, onDone }: { platforms: PlatformId[]; onDone: (
           return (
             <li key={id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
               <PlatformMark id={id} size={40} />
-              <span className="flex-1 text-[16px] font-bold text-ink">{meta.name}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] font-bold text-ink">{meta.name}</span>
+                {!finished && i === done && connecting.includes(id) && (
+                  <span className="block text-[13px] text-muted">{t("connectingStore", { platform: meta.name })}</span>
+                )}
+              </span>
               {finished ? (
                 <span className="inline-flex items-center gap-1 text-[14px] font-bold text-ok">
                   <Icon name="checkCircle" size={20} />

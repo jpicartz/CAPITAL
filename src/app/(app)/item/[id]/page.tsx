@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { Card, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
+import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
 import { publishTo } from "@/lib/publish";
@@ -28,6 +29,7 @@ export default function ItemPage() {
   const hydrated = useHydrated();
   const listing = useAppState((s) => s.listings.find((l) => l.id === id));
   const [open, setOpen] = useState<PlatformId | null>(null);
+  useHelpContext({ screen: "item", item: listing?.draft.item_name[lang] });
 
   if (!listing) {
     return (
@@ -52,14 +54,14 @@ export default function ItemPage() {
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
         <img src={listing.photo} alt="" className="size-28 shrink-0 rounded-3xl object-cover" />
         <div className="min-w-0">
-          <h1 className="font-display text-[22px] font-semibold leading-snug text-deep">{listing.draft.title[lang]}</h1>
+          <h1 className="text-[22px] font-bold tracking-tight leading-snug text-deep">{listing.draft.title[lang]}</h1>
           <p className="mt-1 text-[18px] font-bold text-ink">{price ?? t("priceMissing")}</p>
         </div>
       </section>
 
       {sale && !shipped && (
         <div className="rise mt-5 rounded-3xl bg-deep p-4 text-cream">
-          <p className="font-display text-[22px] font-semibold">
+          <p className="text-[22px] font-bold tracking-tight">
             {t("soldTitle", { item: lowerFirst(listing.draft.item_name[lang]) })}
           </p>
           <p className="mt-1 text-[14px] text-teal-soft">
@@ -73,7 +75,7 @@ export default function ItemPage() {
       )}
 
       <section className="mt-7">
-        <h2 className="mb-3 font-display text-[22px] font-semibold text-deep">{t("storesTitle")}</h2>
+        <h2 className="mb-3 text-[22px] font-bold tracking-tight text-deep">{t("storesTitle")}</h2>
         <div className="flex flex-col gap-2.5">
           {active.map((p) => {
             const status = listing.platforms[p]!;
@@ -110,7 +112,7 @@ export default function ItemPage() {
 
       {more.length > 0 && (
         <section className="mt-7">
-          <h2 className="mb-3 font-display text-[19px] font-semibold text-deep">{t("addStores")}</h2>
+          <h2 className="mb-3 text-[19px] font-bold tracking-tight text-deep">{t("addStores")}</h2>
           <div className="flex flex-col gap-2">
             {more.map((p) => (
               <button
