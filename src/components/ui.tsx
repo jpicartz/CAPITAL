@@ -21,6 +21,9 @@ export const btn = {
   ghost:
     "inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-[15px] font-semibold text-ink transition active:scale-[0.98] hover:border-deep/30 disabled:opacity-40",
   quiet: "inline-flex items-center gap-1.5 text-[15px] font-semibold text-teal active:opacity-60",
+  /** Outline button for destructive actions (always confirmed first). */
+  danger:
+    "inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-[15px] font-semibold text-[#b42318] transition active:scale-[0.98] hover:border-[#b42318]/40",
   /** Content-width versions, for buttons that sit inline with others. */
   primarySm:
     "inline-flex items-center justify-center gap-2 rounded-2xl bg-deep px-4 py-2.5 text-[15px] font-semibold text-cream transition hover:bg-deep/90 active:scale-[0.98]",

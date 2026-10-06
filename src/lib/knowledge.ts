@@ -112,6 +112,35 @@ export const ARTICLES: Article[] = [
       "Shipping is charged to the buyer at checkout, so the label is prepaid. On whatnot.com open Shipments, filter by Needs Label, select the shipment, click Generate Label, then Print Shipping Label. Check that the weight and dimensions match the real package before you print.",
   },
   {
+    id: "ubereats-prepare",
+    platform: "ubereats",
+    title: "Uber Eats Merchant Academy: Accepting orders",
+    url: "https://merchants.ubereats.com/us/en/academy/orders/",
+    summary:
+      "While preparing an order, make sure all items are there and any customizations or allergies are accounted for. When it's done, tap Ready for pickup: that alerts the delivery person and the customer that the order is ready.",
+  },
+  {
+    id: "ubereats-orders-app",
+    platform: "ubereats",
+    title: "Uber Eats Help: Uber Eats Orders user guide",
+    url: "https://help.uber.com/en/merchants-and-restaurants/article/uber-eats-orders-user-guide?nodeId=cf66954d-a1c7-4148-a011-3c2bee00a6ad",
+    summary:
+      "In the Uber Eats Orders app, pressing Confirm on a new order moves it to the In Progress tab. Orders in the Ready for Pickup tab are waiting for pickup. Past orders and their statuses are kept in the order history.",
+  },
+  {
+    id: "doordash-tablet",
+    platform: "doordash",
+    title: "DoorDash Merchant Help: Managing orders on the DoorDash tablet",
+    url: "https://help.doordash.com/en-us/merchants/article/tablet-order-manager-overview",
+    summary:
+      "Tap the incoming order and Confirm it as soon as possible (or turn on auto-confirm). When it's ready, tap Ready for pickup: it notifies the assigned Dasher and helps reduce wait times. When the Dasher is about five minutes away, the tablet shows a full-screen notification and plays an audio alert if enabled.",
+  },
+  /*
+    Delivery articles verified by direct fetch on 2026-10-05; search summaries
+    attributed handoff tips to DoorDash pages that don't contain them, so
+    those were left out.
+  */
+  {
     id: "whatnot-ship",
     platform: "whatnot",
     title: "Whatnot Help: Shipping checklist for new sellers",
@@ -121,8 +150,9 @@ export const ARTICLES: Article[] = [
   },
 ];
 
-export function articlesFor(platform: PlatformId): Article[] {
-  return ARTICLES.filter((a) => a.platform === platform || a.platform === "general");
+/** A store's own articles, plus the general packing guide for stores that ship parcels. */
+export function articlesFor(platform: PlatformId, delivery = false): Article[] {
+  return ARTICLES.filter((a) => a.platform === platform || (!delivery && a.platform === "general"));
 }
 
 export function articleById(id: string): Article | undefined {

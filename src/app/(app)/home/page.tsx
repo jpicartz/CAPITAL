@@ -74,7 +74,7 @@ export default function Home() {
             {t("navHelp")} →
           </Link>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {PLATFORMS.map((p) => (
             <ChannelCard key={p.id} id={p.id} onSetup={setSetup} />
           ))}

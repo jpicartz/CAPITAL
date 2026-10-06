@@ -184,3 +184,18 @@ export async function askHelp(
     clearTimeout(timer);
   }
 }
+
+/**
+ * Translate edited listing fields into the other language. Throws AiError;
+ * the edit screen then saves the edited language and says the other one
+ * wasn't updated.
+ */
+export async function translateFields(from: "es" | "en", fields: { key: string; text: string }[]): Promise<Record<string, string>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30_000);
+  try {
+    return (await postJson<{ translated: Record<string, string> }>("/api/translate", { from, fields }, controller.signal)).translated;
+  } finally {
+    clearTimeout(timer);
+  }
+}

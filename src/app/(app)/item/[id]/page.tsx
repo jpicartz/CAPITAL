@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { Card, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
 import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
-import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
+import { deleteListing, unpublish } from "@/lib/listings";
+import { PLATFORMS, formatPrice, isDelivery, platformMeta } from "@/lib/platforms";
 import { publishTo } from "@/lib/publish";
 import { useAppState, useHydrated } from "@/lib/store";
 import { PLATFORM_IDS, type PlatformId, type PlatformStatus } from "@/lib/types";
@@ -29,12 +31,14 @@ export default function ItemPage() {
   const hydrated = useHydrated();
   const listing = useAppState((s) => s.listings.find((l) => l.id === id));
   const [open, setOpen] = useState<PlatformId | null>(null);
+  const [removing, setRemoving] = useState<PlatformId | null>(null);
+  const [deleting, setDeleting] = useState(false);
   useHelpContext({ screen: "item", item: listing?.draft.item_name[lang] });
 
   if (!listing) {
     return (
       <Screen>
-        <TopBar back="/home" />
+        <TopBar back="/products" />
         {hydrated && <p className="mt-10 text-center text-muted">—</p>}
       </Screen>
     );
@@ -48,7 +52,7 @@ export default function ItemPage() {
 
   return (
     <Screen>
-      <TopBar back="/home" />
+      <TopBar back="/products" />
 
       <section className="rise mt-3 flex gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
@@ -58,6 +62,17 @@ export default function ItemPage() {
           <p className="mt-1 text-[18px] font-bold text-ink">{price ?? t("priceMissing")}</p>
         </div>
       </section>
+
+      <div className="rise mt-4 flex gap-2">
+        <Link href={`/item/${listing.id}/edit`} className={`${btn.ghost} flex-1`}>
+          <Icon name="edit" size={18} />
+          {t("edit")}
+        </Link>
+        <button type="button" className={`${btn.danger} flex-1`} onClick={() => setDeleting(true)}>
+          <Icon name="close" size={18} />
+          {t("deleteConfirm")}
+        </button>
+      </div>
 
       {sale && !shipped && (
         <div className="rise mt-5 rounded-3xl bg-deep p-4 text-cream">
@@ -69,7 +84,7 @@ export default function ItemPage() {
           </p>
           <Link href={`/item/${listing.id}/ship`} className={`${btn.accent} mt-4`}>
             <Icon name="truck" size={22} />
-            {t("shipNow")}
+            {t(isDelivery(sale.platform) ? "prepNow" : "shipNow")}
           </Link>
         </div>
       )}
@@ -95,11 +110,22 @@ export default function ItemPage() {
                     </Link>
                   ) : status === "sold" ? (
                     <Link href={`/item/${listing.id}/ship`} className={`${btn.ghost} text-accent-ink`}>
-                      {t("shipNow")}
+                      {t(isDelivery(p) ? "prepNow" : "shipNow")}
                     </Link>
                   ) : (
                     <button type="button" className="px-2 text-[14px] font-bold text-teal" onClick={() => setOpen(open === p ? null : p)}>
                       {open === p ? t("hidePreview") : t("preview")}
+                    </button>
+                  )}
+                  {(status === "guided" || status === "listed") && (
+                    <button
+                      type="button"
+                      aria-label={t("removeFrom", { platform: platformMeta(p).name })}
+                      title={t("removeFrom", { platform: platformMeta(p).name })}
+                      onClick={() => setRemoving(p)}
+                      className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-sand/60 hover:text-[#b42318]"
+                    >
+                      <Icon name="close" size={17} />
                     </button>
                   )}
                 </div>
@@ -134,6 +160,31 @@ export default function ItemPage() {
       )}
 
       <p className="mt-8 text-center text-[12px] text-muted">{t("demoNote")}</p>
+      {removing && (
+        <ConfirmSheet
+          title={t("removeStoreTitle", { platform: platformMeta(removing).name })}
+          body={t("removeStoreBody", { platform: platformMeta(removing).name })}
+          confirmLabel={t("removeConfirm")}
+          onClose={() => setRemoving(null)}
+          onConfirm={() => {
+            unpublish(listing.id, removing);
+            setRemoving(null);
+          }}
+        />
+      )}
+      {deleting && (
+        <ConfirmSheet
+          title={t("deleteTitle")}
+          body={t("deleteBody")}
+          note={PLATFORM_IDS.some((p) => listing.platforms[p] === "sold") ? t("deleteSoldNote") : undefined}
+          confirmLabel={t("deleteConfirm")}
+          onClose={() => setDeleting(false)}
+          onConfirm={() => {
+            deleteListing(listing.id);
+            router.replace("/products");
+          }}
+        />
+      )}
     </Screen>
   );
 }

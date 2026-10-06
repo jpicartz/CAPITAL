@@ -28,6 +28,8 @@ export const ATTRIBUTE_KEYS = [
   "quantity",
   "production_time",
   "style",
+  "ingredients",
+  "allergens",
 ] as const;
 
 export const MISSING_FIELDS = [
@@ -36,6 +38,7 @@ export const MISSING_FIELDS = [
   "material",
   "quantity",
   "condition",
+  "allergens",
 ] as const;
 
 export const ListingDraftSchema = z.object({

@@ -81,3 +81,16 @@ The building screen narrates for ~5.5 s. To use Opus instead, set
   say it was "trained on" those articles.
 - Facebook Marketplace shipping is US-only; for Lúcia in Uruguay it's local pickup.
   Shopify doesn't sell labels in Uruguay; the guide tells her to use a local carrier.
+
+## Editing, deleting, food delivery
+
+- **Edit**: open a product → **Editar**. Change the text in your language; CAPITAL
+  rewrites the other language with AI (~5 s). Photo, price, currency and details too.
+  If the translation fails, it saves your language and says the other wasn't updated.
+- **Delete**: **Eliminar** on the product, always confirmed. The **×** on a store row
+  takes it off just that store. Stores with an order on them can't be removed.
+- **Uber Eats / DoorDash** (guided): the listing becomes a menu item (name,
+  description, price, menu section, ingredients and allergens). The AI asks for
+  allergens instead of guessing. A delivery sale has a local customer and a
+  "Prepara tu pedido" guide: prepare, check, tap Ready for pickup, hand to the
+  courier — grounded in Uber Eats / DoorDash merchant help pages (verified 2026-10-05).

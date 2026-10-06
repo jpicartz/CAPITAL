@@ -18,7 +18,7 @@ const CURRENCY_BY_COUNTRY: [RegExp, string][] = [
   [/espa[nñ]a|spain/i, "EUR"],
 ];
 
-function currencyFor(text: string, profile: Profile | null): string {
+export function currencyFor(text: string, profile: Profile | null): string {
   if (/d[oó]lar|dollar|usd|us\$|u\$s/i.test(text)) return "USD";
   if (/euro/i.test(text)) return "EUR";
   for (const [pattern, code] of CURRENCY_BY_COUNTRY) {

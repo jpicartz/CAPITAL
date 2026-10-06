@@ -1,3 +1,4 @@
+import { isDelivery } from "./platforms";
 import type { ListingDraft, ShipGuide } from "./schema";
 import type { Lang, Profile, Sale } from "./types";
 
@@ -192,6 +193,13 @@ export const GOLDEN_GUIDE: ShipGuide = {
 /** A believable buyer near the owner, for the simulated sale. */
 export function demoSale(profile: Profile | null, platform: Sale["platform"]): Sale {
   const inUS = /\b(usa|united states|fl|florida|ny|tx|ca)\b/i.test(profile?.location ?? "");
+  // Delivery apps are local: the customer is in the owner's own city.
+  if (isDelivery(platform)) {
+    const city = profile?.location.split(",")[0]?.trim() || (inUS ? "Miami" : "Montevideo");
+    return inUS
+      ? { platform, orderNumber: "#1042", buyerName: "Daniel R.", buyerCity: city, buyerCountry: "USA", soldAt: Date.now() }
+      : { platform, orderNumber: "#1042", buyerName: "Ana P.", buyerCity: city, buyerCountry: "Uruguay", soldAt: Date.now() };
+  }
   return inUS
     ? { platform, orderNumber: "#1042", buyerName: "Daniel Ruiz", buyerCity: "Orlando, FL", buyerCountry: "USA", soldAt: Date.now() }
     : { platform, orderNumber: "#1042", buyerName: "Ana Pereira", buyerCity: "Punta del Este", buyerCountry: "Uruguay", soldAt: Date.now() };

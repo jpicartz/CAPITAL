@@ -28,6 +28,7 @@ Rules that matter more than polish:
 - Write warmly and plainly, the way a good shop assistant talks. No hype, no emoji, no exclamation marks.
 - Every bilingual field needs natural Spanish (neutral Latin American, addressing the owner as "tú") and natural English. Translate meaning, not word for word.
 - "readback" is spoken aloud to the owner by a phone voice. Write it as speech: start with what the listing says, end by naming what is still missing. No lists, no symbols.
+- Food: ingredients and allergens come only from the owner. Record them as attributes ("ingredients", "allergens") when said; if the item is food and allergens weren't mentioned, ask in "missing" with field "allergens".
 - Ask at most two questions in "missing", most important first. Price comes first when it is missing. Approximate measurements or quantities the owner gave count as given; do not ask for more precision.
 - tags_en: buyer search phrases a shopper would actually type, lowercase, under 20 characters each.`;
 

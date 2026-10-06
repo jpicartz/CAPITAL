@@ -24,6 +24,8 @@ export interface PlatformMeta {
   blurb: Record<Lang, string>;
   /** The store's official seller help center, linked from Platform help. */
   helpUrl: string;
+  /** Food delivery: a courier picks the order up, so there's nothing to ship. */
+  delivery?: boolean;
   createUrl?: string;
 }
 
@@ -108,7 +110,42 @@ export const PLATFORMS: PlatformMeta[] = [
     helpUrl: "https://help.whatnot.com",
     createUrl: "https://www.whatnot.com/",
   },
+  /*
+    Food delivery. Both have menu APIs only for POS and integration partners,
+    so for a small seller they are guided: CAPITAL prepares each menu field to
+    paste into the merchant portal.
+  */
+  {
+    id: "ubereats",
+    name: "Uber Eats",
+    mode: "guided",
+    listingLang: "owner",
+    short: "UE",
+    color: "#06c167",
+    ink: "#ffffff",
+    blurb: { es: "Entrega de comida a domicilio", en: "Food delivery near you" },
+    helpUrl: "https://help.uber.com/merchants-and-restaurants",
+    createUrl: "https://merchants.ubereats.com/",
+    delivery: true,
+  },
+  {
+    id: "doordash",
+    name: "DoorDash",
+    mode: "guided",
+    listingLang: "owner",
+    short: "DD",
+    color: "#ff3008",
+    ink: "#ffffff",
+    blurb: { es: "Comida y más, entregado a domicilio", en: "Food and more, delivered" },
+    helpUrl: "https://help.doordash.com/en-us/merchants",
+    createUrl: "https://merchants.doordash.com/",
+    delivery: true,
+  },
 ];
+
+export function isDelivery(id: PlatformId): boolean {
+  return Boolean(platformMeta(id).delivery);
+}
 
 export function platformMeta(id: PlatformId): PlatformMeta {
   return PLATFORMS.find((p) => p.id === id)!;
@@ -278,6 +315,31 @@ export function buildVariant(
       return [
         { key: "caption", label: uiLang === "es" ? "Texto de la publicación" : "Caption", value: caption, multiline: true },
         { key: "hashtags", label: "Hashtags", value: hashtags },
+      ];
+    }
+
+    case "ubereats":
+    case "doordash": {
+      // A menu item, not a product listing. Allergens are never guessed: if the
+      // owner didn't say them, the field asks them to fill it in.
+      const allergens = attr(draft, "allergens", lang) ?? attr(draft, "ingredients", lang);
+      const menuDescription = [draft.short_pitch[lang], specifics.length ? specifics.join(" · ") : null]
+        .filter(Boolean)
+        .join(" ");
+      return [
+        { key: "name", label: uiLang === "es" ? "Nombre en el menú" : "Menu item name", value: clip(capitalize(draft.item_name[lang]), 60) },
+        { key: "description", label: label(L.description), value: clip(menuDescription, 220), multiline: true },
+        { key: "price", label: label(L.price), value: price },
+        { key: "category", label: uiLang === "es" ? "Sección del menú" : "Menu category", value: draft.category[lang] },
+        {
+          key: "allergens",
+          label: uiLang === "es" ? "Ingredientes y alérgenos" : "Ingredients and allergens",
+          value:
+            allergens ??
+            (lang === "es"
+              ? "Complétalo tú: CAPITAL no adivina ingredientes ni alérgenos."
+              : "Fill this in yourself: CAPITAL never guesses ingredients or allergens."),
+        },
       ];
     }
 

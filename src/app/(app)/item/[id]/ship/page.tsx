@@ -12,6 +12,7 @@ import { demoRates } from "@/lib/demo";
 import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
 import { articleById } from "@/lib/knowledge";
+import { isDelivery } from "@/lib/platforms";
 import type { ShipGuide, StepKind } from "@/lib/schema";
 import { updateListing, useAppState } from "@/lib/store";
 import type { Lang, Listing } from "@/lib/types";
@@ -51,7 +52,7 @@ export default function ShipPage() {
       <section className="rise mt-3 flex items-center gap-3">
         <PlatformMark id={sale.platform} size={44} />
         <div className="min-w-0">
-          <h1 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{t("shipTitle")}</h1>
+          <h1 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{t(isDelivery(sale.platform) ? "prepTitle" : "shipTitle")}</h1>
           <p className="text-[14px] leading-snug text-muted">
             {t("shipFor", { order: sale.orderNumber, buyer: sale.buyerName, city: sale.buyerCity })}
           </p>
@@ -140,7 +141,7 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
           })}
         </ul>
 
-        {step.kind === "label" && (
+        {step.kind === "label" && !isDelivery(sale.platform) && (
           <Card>
             <p className="text-[15px] font-bold text-ink">{t("labelPick")}</p>
             <p className="text-[12px] text-muted">{t("labelDemo")}</p>

@@ -10,6 +10,8 @@ export const PLATFORM_IDS = [
   "ebay",
   "mercadolibre",
   "whatnot",
+  "ubereats",
+  "doordash",
 ] as const;
 
 export type PlatformId = (typeof PLATFORM_IDS)[number];
