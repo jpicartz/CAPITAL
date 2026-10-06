@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { ChannelStatus } from "@/components/Channels";
+import { ListingEditor } from "@/components/ListingEditor";
 import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
 import { demoListing, errorReason, generateListing } from "@/lib/ai";
 import { applyAnswer, readbackFor } from "@/lib/answers";
@@ -19,7 +20,7 @@ import { useDictation, useSpeechSupported } from "@/lib/speech";
 import { getState, newId, setState, useAppState } from "@/lib/store";
 import { isPlatformId, type PlatformId } from "@/lib/types";
 
-type Step = "photo" | "speak" | "building" | "failed" | "review" | "where" | "posting";
+type Step = "photo" | "speak" | "building" | "failed" | "review" | "edit" | "where" | "posting";
 
 export function SellFlow() {
   const router = useRouter();
@@ -37,6 +38,8 @@ export function SellFlow() {
   const [failure, setFailure] = useState<unknown>(null);
   const [connecting, setConnecting] = useState<PlatformId[]>([]);
   const lang = useLang();
+  const t = useT();
+  const profile = useAppState((s) => s.profile);
 
   // Tell "Help me" where the owner is: the price question gets price help.
   const asksPrice = step === "review" && Boolean(draft?.missing.some((m) => m.field === "price"));
@@ -107,6 +110,7 @@ export function SellFlow() {
     building: undefined,
     failed: () => setStep("speak"),
     review: () => setStep("speak"),
+    edit: () => setStep("review"),
     where: undefined,
     posting: undefined,
   };
@@ -135,7 +139,28 @@ export function SellFlow() {
         />
       )}
       {step === "review" && draft && original && photo && (
-        <ReviewStep photo={photo} draft={draft} original={original} source={source} onChange={setDraft} onApprove={approve} />
+        <ReviewStep
+          photo={photo}
+          draft={draft}
+          original={original}
+          source={source}
+          onChange={setDraft}
+          onEdit={() => setStep("edit")}
+          onApprove={approve}
+        />
+      )}
+      {step === "edit" && draft && photo && (
+        <ListingEditor
+          draft={draft}
+          photo={photo.thumb}
+          profile={profile}
+          heading={t("editDetails")}
+          onSave={(next, newPhoto, staleLang) => {
+            setDraft(next);
+            if (newPhoto) setPhoto({ upload: newPhoto, thumb: newPhoto });
+            if (!staleLang) setStep("review");
+          }}
+        />
       )}
       {step === "where" && draft && (
         <WhereStep draft={draft} selected={selected} onSelected={setSelected} onPost={post} />
@@ -398,6 +423,7 @@ function ReviewStep({
   original,
   source,
   onChange,
+  onEdit,
   onApprove,
 }: {
   photo: PreparedPhoto;
@@ -405,6 +431,7 @@ function ReviewStep({
   original: ListingDraft;
   source: "ai" | "backup";
   onChange: (d: ListingDraft) => void;
+  onEdit: () => void;
   onApprove: () => void;
 }) {
   const t = useT();
@@ -420,9 +447,17 @@ function ReviewStep({
     <section className="rise flex flex-1 flex-col">
       <StepTitle title={t("reviewTitle")} sub={t("reviewSub")} />
 
-      <Card flush className="mt-5">
+      <Card flush className="relative mt-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
         <img src={photo.thumb} alt="" className="aspect-[4/3] w-full object-cover lg:aspect-[16/9]" />
+        <button
+          type="button"
+          onClick={onEdit}
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-2 text-[14px] font-semibold text-deep shadow-sm hover:bg-card"
+        >
+          <Icon name="edit" size={16} />
+          {t("edit")}
+        </button>
         <div className="p-4">
           <h2 className="text-[23px] font-bold tracking-tight leading-snug text-deep">{draft.title[lang]}</h2>
           <p className={`mt-1 text-[20px] font-bold ${price ? "text-ink" : "text-accent-ink"}`}>
@@ -436,8 +471,12 @@ function ReviewStep({
         <QuestionCard key={question.field} draft={draft} total={original.missing.length} onChange={onChange} />
       )}
 
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap gap-2">
         <ListenButton text={readbackFor(draft, original, lang, price)} lang={lang} label={t("readback")} />
+        <button type="button" className={btn.ghost} onClick={onEdit}>
+          <Icon name="edit" size={18} />
+          {t("editDetails")}
+        </button>
       </div>
 
       <Card className="mt-4">

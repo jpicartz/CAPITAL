@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
-import { platformMeta } from "@/lib/platforms";
+import { isDelivery, platformMeta } from "@/lib/platforms";
 import { setState, useAppState } from "@/lib/store";
 
 import { Icon } from "./Icon";
@@ -71,7 +71,7 @@ export function SaleNotification() {
               {t("soldSub", { platform: platformMeta(sale.platform).name, order: sale.orderNumber, city: sale.buyerCity })}
             </span>
             <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-bold text-accent">
-              {t("soldCta")} <Icon name="chevron" size={14} />
+              {t(isDelivery(sale.platform) ? "prepCta" : "soldCta")} <Icon name="chevron" size={14} />
             </span>
           </span>
         </button>

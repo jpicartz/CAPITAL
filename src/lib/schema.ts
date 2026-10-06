@@ -44,7 +44,7 @@ export const MISSING_FIELDS = [
 export const ListingDraftSchema = z.object({
   item_name: Bilingual.describe("Short everyday name, 2-4 words, e.g. 'bolso de cuero' / 'leather bag'"),
   title: Bilingual.describe("Marketplace title, under 80 characters"),
-  description: Bilingual.describe("50-90 words, plain and warm, only facts the owner said or the photo clearly shows"),
+  description: Bilingual.describe("Up to 90 words, plain and warm, only facts the owner said or the photo clearly shows. Short is fine when the owner said little; never pad."),
   short_pitch: Bilingual.describe("One casual sentence a neighbor would say"),
   category: Bilingual,
   attributes: z
