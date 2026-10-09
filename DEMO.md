@@ -94,3 +94,14 @@ The building screen narrates for ~5.5 s. To use Opus instead, set
   allergens instead of guessing. A delivery sale has a local customer and a
   "Prepara tu pedido" guide: prepare, check, tap Ready for pickup, hand to the
   courier — grounded in Uber Eats / DoorDash merchant help pages (verified 2026-10-05).
+
+## Selling copy and currency
+
+- The AI's description is selling copy: a hook, what it's like to own, a "•" spec
+  list, and a closing line. It still never invents facts (materials, sizes, how it
+  ages, durability, uses, gifts). Tested on the bag script: digits for sizes, "tú".
+- **Mejorar con IA** (in Editar / Editar detalles) rewrites the current description
+  into selling copy in both languages (~2 s), with **Deshacer** to undo.
+- **Currency**: the price question has **Dólares (USD)** next to the local currency
+  (and "Otra moneda"). Saying "dólares" picks USD automatically. **Ajustes → Moneda de
+  tus precios** sets dollars as the default for every new price.

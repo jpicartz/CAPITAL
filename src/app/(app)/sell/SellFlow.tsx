@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { ChannelStatus } from "@/components/Channels";
+import { CurrencySelect, currencyName } from "@/components/CurrencySelect";
 import { ListingEditor } from "@/components/ListingEditor";
 import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
 import { demoListing, errorReason, generateListing } from "@/lib/ai";
-import { applyAnswer, readbackFor } from "@/lib/answers";
+import { applyAnswer, currencyFor, localCurrency, readbackFor } from "@/lib/answers";
 import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
 import { preparePhoto, type PreparedPhoto } from "@/lib/image";
@@ -463,7 +464,7 @@ function ReviewStep({
           <p className={`mt-1 text-[20px] font-bold ${price ? "text-ink" : "text-accent-ink"}`}>
             {price ?? `${t("price")}: ${t("priceMissing")}`}
           </p>
-          <p className="mt-3 text-[16px] leading-relaxed text-ink">{draft.description[lang]}</p>
+          <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-ink">{draft.description[lang]}</p>
         </div>
       </Card>
 
@@ -531,10 +532,16 @@ function QuestionCard({
   const question = draft.missing[0];
   const [answer, setAnswer] = useState("");
   const [invalid, setInvalid] = useState(false);
+  // Follows what was said ("dólares" → USD) until the owner picks one.
+  const [pickedCurrency, setPickedCurrency] = useState<string | null>(null);
+  const [otherCurrency, setOtherCurrency] = useState(false);
   const supported = useSpeechSupported();
+  const isPrice = question.field === "price";
+  const currency = pickedCurrency ?? currencyFor(answer, profile);
+  const local = localCurrency(profile);
 
   const submit = (text: string) => {
-    const next = applyAnswer(draft, question.field, text, profile);
+    const next = applyAnswer(draft, question.field, text, profile, isPrice ? currency : undefined);
     if (next) onChange(next);
     else setInvalid(true);
   };
@@ -590,6 +597,32 @@ function QuestionCard({
           className={`min-w-0 flex-1 rounded-2xl border bg-card px-4 py-3.5 text-[18px] outline-none focus:border-teal ${invalid ? "border-accent" : "border-line"}`}
         />
       </div>
+      {isPrice && (
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("fieldCurrency")}>
+          {Array.from(new Set([local, "USD"])).map((code) => (
+            <button
+              key={code}
+              type="button"
+              role="radio"
+              aria-checked={currency === code}
+              onClick={() => {
+                setPickedCurrency(code);
+                setOtherCurrency(false);
+              }}
+              className={`rounded-full border px-4 py-2 text-[15px] font-semibold transition ${currency === code ? "border-deep bg-deep text-white" : "border-line bg-card text-ink"}`}
+            >
+              {code === "USD" ? t("dollars") : currencyName(code, lang)}
+            </button>
+          ))}
+          {otherCurrency || (currency !== local && currency !== "USD") ? (
+            <CurrencySelect value={currency} onChange={setPickedCurrency} profile={profile} className="py-2 text-[15px]" />
+          ) : (
+            <button type="button" className="px-2 text-[14px] font-semibold text-teal" onClick={() => setOtherCurrency(true)}>
+              {t("otherCurrency")}
+            </button>
+          )}
+        </div>
+      )}
       <div className="mt-3 flex gap-2">
         {question.field !== "price" && (
           <button

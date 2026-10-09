@@ -113,6 +113,7 @@ export function generateListing(photo: string, description: string, profile: Pro
               businessType: profile.businessType,
               location: profile.location,
               language: profile.language,
+              currency: profile.currency,
             },
           },
           signal,
@@ -195,6 +196,24 @@ export async function translateFields(from: "es" | "en", fields: { key: string; 
   const timer = setTimeout(() => controller.abort(), 30_000);
   try {
     return (await postJson<{ translated: Record<string, string> }>("/api/translate", { from, fields }, controller.signal)).translated;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** "Improve with AI": a selling description in both languages, from the listing's own facts. */
+export async function improveDescription(input: {
+  lang: "es" | "en";
+  title: string;
+  description: string;
+  details: string[];
+  category: string;
+  business?: { name?: string; type?: string; location?: string };
+}): Promise<{ es: string; en: string }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45_000);
+  try {
+    return (await postJson<{ description: { es: string; en: string } }>("/api/copywrite", input, controller.signal)).description;
   } finally {
     clearTimeout(timer);
   }

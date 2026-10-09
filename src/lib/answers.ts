@@ -18,9 +18,22 @@ const CURRENCY_BY_COUNTRY: [RegExp, string][] = [
   [/espa[nñ]a|spain/i, "EUR"],
 ];
 
+/** The currency of the owner's country, ignoring any preference. */
+export function localCurrency(profile: Profile | null): string {
+  for (const [pattern, code] of CURRENCY_BY_COUNTRY) {
+    if (pattern.test(profile?.location ?? "")) return code;
+  }
+  return "USD";
+}
+
+/**
+ * Which currency a price means. Words win ("dólares", "euros"), then the
+ * owner's preferred currency, then the one for their country.
+ */
 export function currencyFor(text: string, profile: Profile | null): string {
   if (/d[oó]lar|dollar|usd|us\$|u\$s/i.test(text)) return "USD";
   if (/euro/i.test(text)) return "EUR";
+  if (profile?.currency) return profile.currency;
   for (const [pattern, code] of CURRENCY_BY_COUNTRY) {
     if (pattern.test(profile?.location ?? "")) return code;
   }
@@ -32,7 +45,11 @@ export function currencyFor(text: string, profile: Profile | null): string {
  * separators are either dots or commas depending on the speaker, so a group
  * of exactly three digits after the separator means thousands.
  */
-export function parsePrice(text: string, profile: Profile | null): { amount: number; currency: string } | null {
+export function parsePrice(
+  text: string,
+  profile: Profile | null,
+  currency?: string,
+): { amount: number; currency: string } | null {
   const match = text.match(/\d[\d.,\s]*\d|\d/);
   if (!match) return null;
   const raw = match[0].replace(/\s/g, "");
@@ -42,7 +59,7 @@ export function parsePrice(text: string, profile: Profile | null): { amount: num
   else normalized = raw.replace(/[.,]/g, "");
   const amount = Number(normalized);
   if (!Number.isFinite(amount) || amount <= 0) return null;
-  return { amount, currency: currencyFor(text, profile) };
+  return { amount, currency: currency ?? currencyFor(text, profile) };
 }
 
 /** Apply one answer. Returns null if a price answer had no number in it. */
@@ -51,13 +68,14 @@ export function applyAnswer(
   field: MissingField,
   answer: string,
   profile: Profile | null,
+  currency?: string,
 ): ListingDraft | null {
   const text = answer.trim();
   if (!text) return null;
   const missing = draft.missing.filter((m) => m.field !== field);
 
   if (field === "price") {
-    const price = parsePrice(text, profile);
+    const price = parsePrice(text, profile, currency);
     return price ? { ...draft, price, missing } : null;
   }
 

@@ -32,8 +32,8 @@ export const GOLDEN_LISTING: ListingDraft = {
     en: "Handmade Cognac Leather Crossbody Bag, Adjustable Strap",
   },
   description: {
-    es: "Bolso de cuero vacuno con curtido vegetal, hecho a mano en mi taller de Montevideo. Es color coñac, tiene una correa larga regulable y cierra con una hebilla de bronce. Mide aproximadamente 30 × 25 cm, un buen tamaño para llevar lo de todos los días. Tengo tres disponibles.",
-    en: "A vegetable-tanned cowhide leather bag, made by hand in my workshop in Montevideo, Uruguay. It's a warm cognac color, with a long adjustable strap and a brass buckle closure. It measures about 30 × 25 cm (12 × 10 in), a good size for everyday essentials. Three are available.",
+    es: "Hecho a mano en mi taller de Montevideo, este bolso de cuero vacuno con curtido vegetal tiene un cálido tono coñac. Su correa larga y regulable se ajusta a la altura que prefieras, y la hebilla de bronce le da un toque artesanal.\n\n• Cuero vacuno con curtido vegetal\n• Color coñac\n• Correa larga regulable con hebilla de bronce\n• 30 × 25 cm\n\nHay 3 disponibles: escríbeme si quieres el tuyo.",
+    en: "Handmade in my Montevideo workshop, this vegetable-tanned cowhide bag comes in a warm cognac tone. The long adjustable strap sets to the length you like, and the bronze buckle adds a handcrafted touch.\n\n• Vegetable-tanned cowhide leather\n• Cognac color\n• Long adjustable strap with bronze buckle\n• 30 × 25 cm (12 × 10 in)\n\n3 available: send me a message if you'd like one.",
   },
   short_pitch: {
     es: "Un bolso de cuero coñac hecho a mano en Montevideo, para usar todos los días.",
@@ -46,7 +46,7 @@ export const GOLDEN_LISTING: ListingDraft = {
     { key: "dimensions", es: "Aprox. 30 × 25 cm", en: "Approx. 30 × 25 cm (12 × 10 in)" },
     { key: "condition", es: "Nuevo, hecho a mano", en: "New, handmade" },
     { key: "quantity", es: "3 disponibles", en: "3 available" },
-    { key: "style", es: "Bandolera con hebilla de bronce", en: "Crossbody with brass buckle" },
+    { key: "style", es: "Bandolera con hebilla de bronce", en: "Crossbody with bronze buckle" },
   ],
   tags_en: [
     "leather bag",

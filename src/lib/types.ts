@@ -27,6 +27,8 @@ export interface Profile {
   businessType: string;
   location: string;
   language: Lang;
+  /** Preferred currency (ISO 4217), e.g. USD for an owner who prices in dollars. Unset = by location. */
+  currency?: string;
 }
 
 /**

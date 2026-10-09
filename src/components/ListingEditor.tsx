@@ -2,17 +2,16 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-import { translateFields } from "@/lib/ai";
+import { improveDescription, translateFields } from "@/lib/ai";
 import { currencyFor } from "@/lib/answers";
 import { useLang, useT } from "@/lib/i18n";
 import { preparePhoto } from "@/lib/image";
 import type { ListingDraft } from "@/lib/schema";
 import type { Lang, Profile } from "@/lib/types";
 
+import { CurrencySelect } from "./CurrencySelect";
 import { Icon } from "./Icon";
 import { btn } from "./ui";
-
-const CURRENCIES = ["UYU", "USD", "ARS", "MXN", "BRL", "CLP", "COP", "PEN", "EUR"];
 
 interface Detail {
   key: string;
@@ -62,8 +61,32 @@ export function ListingEditor({
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [improving, setImproving] = useState(false);
+  const [beforeImprove, setBeforeImprove] = useState<Record<Lang, string> | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
-  const currencies = Array.from(new Set([currency, ...CURRENCIES]));
+
+  // Rewrites the description as selling copy, in both languages at once, from
+  // what's on this screen right now (so edits made here count).
+  const improve = async () => {
+    setImproving(true);
+    setNotice(null);
+    try {
+      const better = await improveDescription({
+        lang,
+        title: title[lang],
+        description: description[lang],
+        details: details.map((d) => d[lang]).filter((d) => d.trim()),
+        category: original.category[lang],
+        business: { name: profile?.businessName, type: profile?.businessType, location: profile?.location },
+      });
+      setBeforeImprove({ ...description });
+      setDescription(better);
+    } catch {
+      setNotice(t("improveFailed"));
+    } finally {
+      setImproving(false);
+    }
+  };
 
   const save = async () => {
     // Which texts changed in only one language: those get translated into the other.
@@ -183,15 +206,50 @@ export function ListingEditor({
         <input value={title[lang]} onChange={(e) => setTitle({ ...title, [lang]: e.target.value })} className={input} />
       </label>
 
-      <label className="block">
-        <span className="mb-1.5 block text-[15px] font-semibold text-ink">{t("fieldDescription")}</span>
+      <div>
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <label htmlFor="edit-description" className="text-[15px] font-semibold text-ink">
+            {t("fieldDescription")}
+          </label>
+          <div className="flex items-center gap-3">
+            {beforeImprove && !improving && (
+              <button
+                type="button"
+                className="text-[14px] font-semibold text-muted hover:underline"
+                onClick={() => {
+                  setDescription(beforeImprove);
+                  setBeforeImprove(null);
+                }}
+              >
+                {t("undo")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={improve}
+              disabled={improving || (!description[lang].trim() && !title[lang].trim())}
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[14px] font-semibold text-white transition hover:bg-accent/90 active:scale-95 disabled:bg-sand disabled:text-muted"
+            >
+              {improving ? (
+                <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              ) : (
+                <Icon name="sparkles" size={16} />
+              )}
+              {t("improveAI")}
+            </button>
+          </div>
+        </div>
         <textarea
+          id="edit-description"
           value={description[lang]}
           onChange={(e) => setDescription({ ...description, [lang]: e.target.value })}
-          rows={6}
-          className={`${input} resize-none leading-relaxed`}
+          rows={9}
+          disabled={improving}
+          placeholder={improving ? t("improving") : undefined}
+          className={`${input} resize-none leading-relaxed disabled:opacity-60`}
         />
-      </label>
+        {improving && <p className="mt-1.5 text-[13px] font-medium text-accent-ink">{t("improving")}</p>}
+      </div>
 
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <label className="block">
@@ -200,13 +258,7 @@ export function ListingEditor({
         </label>
         <label className="block">
           <span className="mb-1.5 block text-[15px] font-semibold text-ink">{t("fieldCurrency")}</span>
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={`${input} pr-8`}>
-            {currencies.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <CurrencySelect value={currency} onChange={setCurrency} profile={profile} className="w-full max-w-[220px]" />
         </label>
       </div>
 

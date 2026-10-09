@@ -2,6 +2,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
 import { ListingDraftSchema, normalizeDraft } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
+import { COPY_RULES } from "@/lib/server/copy";
 import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
 
 /**
@@ -19,18 +20,20 @@ export const maxDuration = 60;
 // A 1280px JPEG at q0.82 is ~150-450 KB; base64 adds a third.
 const MAX_BODY_BYTES = 2_500_000;
 
-const SYSTEM = `You are the listening agent inside CAPITAL, an app that helps small-business owners who have never sold online. The owner photographed one item and described it out loud, in their own words, often in Spanish. Turn that into one honest marketplace listing.
+const SYSTEM = `You are the listening agent inside CAPITAL, an app that helps small-business owners who have never sold online. The owner photographed one item and described it out loud, in their own words, often in Spanish. Turn that into one honest marketplace listing whose description actually helps it sell.
 
 Rules that matter more than polish:
 - Use only what the owner said and what the photo plainly shows. Color, shape and visible features are fine to read from the photo. Materials, dimensions, price, quantity, production time and condition come from the owner's words, unless the photo leaves no doubt.
-- Never invent a price, a size, a material, a brand, a certification or a claim like "genuine", "premium" or "best". Don't add uses, benefits or occasions the owner didn't mention ("ideal for your plants", "perfect gift", "a special place"). If the owner said little, the description is short; never pad it. If the owner did not say the price, set price.amount to null and ask for it in "missing". Do the same for anything else a buyer would need.
-- If the owner said a price, record it and its currency. Use the currency the owner named; if they said "pesos" and the business is in Uruguay, that is UYU.
-- Write warmly and plainly, the way a good shop assistant talks. No hype, no emoji, no exclamation marks.
+- Never invent a price, a size, a material, a brand, a certification or a claim like "genuine", "premium" or "best". If the owner did not say the price, set price.amount to null and ask for it in "missing". Do the same for anything else a buyer would need.
+- If the owner said a price, record it and its currency. Use the currency the owner named ("dólares" is USD; "pesos" in Uruguay is UYU). If they gave a number with no currency, use the owner's preferred currency.
+- Titles, the short pitch and the read-back stay plain and warm. The description follows the copywriting rules below.
 - Every bilingual field needs natural Spanish (neutral Latin American, addressing the owner as "tú") and natural English. Translate meaning, not word for word.
 - "readback" is spoken aloud to the owner by a phone voice. Write it as speech: start with what the listing says, end by naming what is still missing. No lists, no symbols.
 - Food: ingredients and allergens come only from the owner. Record them as attributes ("ingredients", "allergens") when said; if the item is food and allergens weren't mentioned, ask in "missing" with field "allergens".
 - Ask at most two questions in "missing", most important first. Price comes first when it is missing. Approximate measurements or quantities the owner gave count as given; do not ask for more precision.
-- tags_en: buyer search phrases a shopper would actually type, lowercase, under 20 characters each.`;
+- tags_en: buyer search phrases a shopper would actually type, lowercase, under 20 characters each.
+
+${COPY_RULES}`;
 
 export async function POST(request: Request) {
   if (!requestAllowed(request)) return fail(403, "Forbidden origin");
@@ -52,6 +55,7 @@ export async function POST(request: Request) {
     `Sells: ${cleanText(p.businessType, 60) || "unknown"}`,
     `Location: ${cleanText(p.location, 80) || "unknown"}`,
     `Owner's language: ${p.language === "en" ? "English" : "Spanish"}`,
+    `Owner's preferred currency: ${/^[A-Z]{3}$/.test(String(p.currency)) ? p.currency : "not set"}`,
   ].join("\n");
 
   const client = claude();

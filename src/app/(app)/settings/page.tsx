@@ -3,19 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { CurrencySelect } from "@/components/CurrencySelect";
 import { DemoPanel } from "@/components/DemoPanel";
 import { Icon } from "@/components/Icon";
 import { LangToggle, Page, btn } from "@/components/ui";
 import { logOut } from "@/lib/account";
 import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
-import { resetAll, useAppState } from "@/lib/store";
+import { resetAll, setState, useAppState } from "@/lib/store";
 
 export default function Settings() {
   const router = useRouter();
   const t = useT();
   const lang = useLang();
   const account = useAppState((s) => s.account);
+  const profile = useAppState((s) => s.profile);
   const [demo, setDemo] = useState(false);
   useHelpContext({ screen: "settings" });
 
@@ -30,6 +32,25 @@ export default function Settings() {
             {t("language")}
           </span>
           <LangToggle lang={lang} />
+        </div>
+
+        <div className={`${row} flex-wrap`}>
+          <span>
+            <span className="flex items-center gap-3 text-[16px] font-semibold text-ink">
+              <Icon name="label" size={20} />
+              {t("preferredCurrency")}
+            </span>
+            <span className="mt-1 block pl-8 text-[14px] text-muted">{t("preferredCurrencySub")}</span>
+          </span>
+          <CurrencySelect
+            allowAuto
+            value={profile?.currency ?? ""}
+            profile={profile}
+            onChange={(code) =>
+              setState((s) => (s.profile ? { ...s, profile: { ...s.profile, currency: code || undefined } } : s))
+            }
+            className="max-w-full"
+          />
         </div>
 
         <div className={`${row} flex-col items-stretch`}>
