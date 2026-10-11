@@ -194,7 +194,8 @@ export interface InsightInput {
   sales: number;
   previous: { visits: number; sales: number } | null;
   stores: { name: string; visits: number; sales: number }[];
-  products: { name: string; visits: number; sales: number }[];
+  /** `stores`: where the product is already posted, so the note doesn't suggest posting it there again. */
+  products: { name: string; visits: number; sales: number; stores: string[] }[];
 }
 
 const insights = new Map<string, Promise<{ es: string; en: string }>>();

@@ -25,6 +25,7 @@ Write one note for the owner, in Spanish and in English:
 - First, the single most useful thing the numbers show. Name the store or product and use its number.
 - Then one specific thing to do next that follows from it (add a photo to the product people visit but don't buy, post the best seller on a second store, and so on).
 - At most two short sentences and 45 words per language. Plain words: say "of every 100 visitors, 3 buy", never "conversion rate".
+- Each product lists the stores it is already on. Never suggest posting a product on a store it is already on; suggest one it is not on, or something else.
 - Use only the numbers given. Never invent a figure, a cause or a promise of results.
 - Spanish is neutral Latin American and addresses the owner as "tú".`;
 
@@ -38,7 +39,8 @@ function rows(value: unknown) {
     .slice(0, 9)
     .map((row) => {
       const r = (row ?? {}) as Record<string, unknown>;
-      return { name: cleanText(r.name, 60), visits: count(r.visits), sales: count(r.sales) };
+      const on = (Array.isArray(r.stores) ? r.stores : []).slice(0, 9).map((s) => cleanText(s, 30)).filter(Boolean);
+      return { name: cleanText(r.name, 60), visits: count(r.visits), sales: count(r.sales), on };
     })
     .filter((r) => r.name);
 }
@@ -61,7 +63,8 @@ export async function POST(request: Request) {
   }
 
   const previous = b.previous && typeof b.previous === "object" ? (b.previous as Record<string, unknown>) : null;
-  const list = (items: typeof stores) => items.map((r) => `- ${r.name}: ${r.visits} visits, ${r.sales} sales`).join("\n");
+  const list = (items: typeof stores) =>
+    items.map((r) => `- ${r.name}: ${r.visits} visits, ${r.sales} sales${r.on.length ? ` (already on: ${r.on.join(", ")})` : ""}`).join("\n");
   const text = [
     `Period: the last ${count(b.range) || 7} days`,
     `Total: ${count(b.visits)} visits, ${count(b.sales)} sales`,

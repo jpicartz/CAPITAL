@@ -12,6 +12,7 @@ import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { formatMoney, platformMeta } from "@/lib/platforms";
 import { useAppState, useHydrated } from "@/lib/store";
+import { PLATFORM_IDS } from "@/lib/types";
 
 const RANGES = [7, 30] as const;
 
@@ -161,7 +162,12 @@ function Insight({ data }: { data: Analytics }) {
     sales: data.sales,
     previous: data.previous,
     stores: data.byStore.map((s) => ({ name: platformMeta(s.platform).name, visits: s.visits, sales: s.sales })),
-    products: data.byProduct.slice(0, 6).map((p) => ({ name: p.listing.draft.item_name.en, visits: p.visits, sales: p.sales })),
+    products: data.byProduct.slice(0, 6).map((p) => ({
+      name: p.listing.draft.item_name.en,
+      visits: p.visits,
+      sales: p.sales,
+      stores: PLATFORM_IDS.filter((id) => p.listing.platforms[id]).map((id) => platformMeta(id).name),
+    })),
   };
   const key = JSON.stringify(input);
   const [note, setNote] = useState<{ key: string; text: { es: string; en: string } } | null>(null);
