@@ -7,10 +7,11 @@ import { ChannelCard, SetupSheet } from "@/components/Channels";
 import { Icon } from "@/components/Icon";
 import { ProductCard } from "@/components/Products";
 import { Page } from "@/components/ui";
+import { computeAnalytics } from "@/lib/analytics";
 import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
-import { PLATFORMS } from "@/lib/platforms";
-import { useAppState } from "@/lib/store";
+import { PLATFORMS, formatMoney } from "@/lib/platforms";
+import { useAppState, useHydrated } from "@/lib/store";
 import type { PlatformId } from "@/lib/types";
 
 function greetingKey(): "goodMorning" | "goodAfternoon" | "goodEvening" {
@@ -24,7 +25,12 @@ export default function Home() {
   const profile = useAppState((s) => s.profile);
   const listings = useAppState((s) => s.listings);
   const [setup, setSetup] = useState<PlatformId | null>(null);
+  const hydrated = useHydrated();
+  const [now] = useState(() => Date.now());
   useHelpContext({ screen: "home" });
+
+  const week = computeAnalytics(listings, 7, now);
+  const earned = week.revenue[0];
 
   const toShip = listings.filter((l) => l.sale && l.platforms[l.sale.platform] === "sold").length;
   const tip = listings[0]?.draft.photo_tip[lang] ?? t("tipDefault");
@@ -63,6 +69,34 @@ export default function Home() {
           </span>
         </Link>
       </div>
+
+      {hydrated && week.byProduct.length > 0 && (
+        <Link
+          href="/analytics"
+          className="rise mt-3 flex items-center gap-3 rounded-2xl border border-line bg-card p-4 transition hover:border-deep/25 hover:shadow-sm lg:mt-5 lg:p-5"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-muted">
+              <Icon name="chart" size={17} className="text-teal" />
+              {t("homeWeek")}
+              <span className="rounded-full bg-peach px-2 py-0.5 text-[11px] normal-case tracking-normal text-accent-ink">{t("anDemo")}</span>
+            </span>
+            <span className="mt-2 grid grid-cols-3 gap-2">
+              {[
+                [week.visits.toLocaleString(), t("kVisits")],
+                [week.sales.toLocaleString(), t("kSales")],
+                [earned ? formatMoney(earned.amount, earned.currency, lang) : "—", t("kEarned")],
+              ].map(([value, label]) => (
+                <span key={label} className="min-w-0">
+                  <span className="block truncate text-[22px] font-bold leading-tight tracking-tight text-deep lg:text-[26px]">{value}</span>
+                  <span className="block text-[13px] text-muted">{label}</span>
+                </span>
+              ))}
+            </span>
+          </span>
+          <Icon name="chevron" size={20} className="shrink-0 text-muted" />
+        </Link>
+      )}
 
       <section className="mt-10">
         <div className="flex items-end justify-between gap-4">

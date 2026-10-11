@@ -5,10 +5,12 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { ConfirmSheet } from "@/components/ConfirmSheet";
+import { salesText, visitsText } from "@/components/Charts";
 import { Icon } from "@/components/Icon";
 import { PriceResearchPanel } from "@/components/PriceResearch";
 import { VariantPreview } from "@/components/VariantPreview";
 import { Card, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
+import { computeAnalytics } from "@/lib/analytics";
 import { currencyFor } from "@/lib/answers";
 import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
@@ -37,6 +39,7 @@ export default function ItemPage() {
   const [open, setOpen] = useState<PlatformId | null>(null);
   const [removing, setRemoving] = useState<PlatformId | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [now] = useState(() => Date.now());
   useHelpContext({ screen: "item", item: listing?.draft.item_name[lang] });
 
   if (!listing) {
@@ -53,6 +56,7 @@ export default function ItemPage() {
   const sale = listing.sale;
   const shipped = sale && listing.platforms[sale.platform] === "shipped";
   const price = formatPrice(listing.draft, lang);
+  const stats = computeAnalytics([listing], 30, now).byProduct[0];
 
   return (
     <Screen>
@@ -93,8 +97,27 @@ export default function ItemPage() {
         </div>
       )}
 
+      {stats && (
+        <Link
+          href="/analytics"
+          className="rise mt-4 flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition hover:border-deep/30"
+        >
+          <Icon name="chart" size={20} className="shrink-0 text-teal" />
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 text-[12px] font-bold uppercase tracking-wide text-muted">
+              {t("itemStats")}
+              <span className="rounded-full bg-peach px-2 py-0.5 text-[11px] normal-case tracking-normal text-accent-ink">{t("anDemo")}</span>
+            </span>
+            <span className="block text-[15px] font-semibold text-ink">
+              {visitsText(t, stats.visits)} · {salesText(t, stats.sales)}
+            </span>
+          </span>
+          <Icon name="chevron" size={18} className="shrink-0 text-muted" />
+        </Link>
+      )}
+
       {!sale && (
-        <section className="rise mt-5">
+        <section className="rise mt-3">
           <PriceResearchPanel
             query={queryFromDraft(
               listing.draft,

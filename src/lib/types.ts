@@ -57,6 +57,8 @@ export interface Listing {
   /** The AI's draft before the owner answered questions; what "save as backup" keeps. */
   originalDraft: ListingDraft;
   draftSource: "ai" | "backup";
+  /** One of the demo account's ready-made products (see demoCatalog.ts), not something this owner listed. */
+  sample?: boolean;
   /** Product type id from the questions step (see productTypes.ts). */
   productType?: string;
   /** What the AI understood and asked before writing; what "save as backup" replays offline. */

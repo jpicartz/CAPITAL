@@ -186,6 +186,38 @@ export function forgetPriceResearch(query: PriceQuery) {
   priceRuns.delete(priceKey(query));
 }
 
+export interface InsightInput {
+  range: number;
+  visits: number;
+  sales: number;
+  previous: { visits: number; sales: number } | null;
+  stores: { name: string; visits: number; sales: number }[];
+  products: { name: string; visits: number; sales: number }[];
+}
+
+const insights = new Map<string, Promise<{ es: string; en: string }>>();
+
+/**
+ * The AI's note on the results screen, asked once per set of numbers. Throws
+ * AiError (and in offline demo mode, always): the screen then keeps the plain
+ * sentence it worked out itself from the same numbers.
+ */
+export function readResults(input: InsightInput): Promise<{ es: string; en: string }> {
+  if (getState().demo.demoMode) return Promise.reject(new AiError(null, "offline"));
+  const key = JSON.stringify(input);
+  let running = insights.get(key);
+  if (!running) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    running = postJson<{ insight: { es: string; en: string } }>("/api/insights", input, controller.signal)
+      .then((r) => r.insight)
+      .finally(() => clearTimeout(timer));
+    insights.set(key, running);
+    running.catch(() => insights.delete(key));
+  }
+  return running;
+}
+
 export function generateShipGuide(listing: Listing, sale: Sale, profile: Profile | null) {
   const details = listing.draft.attributes.map((a) => `${a.key}: ${a.en}`).join("; ");
   return run(

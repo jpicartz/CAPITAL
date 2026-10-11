@@ -22,6 +22,7 @@ export type HelpScreen =
   | "ship"
   | "channels"
   | "orders"
+  | "analytics"
   | "help"
   | "business"
   | "settings";

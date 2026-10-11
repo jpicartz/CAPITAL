@@ -25,6 +25,7 @@ const SUGGESTIONS: Record<HelpScreen, SuggestionKey[]> = {
   ship: ["helpQ_ship1", "helpQ_ship2"],
   channels: ["helpQ_channels1", "helpQ_home2"],
   orders: ["helpQ_orders1", "helpQ_ship1"],
+  analytics: ["helpQ_an1", "helpQ_an2"],
   help: ["helpQ_channels1", "helpQ_home2"],
   business: ["helpQ_home1", "helpQ_home2"],
   settings: ["helpQ_channels1", "helpQ_home1"],

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { DEMO_PROFILE } from "./demo";
+import { sampleListings } from "./demoCatalog";
 import { getState, setState, useAppState, useHydrated } from "./store";
 
 /*
@@ -57,6 +58,8 @@ export async function enterDemoAccount() {
     profile: DEMO_PROFILE,
     uiLang: DEMO_PROFILE.language,
     channels: { shopify: "connected", etsy: "connected", facebook: "guided" },
+    // Lúcia already sells a few things, so Products and Resultados have a history to show.
+    listings: s.listings.some((l) => l.sample) ? s.listings : [...s.listings, ...sampleListings(Date.now())],
   }));
 }
 

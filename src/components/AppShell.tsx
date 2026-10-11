@@ -15,20 +15,25 @@ import { LangToggle, LogoPress } from "./ui";
   The signed-in app frame, following the teammate's CAPITAL mock:
   - desktop: a left sidebar with every section, language, settings, Get help;
   - phone: a slim top bar, bottom tabs and a floating "Help me" button on the
-    main sections. Task screens (listing, posting, shipping) bring their own
+    main sections. Five tabs fit; "My business" lives in Settings there. Task screens (listing, posting, shipping) bring their own
     header and hide the tabs so the owner focuses on one thing.
 */
 
-const NAV: { href: string; icon: IconName; label: "navHome" | "navProducts" | "navSell" | "navOrders" | "navHelp" | "navBusiness" }[] = [
+const NAV: {
+  href: string;
+  icon: IconName;
+  label: "navHome" | "navProducts" | "navSell" | "navOrders" | "navAnalytics" | "navHelp" | "navBusiness";
+}[] = [
   { href: "/home", icon: "home", label: "navHome" },
   { href: "/products", icon: "pack", label: "navProducts" },
   { href: "/channels", icon: "plusCircle", label: "navSell" },
   { href: "/orders", icon: "bag", label: "navOrders" },
+  { href: "/analytics", icon: "chart", label: "navAnalytics" },
   { href: "/help", icon: "help", label: "navHelp" },
   { href: "/business", icon: "store", label: "navBusiness" },
 ];
 
-const MAIN_SECTIONS = ["/home", "/products", "/channels", "/orders", "/help", "/business", "/settings"];
+const MAIN_SECTIONS = ["/home", "/products", "/channels", "/orders", "/analytics", "/help", "/business", "/settings"];
 
 function Sidebar() {
   const pathname = usePathname();
@@ -127,7 +132,7 @@ function BottomTabs() {
         {t("tabSell")}
       </Link>
       {tab("/orders", "bag", t("navOrders"))}
-      {tab("/business", "store", t("tabBusiness"))}
+      {tab("/analytics", "chart", t("navAnalytics"))}
     </nav>
   );
 }

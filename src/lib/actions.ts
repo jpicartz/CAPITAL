@@ -102,7 +102,8 @@ export function simulateSale(): string | null {
 
 /** Keep the last real AI results as the offline fallback. */
 export function saveBackupFromLatest(): boolean {
-  const latest = getState().listings[0];
+  // The newest product the owner listed themselves, not one of the demo account's samples.
+  const latest = getState().listings.find((l) => !l.sample);
   if (!latest) return false;
   setState((s) => ({
     ...s,

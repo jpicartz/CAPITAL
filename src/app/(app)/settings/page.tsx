@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -26,6 +27,17 @@ export default function Settings() {
   return (
     <Page title={t("settingsTitle")}>
       <div className="rise flex max-w-[680px] flex-col gap-3">
+        <Link href="/business" className={`${row} hover:border-deep/25`}>
+          <span>
+            <span className="flex items-center gap-3 text-[16px] font-semibold text-ink">
+              <Icon name="store" size={20} />
+              {t("navBusiness")}
+            </span>
+            <span className="mt-1 block pl-8 text-[14px] text-muted">{profile?.businessName || t("businessSub")}</span>
+          </span>
+          <Icon name="chevron" size={20} className="text-muted" />
+        </Link>
+
         <div className={row}>
           <span className="flex items-center gap-3 text-[16px] font-semibold text-ink">
             <Icon name="globe" size={20} />

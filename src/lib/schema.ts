@@ -176,3 +176,8 @@ export const PriceResearchSchema = z.object({
 });
 
 export type PriceResearchOutput = z.infer<typeof PriceResearchSchema>;
+
+/** One observation and one next step, from the numbers on the Resultados screen. */
+export const InsightSchema = z.object({
+  insight: Bilingual.describe("At most two short sentences: what the numbers show, then one thing to do next"),
+});
