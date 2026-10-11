@@ -6,14 +6,17 @@ import { useState } from "react";
 
 import { ConfirmSheet } from "@/components/ConfirmSheet";
 import { Icon } from "@/components/Icon";
+import { PriceResearchPanel } from "@/components/PriceResearch";
 import { VariantPreview } from "@/components/VariantPreview";
 import { Card, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
+import { currencyFor } from "@/lib/answers";
 import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { deleteListing, unpublish } from "@/lib/listings";
 import { PLATFORMS, formatPrice, isDelivery, platformMeta } from "@/lib/platforms";
+import { queryFromDraft } from "@/lib/pricing";
 import { publishTo } from "@/lib/publish";
-import { useAppState, useHydrated } from "@/lib/store";
+import { updateListing, useAppState, useHydrated } from "@/lib/store";
 import { PLATFORM_IDS, type PlatformId, type PlatformStatus } from "@/lib/types";
 
 const STATUS_TONE: Record<PlatformStatus, string> = {
@@ -30,6 +33,7 @@ export default function ItemPage() {
   const lang = useLang();
   const hydrated = useHydrated();
   const listing = useAppState((s) => s.listings.find((l) => l.id === id));
+  const profile = useAppState((s) => s.profile);
   const [open, setOpen] = useState<PlatformId | null>(null);
   const [removing, setRemoving] = useState<PlatformId | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -87,6 +91,29 @@ export default function ItemPage() {
             {t(isDelivery(sale.platform) ? "prepNow" : "shipNow")}
           </Link>
         </div>
+      )}
+
+      {!sale && (
+        <section className="rise mt-5">
+          <PriceResearchPanel
+            query={queryFromDraft(
+              listing.draft,
+              listing.productType,
+              profile?.language ?? lang,
+              listing.draft.price.currency ?? currencyFor("", profile),
+            )}
+            profile={profile}
+            saved={listing.priceResearch}
+            compact
+            onResult={(priceResearch) => updateListing(listing.id, (l) => ({ ...l, priceResearch }))}
+            onUse={(amount, currency) =>
+              updateListing(listing.id, (l) => ({
+                ...l,
+                draft: { ...l.draft, price: { amount, currency }, missing: l.draft.missing.filter((m) => m.field !== "price") },
+              }))
+            }
+          />
+        </section>
       )}
 
       <section className="mt-7">

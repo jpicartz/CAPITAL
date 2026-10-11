@@ -1,8 +1,9 @@
 "use client";
 
 import { applyInterview } from "./answers";
-import { GOLDEN_GUIDE, GOLDEN_LISTING, offlineUnderstanding } from "./demo";
+import { GOLDEN_GUIDE, GOLDEN_LISTING, demoPriceResearch, offlineUnderstanding } from "./demo";
 import { base64Of } from "./image";
+import { priceKey, type PriceQuery, type PriceResearch } from "./pricing";
 import type { Interview, Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 import { getState } from "./store";
@@ -144,6 +145,45 @@ export function generateListing(photo: string, description: string, profile: Pro
     applyInterview(demoListing(), interview),
     { timeoutMs: 45_000, minMs: 4_500 },
   );
+}
+
+const priceRuns = new Map<string, Promise<PriceResearch>>();
+
+/**
+ * What similar products are listed for right now. One request per item and
+ * currency: the questions screen starts it early, and the "Research prices"
+ * button picks up the same request instead of searching twice. A failed run
+ * is forgotten so "Search again" really searches again.
+ */
+export function researchPrice(query: PriceQuery, profile: Profile | null): Promise<PriceResearch> {
+  const key = priceKey(query);
+  let running = priceRuns.get(key);
+  if (!running) {
+    running = run(
+      async (signal) =>
+        (
+          await postJson<{ research: PriceResearch }>(
+            "/api/price-research",
+            {
+              item: { name: query.name, typeId: query.typeId, facts: query.facts },
+              location: profile?.location,
+              currency: query.currency,
+            },
+            signal,
+          )
+        ).research,
+      demoPriceResearch(query.currency),
+      { timeoutMs: 45_000, minMs: 1_200 },
+    ).then((result) => ({ ...result.value, source: result.source }));
+    priceRuns.set(key, running);
+    running.catch(() => priceRuns.delete(key));
+  }
+  return running;
+}
+
+/** The research already done for this item and currency in this session, if any. */
+export function forgetPriceResearch(query: PriceQuery) {
+  priceRuns.delete(priceKey(query));
 }
 
 export function generateShipGuide(listing: Listing, sale: Sale, profile: Profile | null) {

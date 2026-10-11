@@ -152,3 +152,27 @@ export const UnderstandSchema = z.object({
 });
 
 export type UnderstandOutput = z.infer<typeof UnderstandSchema>;
+
+/*
+  Price research, as the model reports it. The server keeps only comparables
+  whose URL came back from the search itself and whose currency matches, then
+  computes the range on its own (see lib/pricing.ts).
+*/
+export const PriceResearchSchema = z.object({
+  comparables: z
+    .array(
+      z.object({
+        title: z.string().describe("The listing's title, shortened to under 70 characters, in the listing's own language"),
+        price: z.number().describe("The price exactly as shown in the search result"),
+        currency: z.string().describe("ISO 4217 code of the price as shown"),
+        store: z.string().describe("Marketplace or shop name"),
+        url: z.string().describe("Exactly the URL of the search result the price came from"),
+        close: z.boolean().describe("True only for the same kind of item, made the same way, of similar material and size"),
+      }),
+    )
+    .describe("Similar products for sale right now, closest first"),
+  suggested: z.number().nullable().describe("One price near the middle of the close comparables; null with fewer than three"),
+  note: Bilingual.describe("1-2 short sentences for the owner: where these prices come from and why the suggestion sits where it does"),
+});
+
+export type PriceResearchOutput = z.infer<typeof PriceResearchSchema>;

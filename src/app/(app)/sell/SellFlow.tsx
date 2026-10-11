@@ -8,6 +8,7 @@ import { VariantPreview } from "@/components/VariantPreview";
 import { ChannelStatus } from "@/components/Channels";
 import { ListingEditor } from "@/components/ListingEditor";
 import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
+import { PriceResearchPanel } from "@/components/PriceResearch";
 import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
 import { demoListing, errorReason, generateListing, understandItem } from "@/lib/ai";
 import { applyAnswer, readbackFor } from "@/lib/answers";
@@ -15,6 +16,7 @@ import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { preparePhoto, type PreparedPhoto } from "@/lib/image";
 import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
+import { queryFromDraft, type PriceResearch } from "@/lib/pricing";
 import { completeness, type Interview, type Understanding } from "@/lib/productTypes";
 import { publishTo } from "@/lib/publish";
 import type { ListingDraft } from "@/lib/schema";
@@ -38,6 +40,7 @@ export function SellFlow() {
   const [understanding, setUnderstanding] = useState<Understanding | null>(null);
   const [interview, setInterview] = useState<Interview | undefined>(undefined);
   const understoodFor = useRef("");
+  const [priceResearch, setPriceResearch] = useState<PriceResearch | undefined>(undefined);
   const [draft, setDraft] = useState<ListingDraft | null>(null);
   const [original, setOriginal] = useState<ListingDraft | null>(null);
   const [source, setSource] = useState<"ai" | "backup">("ai");
@@ -134,6 +137,7 @@ export function SellFlow() {
           draftSource: source,
           productType: interview?.productType ?? understanding?.productType,
           understanding: understanding ?? undefined,
+          priceResearch: priceResearch?.currency === draft.price.currency ? priceResearch : undefined,
           platforms: {},
           guidedCopied: {},
         },
@@ -182,7 +186,7 @@ export function SellFlow() {
         <Narration title={t("understandingTitle")} steps={[t("buildListen"), t("buildLook"), t("undType"), t("undQuestions")]} everyMs={800} />
       )}
       {step === "questions" && photo && understanding && (
-        <InterviewStep photo={photo} understanding={understanding} onSubmit={build} />
+        <InterviewStep photo={photo} understanding={understanding} onSubmit={build} onPriceResearch={setPriceResearch} />
       )}
       {step === "building" && (
         <Narration
@@ -210,6 +214,7 @@ export function SellFlow() {
           original={original}
           source={source}
           productType={interview?.productType ?? understanding?.productType}
+          onPriceResearch={setPriceResearch}
           onChange={setDraft}
           onEdit={() => setStep("edit")}
           onApprove={approve}
@@ -221,6 +226,9 @@ export function SellFlow() {
           photo={photo.thumb}
           profile={profile}
           heading={t("editDetails")}
+          productType={interview?.productType ?? understanding?.productType}
+          priceResearch={priceResearch}
+          onPriceResearch={setPriceResearch}
           onSave={(next, newPhoto, staleLang) => {
             setDraft(next);
             if (newPhoto) setPhoto({ upload: newPhoto, thumb: newPhoto });
@@ -481,6 +489,7 @@ function ReviewStep({
   original,
   source,
   productType,
+  onPriceResearch,
   onChange,
   onEdit,
   onApprove,
@@ -490,6 +499,7 @@ function ReviewStep({
   original: ListingDraft;
   source: "ai" | "backup";
   productType?: string;
+  onPriceResearch: (research: PriceResearch) => void;
   onChange: (d: ListingDraft) => void;
   onEdit: () => void;
   onApprove: () => void;
@@ -529,7 +539,14 @@ function ReviewStep({
       </Card>
 
       {question && (
-        <QuestionCard key={question.field} draft={draft} total={original.missing.length} onChange={onChange} />
+        <QuestionCard
+          key={question.field}
+          draft={draft}
+          total={original.missing.length}
+          productType={productType}
+          onPriceResearch={onPriceResearch}
+          onChange={onChange}
+        />
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -595,10 +612,14 @@ function ReviewStep({
 function QuestionCard({
   draft,
   total,
+  productType,
+  onPriceResearch,
   onChange,
 }: {
   draft: ListingDraft;
   total: number;
+  productType?: string;
+  onPriceResearch: (research: PriceResearch) => void;
   onChange: (d: ListingDraft) => void;
 }) {
   const t = useT();
@@ -668,9 +689,23 @@ function QuestionCard({
         />
       </div>
       {isPrice && (
-        <div className="mt-3">
-          <CurrencyChips currency={currency} onChange={setCurrency} profile={profile} />
-        </div>
+        <>
+          <div className="mt-3">
+            <CurrencyChips currency={currency} onChange={setCurrency} profile={profile} />
+          </div>
+          <div className="mt-3">
+            <PriceResearchPanel
+              query={queryFromDraft(draft, productType, profile?.language ?? lang, currency)}
+              profile={profile}
+              onResult={onPriceResearch}
+              onUse={(amount, code) => {
+                setAnswer(String(amount));
+                setCurrency(code);
+                setInvalid(false);
+              }}
+            />
+          </div>
+        </>
       )}
       <div className="mt-3 flex gap-2">
         {question.field !== "price" && (

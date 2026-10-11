@@ -163,9 +163,7 @@ export interface VariantField {
   multiline?: boolean;
 }
 
-export function formatPrice(draft: ListingDraft, lang: Lang): string | null {
-  const { amount, currency } = draft.price;
-  if (amount == null) return null;
+export function formatMoney(amount: number, currency: string | null | undefined, lang: Lang): string {
   try {
     return new Intl.NumberFormat(lang === "es" ? "es-UY" : "en-US", {
       style: "currency",
@@ -175,6 +173,11 @@ export function formatPrice(draft: ListingDraft, lang: Lang): string | null {
   } catch {
     return `${currency ?? ""} ${amount}`.trim();
   }
+}
+
+export function formatPrice(draft: ListingDraft, lang: Lang): string | null {
+  const { amount, currency } = draft.price;
+  return amount == null ? null : formatMoney(amount, currency, lang);
 }
 
 function attr(draft: ListingDraft, key: string, lang: Lang): string | null {

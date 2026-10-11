@@ -6,11 +6,13 @@ import { improveDescription, translateFields } from "@/lib/ai";
 import { currencyFor } from "@/lib/answers";
 import { useLang, useT } from "@/lib/i18n";
 import { preparePhoto } from "@/lib/image";
+import { queryFromDraft, type PriceResearch } from "@/lib/pricing";
 import type { ListingDraft } from "@/lib/schema";
 import type { Lang, Profile } from "@/lib/types";
 
 import { CurrencySelect } from "./CurrencySelect";
 import { Icon } from "./Icon";
+import { PriceResearchPanel } from "./PriceResearch";
 import { btn } from "./ui";
 
 interface Detail {
@@ -36,6 +38,9 @@ export function ListingEditor({
   photo: originalPhoto,
   profile,
   heading,
+  productType,
+  priceResearch,
+  onPriceResearch,
   onSave,
   footer,
 }: {
@@ -43,6 +48,10 @@ export function ListingEditor({
   photo: string;
   profile: Profile | null;
   heading: string;
+  /** For price research: the product's type and what was last found, if anything. */
+  productType?: string;
+  priceResearch?: PriceResearch;
+  onPriceResearch?: (research: PriceResearch) => void;
   onSave: (draft: ListingDraft, photo: string | undefined, staleLang: Lang | null) => void;
   footer?: ReactNode;
 }) {
@@ -261,6 +270,16 @@ export function ListingEditor({
           <CurrencySelect value={currency} onChange={setCurrency} profile={profile} className="w-full max-w-[220px]" />
         </label>
       </div>
+      <PriceResearchPanel
+        query={queryFromDraft(original, productType, ownerLang, currency)}
+        profile={profile}
+        saved={priceResearch}
+        onResult={onPriceResearch}
+        onUse={(value, code) => {
+          setAmount(String(value));
+          setCurrency(code);
+        }}
+      />
 
       <div>
         <span className="mb-1.5 block text-[15px] font-semibold text-ink">{t("detailsLabel")}</span>

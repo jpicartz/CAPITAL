@@ -1,3 +1,4 @@
+import type { PriceResearch } from "./pricing";
 import type { Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 
@@ -60,6 +61,8 @@ export interface Listing {
   productType?: string;
   /** What the AI understood and asked before writing; what "save as backup" replays offline. */
   understanding?: Understanding;
+  /** The last price research done for this product (asking prices found on the web, with links). */
+  priceResearch?: PriceResearch;
   platforms: Partial<Record<PlatformId, PlatformStatus>>;
   /** Fields copied so far in guided setup, per platform. */
   guidedCopied: Partial<Record<PlatformId, string[]>>;

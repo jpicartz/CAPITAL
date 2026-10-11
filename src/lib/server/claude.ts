@@ -38,10 +38,12 @@ export function fastModelId(): (typeof FAST_MODELS)[number] {
 /**
  * Server-side refusal fallback: if a safety classifier declines, the API
  * re-runs the request on Anthropic's recommended model inside the same call.
- * Only sent for Opus 5, the model it's documented for here.
+ * Sent for the models that document it in its "default" form.
  */
-export function fallbackParams(model: Model) {
-  return model === "claude-opus-5"
+const WITH_FALLBACK: readonly string[] = ["claude-sonnet-5-5", "claude-opus-5-5", "claude-opus-5"];
+
+export function fallbackParams(model: string) {
+  return WITH_FALLBACK.includes(model)
     ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
     : {};
 }

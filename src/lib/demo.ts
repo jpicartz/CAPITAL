@@ -1,4 +1,5 @@
 import { isDelivery } from "./platforms";
+import { summarize, type PriceComparable, type PriceResearch } from "./pricing";
 import { defaultQuestions, productType, type Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 import type { Lang, Profile, Sale } from "./types";
@@ -83,6 +84,46 @@ export function offlineUnderstanding(transcript: string, saved?: Understanding):
     known: [],
     questions: defaultQuestions(guess),
     priceKnown: false,
+  };
+}
+
+/*
+  Price research for the bag, saved from a real search on 2026-10-11 so
+  offline mode has something true to show. The screen labels it as a saved
+  example with its date: prices move, and these are not live.
+*/
+const SAVED_ON = Date.UTC(2026, 9, 11, 17, 20);
+
+const SAVED_PRICES: Record<string, { comparables: PriceComparable[]; proposed: number; note: PriceResearch["note"] }> = {
+  UYU: {
+    comparables: [
+      { title: "Cartera Ibiza - Antic Marrón (cuero, hecha en Uruguay)", price: 7300, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
+      { title: "Cartera Cocó - Suela Croco (cuero, hecha en Uruguay)", price: 7200, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
+      { title: "Cartera Gypsy - Arena Croco (cuero, hecha en Uruguay)", price: 6950, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
+      { title: "Jade Piel - Blanco y Marrón (cuero)", price: 5950, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: false },
+      { title: "Cartera De Cuero Artesanal", price: 3000, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
+      { title: "Materas Tipo Bolso En Cuero", price: 3000, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
+      { title: "SEROC Bolso Grande Cuero 100%", price: 10600, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
+    ],
+    proposed: 7200,
+    note: {
+      es: "Los precios vienen de Percibal (cuero hecho en Uruguay) y de Mercado Libre Uruguay. Encontré pocos bolsos idénticos al tuyo, así que sugiero un precio cerca de las carteras de cuero locales más parecidas.",
+      en: "Prices come from Percibal (leather made in Uruguay) and Mercado Libre Uruguay. I found few bags identical to yours, so the suggestion sits near the most similar local leather pieces.",
+    },
+  },
+};
+
+/** The saved price research for a currency; empty when none was saved in it. */
+export function demoPriceResearch(currency: string): PriceResearch {
+  const saved = SAVED_PRICES[currency];
+  const comparables = saved?.comparables ?? [];
+  return {
+    currency,
+    comparables,
+    ...summarize(comparables, saved?.proposed ?? null),
+    note: saved?.note ?? { es: "", en: "" },
+    searchedAt: SAVED_ON,
+    source: "backup",
   };
 }
 

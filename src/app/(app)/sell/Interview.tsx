@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/Icon";
 import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
+import { PriceResearchPanel } from "@/components/PriceResearch";
 import { btn } from "@/components/ui";
+import { researchPrice } from "@/lib/ai";
 import { useLang, useT } from "@/lib/i18n";
 import type { PreparedPhoto } from "@/lib/image";
+import type { PriceQuery, PriceResearch } from "@/lib/pricing";
 import {
   PRODUCT_TYPES,
   defaultQuestions,
@@ -37,10 +40,12 @@ export function InterviewStep({
   photo,
   understanding,
   onSubmit,
+  onPriceResearch,
 }: {
   photo: PreparedPhoto;
   understanding: Understanding;
   onSubmit: (interview: Interview) => void;
+  onPriceResearch?: (research: PriceResearch) => void;
 }) {
   const t = useT();
   const lang = useLang();
@@ -59,6 +64,28 @@ export function InterviewStep({
   const asksPrice = !understanding.priceKnown;
   const answered = questions.filter((q) => answers[q.field]?.trim()).length + (asksPrice && price.parsed ? 1 : 0);
   const total = questions.length + (asksPrice ? 1 : 0);
+
+  // What to look up prices for: what was already said, plus the answers that
+  // move a price (the type's required facts: material, size, condition...).
+  // Lesser details stay out, so the search started below is still the one used.
+  const ownerLang = profile?.language ?? lang;
+  const priceQuery: PriceQuery = {
+    name: understanding.itemName[ownerLang],
+    typeId,
+    facts: [
+      ...understanding.known.filter((k) => k.field !== "quantity").map((k) => k[ownerLang]),
+      ...questions.filter((q) => q.required && answers[q.field]?.trim()).map((q) => `${q.label[ownerLang]}: ${answers[q.field].trim()}`),
+    ],
+    currency: price.currency,
+  };
+
+  // Start looking while the owner answers: a search takes about 15 seconds,
+  // and by the time they reach the price it is usually done.
+  useEffect(() => {
+    if (!understanding.priceKnown) void researchPrice(priceQuery, profile).catch(() => {});
+    // Once, for the item as first understood.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const submit = () => {
     if (asksPrice && price.text.trim() && !price.parsed) {
@@ -167,6 +194,18 @@ export function InterviewStep({
               <Icon name="shield" size={14} />
               {t("missingWhy")}
             </p>
+            <div className="mt-3">
+              <PriceResearchPanel
+                query={priceQuery}
+                profile={profile}
+                onResult={onPriceResearch}
+                onUse={(amount, currency) => {
+                  price.setText(String(amount));
+                  price.setCurrency(currency);
+                  setPriceInvalid(false);
+                }}
+              />
+            </div>
           </Block>
         )}
       </div>

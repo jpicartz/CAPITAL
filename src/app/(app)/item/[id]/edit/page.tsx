@@ -10,7 +10,7 @@ import { Screen, TopBar } from "@/components/ui";
 import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
 import { deleteListing, saveDraft } from "@/lib/listings";
-import { useAppState } from "@/lib/store";
+import { updateListing, useAppState } from "@/lib/store";
 import { PLATFORM_IDS } from "@/lib/types";
 
 /** Edit an existing product, or delete it. */
@@ -41,6 +41,9 @@ export default function EditListing() {
         photo={listing.photo}
         profile={profile}
         heading={t("editProduct")}
+        productType={listing.productType}
+        priceResearch={listing.priceResearch}
+        onPriceResearch={(priceResearch) => updateListing(listing.id, (l) => ({ ...l, priceResearch }))}
         onSave={(draft, photo, staleLang) => {
           saveDraft(listing.id, draft, photo);
           if (!staleLang) router.push(`/item/${listing.id}`);
