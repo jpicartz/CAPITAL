@@ -17,7 +17,8 @@ export function DemoPanel({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const demoMode = useAppState((s) => s.demo.demoMode);
   const hasBackup = useAppState((s) => Boolean(s.demo.backupListing));
-  const latest = useAppState((s) => s.listings[0]);
+  // The newest product the owner listed, not one of the demo account's samples.
+  const latest = useAppState((s) => s.listings.find((l) => !l.sample));
   const [saved, setSaved] = useState(false);
   const [noSale, setNoSale] = useState(false);
 

@@ -111,6 +111,7 @@ export function saveBackupFromLatest(): boolean {
       ...s.demo,
       backupListing: latest.originalDraft,
       backupUnderstanding: latest.understanding ?? s.demo.backupUnderstanding,
+      backupPriceResearch: latest.priceResearch?.source === "ai" ? latest.priceResearch : s.demo.backupPriceResearch,
       backupGuide: latest.shipGuide ?? latest.shipGuidePrefetch?.guide ?? s.demo.backupGuide,
     },
   }));

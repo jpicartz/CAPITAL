@@ -28,7 +28,7 @@ ${taxonomyForPrompt()}
 
 What to return:
 - product_type: the id that fits best. Use "other" only when nothing else fits.
-- known: every fact from that type's list that the owner's words state, or that the photo leaves no doubt about (color, visible features such as a buckle or a strap). Use the fact's key as "field". Also include "color" when visible, and "price" if the owner said a price. An approximate measurement or quantity counts as known. Each value is a short phrase that reads on its own ("Talla M", "30 × 25 cm", "3 disponibles"), with numbers as digits.
+- known: every fact from that type's list that the owner's words state, or that the photo leaves no doubt about (color, visible features such as a buckle or a strap). Use the fact's key as "field". Also include "color" when visible, and "price" if the owner said a price. An approximate or partial measurement (only the height, "about 30 by 25") or quantity counts as known; do not ask for more precision. Each value is a short phrase that reads on its own ("Talla M", "30 × 25 cm", "3 disponibles"), with numbers as digits.
 - questions: the facts from that type's list that are NOT known, most important to a buyer first, at most 4. Required facts come first. You may add one question outside the list when this specific item clearly needs it (for a necklace: whether the chain is included).
   - Word each question for this exact item ("¿De qué tela es el vestido?"), short and friendly, addressing the owner as "tú" in neutral Latin American Spanish, and in natural English.
   - kind: "choice" (pick one), "multi" (pick several), "number" (one measurement or count), "dimensions" (width × height × depth), "yesno", or "text" (anything else).
@@ -38,6 +38,8 @@ What to return:
 Rules:
 - Never ask about something the owner already said or the photo plainly shows.
 - Never ask for the price; the app asks for it itself.
+- File each known fact under the key it answers. Something the owner said that fits none of the type's keys (it has pockets, it is fresh for summer) gets its own short key ("pockets", "season"); never put it under a key it does not answer, such as "care" or "fit".
+- A fact is "known" only when what the owner said actually answers it. "Fresh for summer" does not say what fabric a dress is, so its material is not known: ask. "Handmade" does not say what metal earrings are. A color is not a material. When in doubt, it is not known, and you ask.
 - Never guess a fact into "known". Material, size, ingredients and condition come from the owner's words unless the photo leaves no doubt. A metal's color is not its material: silver-colored is not "silver". "quantity" is how many the owner has to sell, and is known only if the owner said it; never count items in the photo.
 - Prefer "choice" with options over "text" whenever the likely answers can be listed (material, fabric, size, condition): the owner answers with one tap.
 - Only ask what changes a buyer's decision. Fewer good questions beat more.`;

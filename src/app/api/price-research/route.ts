@@ -11,7 +11,7 @@ import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/se
  * Price research: Claude searches the web for similar products on sale right
  * now and reports the prices it saw, with links.
  *
- * Takes data (item name, type, facts, country, currency), never a prompt.
+ * Takes data (item name, type, facts, location, stores, currency), never a prompt.
  *
  * What the code guarantees, whatever the model writes:
  * - a comparable is kept only if its URL is one the search actually returned
@@ -29,7 +29,12 @@ export const maxDuration = 60;
 const MAX_BODY_BYTES = 8_000;
 const MAX_SEARCHES = 3;
 
-const SYSTEM = `You research asking prices for a small-business owner who is pricing one product. Search the web for similar products that are for sale right now, on the marketplaces and maker shops that buyers in the owner's country use (Mercado Libre, Etsy, eBay, independent shops). Search the way a buyer there would, in their language. One or two searches is usually enough; three at most.
+const SYSTEM = `You research asking prices for a small-business owner who is pricing one product. Search the web for similar products that are for sale right now. One or two searches is usually enough; three at most.
+
+Where to look depends on the price currency:
+- The owner's local currency: the marketplaces and maker shops buyers in the owner's country use (Mercado Libre, local shops), searched in their language.
+- US dollars, or another currency that is not the local one: the owner is pricing for buyers abroad. Search international marketplaces and maker shops that list in that currency (Etsy, eBay, independent shops), in English.
+- When the owner's stores are given, prefer the ones on that list.
 
 Rules:
 - Report only listings whose price you saw in a search result. Never estimate, convert or invent a price.
@@ -57,7 +62,7 @@ export async function POST(request: Request) {
 
   const body = await readJson(request, MAX_BODY_BYTES);
   if (body instanceof Response) return body;
-  const { item, location, currency } = (body ?? {}) as Record<string, unknown>;
+  const { item, location, currency, stores } = (body ?? {}) as Record<string, unknown>;
 
   const i = (item ?? {}) as Record<string, unknown>;
   const name = cleanText(i.name, 80);
@@ -66,6 +71,7 @@ export async function POST(request: Request) {
   const facts = (Array.isArray(i.facts) ? i.facts : []).slice(0, 12).map((f) => cleanText(f, 100)).filter(Boolean);
   if (typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)) return fail(400, "A currency is required");
   const where = cleanText(location, 80);
+  const sellsOn = (Array.isArray(stores) ? stores : []).slice(0, 9).map((s) => cleanText(s, 30)).filter(Boolean);
 
   const client = claude();
   if (!client) {
@@ -83,6 +89,7 @@ export async function POST(request: Request) {
         `Kind of product: ${type.label.en}`,
         facts.length ? `What is known about it:\n${facts.map((f) => `- ${f}`).join("\n")}` : "",
         `Owner's location: ${where || "unknown"}`,
+        sellsOn.length ? `Owner's stores: ${sellsOn.join(", ")}` : "",
         `Price currency: ${currency}`,
       ]
         .filter(Boolean)

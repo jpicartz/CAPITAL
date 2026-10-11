@@ -99,6 +99,7 @@ export interface DemoSettings {
   backupListing?: ListingDraft;
   backupGuide?: ShipGuide;
   backupUnderstanding?: Understanding;
+  backupPriceResearch?: PriceResearch;
 }
 
 export interface AppState {

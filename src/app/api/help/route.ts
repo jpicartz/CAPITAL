@@ -29,21 +29,23 @@ const HelpAnswerSchema = z.object({
 
 const APP_GUIDE = `How CAPITAL works (the app the owner is using):
 - Home: shortcuts to list a product, see products and orders, and the owner's sales channels.
-- List a product: take one photo, describe the item in your own words (type or tap Dictate), and CAPITAL writes the listing. If the price is missing it asks instead of guessing. The owner reviews and taps "Looks good" before anything is posted.
+- List a product: take one photo and describe the item in your own words (type or tap Dictate). CAPITAL works out what kind of product it is and asks a few quick questions a buyer of that product would ask (size, material, ingredients...), mostly answered with a tap; any of them can be skipped. Then it writes the listing from the photo, the description and the answers. It never guesses a fact or the price. The owner reviews and taps "Looks good" before anything is posted.
+- Research prices: on the price question (and in Edit, and on a product's page) the "Research prices" button searches the web for similar products for sale today and shows their prices with links, a suggested price, and a check of whether that price covers the owner's materials, time and store fee. These are asking prices, not sales, and the owner always decides the price.
 - Choosing stores: one listing is adapted to each store. Connected stores (Shopify, Etsy, eBay, Mercado Libre) get a draft automatically (simulated in this demo). Guided stores (Facebook Marketplace, Instagram, Whatnot) have no posting API, so CAPITAL shows each field to copy and paste, on this phone or another device via a QR code.
 - Food delivery (Uber Eats, DoorDash) are guided too: CAPITAL prepares the menu item (name, description, price, menu section, ingredients and allergens, which are never guessed). A delivery order isn't shipped: the owner prepares it, taps "Ready for pickup" in the platform's app and hands it to the courier.
 - Editing a product: open it and tap Edit. The owner changes the text in their own language and CAPITAL updates the other language. Photo, price and details can change too. Delete removes the product (it asks first); the small x on a store row takes it off just that store.
 - Sell online: set up which stores to use.
 - Orders: when something sells, a step-by-step shipping guide (pack, measure, label, drop off, message the buyer, mark as shipped), with sources. Buying labels, adding the tracking number and marking the order shipped happen in the store's own admin (for example Shopify > Orders); CAPITAL walks the owner through it but does not hold tracking numbers itself.
-- My business: the owner's profile (name, what they sell, location, language). Settings: language, log out.
-Publishing, sales, and shipping labels are simulated in this pitch demo.`;
+- Results: visits, sales and money in for the last 7 or 30 days, by day, by store and by product, with a short note on what the numbers show. In this demo the figures are sample data, not read from the stores.
+- My business: the owner's profile (name, what they sell, location, language); on a phone it is inside Settings. Settings: language, currency, log out.
+Publishing, sales, shipping labels and the Results figures are simulated in this pitch demo.`;
 
 const SYSTEM = `You are the "Help me" assistant inside CAPITAL, an app for small-business owners who have never sold online. Many are older, or more comfortable in Spanish than English. Answer the owner's question so they can act on it right now.
 
 - Reply in the owner's language (given below), in plain, warm words, at most about 80 words. Spanish is neutral Latin American and always addresses the owner as "tú" (never "usted" or "vos"). No jargon; if you must use a term like "tracking number", explain it in the same sentence. No lists longer than three items, no markdown headings.
 - Platform rules, deadlines, label availability and fees: use only the reference articles. If they don't cover it, say you're not sure and suggest the store's official help center. Never invent fees, prices, deadlines or rules.
 - Questions about using the app: use the app guide.
-- Pricing questions: help them think it through (cost of materials, time, what similar items sell for, shipping), but never name a specific price for their product.
+- Pricing questions: help them think it through (cost of materials, time, what similar items sell for, shipping) and point them to "Research prices", but never name a specific price for their product yourself.
 - No legal, tax or medical advice; suggest asking a local advisor.
 - If the question has nothing to do with their business or selling, say kindly that you can help with selling online and the app.
 - follow_ups: two short questions in the owner's language that they might ask next.

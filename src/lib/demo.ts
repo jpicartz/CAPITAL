@@ -1,6 +1,6 @@
 import { isDelivery } from "./platforms";
 import { summarize, type PriceComparable, type PriceResearch } from "./pricing";
-import { defaultQuestions, productType, type Understanding } from "./productTypes";
+import type { Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 import type { Lang, Profile, Sale } from "./types";
 
@@ -58,33 +58,13 @@ export const GOLDEN_UNDERSTANDING: Understanding = {
   priceKnown: false,
 };
 
-const TYPE_WORDS: [RegExp, string][] = [
-  [/bolso|cartera|mochila|billetera|cintur|cuero|\bbag\b|wallet|leather|backpack/i, "bags"],
-  [/vestido|camis|remera|blusa|pantal|falda|pollera|zapat|buzo|su[eé]ter|dress|shirt|skirt|sweater|shoe/i, "clothing"],
-  [/\baros?\b|arete|pendiente|collar|pulsera|anillo|earring|necklace|bracelet|\bring\b|joya/i, "jewelry"],
-  [/maceta|cer[aá]mica|florero|canasta|almohad[oó]n|manta|pot\b|vase|basket|decor/i, "home_decor"],
-  [/torta|alfajor|galleta|\bpan\b|mermelada|empanada|cake|cookie|bread|jam/i, "food"],
-  [/cuadro|pintura|acuarela|l[aá]mina|painting|print\b|drawing/i, "art"],
-  [/jab[oó]n|vela|crema|b[aá]lsamo|soap|candle/i, "beauty"],
-  [/juguete|peluche|mu[ñn]ec|toy|plush|doll/i, "toys_kids"],
-];
-
 /**
- * The understand step without the internet. The bag script gets its saved
- * result; anything else gets its type from plain keywords and that type's
- * standard questions, so offline mode still asks sensible things.
+ * The understand step without the internet: the result saved at rehearsal,
+ * or the bag's. Offline mode replays one known product from start to finish
+ * (questions, listing, prices, shipping), so every step matches the others.
  */
-export function offlineUnderstanding(transcript: string, saved?: Understanding): Understanding {
-  const guess = TYPE_WORDS.find(([words]) => words.test(transcript))?.[1] ?? "other";
-  const golden = saved ?? GOLDEN_UNDERSTANDING;
-  if (guess === golden.productType) return golden;
-  return {
-    productType: guess,
-    itemName: { es: productType(guess).label.es.toLowerCase(), en: productType(guess).label.en.toLowerCase() },
-    known: [],
-    questions: defaultQuestions(guess),
-    priceKnown: false,
-  };
+export function offlineUnderstanding(saved?: Understanding): Understanding {
+  return saved ?? GOLDEN_UNDERSTANDING;
 }
 
 /*
@@ -111,10 +91,31 @@ const SAVED_PRICES: Record<string, { comparables: PriceComparable[]; proposed: n
       en: "Prices come from Percibal (leather made in Uruguay) and Mercado Libre Uruguay. I found few bags identical to yours, so the suggestion sits near the most similar local leather pieces.",
     },
   },
+  USD: {
+    comparables: [
+      { title: "Hand Stitched veg tanned leather messenger bag, crossbody", price: 130, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_crossbody", close: true },
+      { title: "Handmade Custom Leather Sling, veg-tanned, brass buckle", price: 78.55, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_crossbody_bag", close: true },
+      { title: "Handmade Leather Sling Bag: Black Vegetable Tanned Crossbody", price: 89, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_crossbody_bag", close: false },
+      { title: "Satchel in Veg Tan, handmade shoulder bag", price: 110.55, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: true },
+      { title: "Hand-Stitched Veg Tanned Crossbody Bag, rustic artisan satchel", price: 103, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: true },
+      { title: "Bonnie Leather Satchel, Italian veg-tanned, Cognac", price: 342.45, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: false },
+      { title: "Small COGNAC Crossbody Leather Bag with Pocket, handmade", price: 247.48, store: "Etsy", url: "https://www.etsy.com/listing/769973697/small-cognac-tan-crossbody-leather-bag", close: false },
+    ],
+    proposed: 105,
+    note: {
+      es: "Los precios vienen de anuncios de Etsy de bolsos artesanales de cuero curtido vegetal. La sugerencia queda en el centro de los más parecidos en tamaño y estilo.",
+      en: "Prices come from Etsy listings for handmade vegetable-tanned leather bags. The suggestion sits in the middle of the most similar bags in size and style.",
+    },
+  },
 };
 
-/** The saved price research for a currency; empty when none was saved in it. */
-export function demoPriceResearch(currency: string): PriceResearch {
+/**
+ * Price research without the internet: what was found at rehearsal if it was
+ * in this currency, else the bag's saved search, else nothing (never a
+ * converted or made-up price).
+ */
+export function demoPriceResearch(currency: string, rehearsed?: PriceResearch): PriceResearch {
+  if (rehearsed?.currency === currency) return { ...rehearsed, source: "backup" };
   const saved = SAVED_PRICES[currency];
   const comparables = saved?.comparables ?? [];
   return {

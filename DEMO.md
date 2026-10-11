@@ -8,67 +8,101 @@ It's also in **Settings → Demo tools**.
 - **Simulate a sale**: the newest listed item sells (Shopify if it's listed there).
   The notification drops in with a chime.
 - **Offline demo mode**: skip the internet entirely and use the saved results.
-- **Save last result as backup**: makes the most recent real AI listing (and its
-  shipping guide, if one was generated) the offline fallback.
+- **Save last result as backup**: makes the most recent real AI result the offline
+  fallback: the questions, the listing, the price research and the shipping guide
+  (if one was generated), so offline mode replays that exact product.
 - **Load demo profile**: signs in as Lúcia (Cuero Lúcia, Montevideo, Spanish), with
-  Shopify + Etsy connected and Facebook guided. Also on the sign-up / log-in screens as
-  **Usar cuenta de demo**. Demo password: `demo1234`.
+  Shopify + Etsy connected, Facebook guided, and **four sample products already
+  posted** so Products and Resultados have a history. Also on the sign-up / log-in
+  screens as **Usar cuenta de demo**. Demo password: `demo1234`.
 - **Script**: what to say so the offline backup matches.
 - **Reset everything**: wipes listings and profile; keeps the saved backup.
 
 If the AI fails or the network drops, the app retries once, then says so and offers
 **Try again** or **Use the demo example**. It never silently swaps in the example,
 because the example is one specific leather bag. For a pitch with shaky wifi, turn on
-**Offline demo mode** beforehand and stick to the bag script.
+**Offline demo mode** beforehand and stick to the bag script (or to the product you
+rehearsed and saved). Offline mode replays one product from start to finish; it
+cannot understand a different one.
 
-## Script (~2.5 min)
+## Script (~3.5 min)
 
 1. Optional: show **Crear cuenta** for a few seconds (the account step), then use
-   **Usar cuenta de demo** to land on Home as Lúcia.
+   **Usar cuenta de demo** to land on Home as Lúcia. Point at **Esta semana**: the
+   app already tracks how the business is doing.
 2. Tap the **Shopify** card under "Tus canales de venta" → take a photo of the bag.
 3. Tap **Dictar** in the description box and say (no price, on purpose), or type it:
    > Es un bolso de cuero que hago yo a mano en mi taller de Montevideo. Es de cuero
    > vacuno con curtido vegetal, color coñac, con correa larga regulable y hebilla de
    > bronce. Mide más o menos treinta por veinticinco centímetros. Tengo tres disponibles.
-4. **Escribir mi anuncio**: the four agents narrate while it builds.
-5. The listing appears, and **it asks for the price instead of inventing one**. Say
-   "cuatro mil quinientos pesos" → **Guardar**.
-6. **Escucharlo en voz alta**: the read-back in Spanish.
-7. Flip **ES → EN** at the top so the judges can read it. Flip back.
-8. **Está bien así** → tick **Facebook Marketplace** too → tap **Ver anuncio** on Etsy
+4. **Continuar**: about 3 seconds while the AI takes a first look.
+5. **Unas preguntas rápidas**. This is the judges' "smarter AI" point, so slow down:
+   - **Tipo de producto: Bolsos y cuero**: it recognized what this is.
+   - **Lo que ya me dijiste**: material, color, size, strap, buckle, quantity. It
+     does not ask again about anything she said.
+   - It asks only what a buyer of a bag would still want to know (the inside). Tap
+     an answer or two.
+   - To show the range, say what a different product gets: a dress is asked size and
+     fabric, earrings the metal and the length, food the ingredients and allergens.
+6. **Precio** → tap **Investigar precios**. The search started when this screen
+   opened, so it usually lands within a few seconds (a cold search takes 10–20 s).
+   Show the suggested price, the dots (each one is a real listing), **Ver los N
+   productos** (tap one: it opens the real page), and **¿Cubre tus costos?** with
+   materials, hours and the store fee. Say: *these are prices listed today, not
+   sales, and she decides.* Tap **Usar** or type your own.
+7. **Escribir mi anuncio** (~9 s). The listing uses her answers; **Datos clave** shows
+   it has what buyers of this kind of product look for.
+8. **Escucharlo en voz alta**: the read-back in Spanish. Flip **ES → EN** at the top
+   so the judges can read it. Flip back.
+9. **Está bien así** → tick **Facebook Marketplace** too → tap **Ver anuncio** on Etsy
    to show it's already in English for global buyers → **Publicar en 2 tiendas**.
-9. Facebook has no listing API, so: **En este teléfono** → copy a field or two.
-   (Optional: **En otro dispositivo** shows the QR handoff.) → **Ya lo publiqué**.
-10. Long-press the logo → **Simular una venta**. Tap the notification.
+10. Facebook has no listing API, so: **En este teléfono** → copy a field or two.
+    (Optional: **En otro dispositivo** shows the QR handoff.) → **Ya lo publiqué**.
+11. Long-press the logo → **Simular una venta**. Tap the notification.
     The shipping guide is written in the background as soon as the item is posted
-    (about 20 s), so the time spent on the Facebook step covers it. Fire the
+    (about 15 s), so the time spent on the Facebook step covers it. Fire the
     sale sooner and the guide screen shows "Preparing…" until it lands.
-11. Walk 2–3 shipping steps: point at the **Fuente** chips (grounded in official
+12. Walk 2–3 shipping steps: point at the **Fuente** chips (grounded in official
     seller help) and the label options. Tap **¿No lo entiendes? Pregunta** on a step to
     show **Ayúdame** answering about that exact step. Finish with **Marcar como enviado**.
+13. Tap **Resultados** (bottom right). The sale you just simulated is in the numbers.
+    Show visits per day (slide a finger along the line), **Por tienda**, **Por
+    producto**, and the AI's note. Say it plainly: *the figures are demo data; the
+    sale we just made is real app state.*
+
+If time is short, cut steps 8 and 10, or stop after step 9 and jump to Resultados.
 
 **Help me (Ayúdame)** works on every screen: the floating button on phones, **Pedir
 ayuda** in the desktop sidebar, **Preguntar a CAPITAL** on each store in Ayuda por
 tienda. It answers in the owner's language, knows the current screen, and cites the
 official article. If the AI is unreachable it says so and links the official help center.
 
-## Timing (measured 2026-10-03, real AI)
+## Timing (measured 2026-10-11, real AI)
 
-| Call | Sonnet 5 (default) | Opus 5 |
+| Call | Model | Time |
 |---|---|---|
-| Build the listing | 9.0–9.5 s | 11.6–15.4 s |
-| Shipping guide (background) | ~19 s | 26–34 s |
+| First look: type + questions | Haiku 5.5 | 2.8–4.2 s |
+| Write the listing | Sonnet 5.5 (default) | 7.9–10.3 s |
+| Write the listing | Opus 5.5 | 10.8–10.9 s |
+| Write the listing | Sonnet 5 (the old default) | 10.1–14.3 s |
+| Price research (web search) | Sonnet 5.5 | 8–23 s, usually 11–16 |
+| Shipping guide (background) | Sonnet 5.5 | ~15 s |
+| Results note | Haiku 5.5 | 2–3 s |
 
-The building screen narrates for ~5.5 s. To use Opus instead, set
-`TRADEBRIDGE_MODEL=claude-opus-5` in `.env.local` and in Vercel, then restart / redeploy.
+Opus 5.5 writes slightly nicer copy for about one more second. To use it, set
+`TRADEBRIDGE_MODEL=claude-opus-5-5` in `.env.local` and in Vercel, then restart /
+redeploy. Price research and the shipping guide follow the same setting.
 
 ## Before the pitch
 
 - [ ] Deployed URL opens on the demo phone over HTTPS (camera and mic need it).
 - [ ] Mic permission granted once in advance. iPhone: Settings → Siri & Dictation on.
-- [ ] One full rehearsal with the **real bag** and real AI, then **Save last result as
-      backup**, so the offline fallback matches the prop.
-- [ ] Turn wifi off and run steps 2–5 once with **Offline demo mode** to prove the net.
+- [ ] One full rehearsal with the **real product** and real AI, **including
+      Investigar precios**, then **Save last result as backup**, so the offline
+      fallback matches the prop (questions, listing, prices and guide).
+- [ ] Turn wifi off and run steps 2–7 once with **Offline demo mode** to prove the net.
+- [ ] Price research is a live web search: results change between runs. Look at
+      what it found in rehearsal so nothing on stage surprises you.
 - [ ] Phone mirroring tested on the venue screen (iPhone: QuickTime over USB, or
       AirPlay; Android: scrcpy).
 - [ ] Volume up (read-back and the sale chime).
@@ -77,6 +111,15 @@ The building screen narrates for ~5.5 s. To use Opus instead, set
 ## Say it accurately
 
 - Publishing and the sale are **simulated** for the demo. Say so if asked.
+- **Resultados is demo data.** The visits and most of the sales are generated (the
+  same numbers every time, not random); only a sale you simulate is real app state.
+  Reading real store analytics needs each store's API, which is on the roadmap.
+- **Price research shows asking prices from live listings**, found by a web search,
+  not what things sold for. Every listing shown has a link you can open; a price
+  the AI can't point to a search result for is dropped by the server.
+- The product types and what each one must be asked are written down in the app
+  (`src/lib/productTypes.ts`); the AI picks the type and words the questions.
+- The sample products in the demo account have drawings, not photos.
 - The shipping guide is **grounded in each platform's official seller help**; don't
   say it was "trained on" those articles.
 - Facebook Marketplace shipping is US-only; for Lúcia in Uruguay it's local pickup.
@@ -105,3 +148,18 @@ The building screen narrates for ~5.5 s. To use Opus instead, set
 - **Currency**: the price question has **Dólares (USD)** next to the local currency
   (and "Otra moneda"). Saying "dólares" picks USD automatically. **Ajustes → Moneda de
   tus precios** sets dollars as the default for every new price.
+
+## Smart questions, price research, results
+
+- **Questions before writing**: after the description, the AI names the product
+  type (ten types, from bags to food to vintage), lists what it already understood,
+  and asks up to four things a buyer of that type needs, with answers to tap, then
+  the price. **Cambiar** switches the type and its questions. Everything can be
+  skipped; a skipped fact is left out, never guessed.
+- **Investigar precios**: on the price question, in **Editar**, and on the product
+  page. Pricing in pesos searches local marketplaces; pricing in dollars searches
+  international ones (Etsy, eBay). With fewer than three comparables it shows what
+  it found and suggests nothing.
+- **Resultados**: 7 or 30 days. The % under Visitas and Ventas compares with the
+  days before, and only shows when a product was up for that whole earlier period.
+- On phones **Mi negocio** moved into **Ajustes** to make room for the Resultados tab.

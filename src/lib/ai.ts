@@ -3,6 +3,7 @@
 import { applyInterview } from "./answers";
 import { GOLDEN_GUIDE, GOLDEN_LISTING, demoPriceResearch, offlineUnderstanding } from "./demo";
 import { base64Of } from "./image";
+import { PLATFORMS } from "./platforms";
 import { priceKey, type PriceQuery, type PriceResearch } from "./pricing";
 import type { Interview, Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
@@ -126,7 +127,7 @@ export function understandItem(photo: string, description: string, profile: Prof
           signal,
         )
       ).understanding,
-    offlineUnderstanding(description, getState().demo.backupUnderstanding),
+    offlineUnderstanding(getState().demo.backupUnderstanding),
     { timeoutMs: 25_000, minMs: 2_200 },
   );
 }
@@ -167,12 +168,13 @@ export function researchPrice(query: PriceQuery, profile: Profile | null): Promi
             {
               item: { name: query.name, typeId: query.typeId, facts: query.facts },
               location: profile?.location,
+              stores: PLATFORMS.filter((p) => getState().channels[p.id]).map((p) => p.name),
               currency: query.currency,
             },
             signal,
           )
         ).research,
-      demoPriceResearch(query.currency),
+      demoPriceResearch(query.currency, getState().demo.backupPriceResearch),
       { timeoutMs: 45_000, minMs: 1_200 },
     ).then((result) => ({ ...result.value, source: result.source }));
     priceRuns.set(key, running);

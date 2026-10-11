@@ -67,7 +67,7 @@ export function updateListing(id: string, update: (listing: Listing) => Listing)
 }
 
 export function resetAll() {
-  setState((s) => ({ ...INITIAL, demo: { ...INITIAL.demo, backupListing: s.demo.backupListing, backupGuide: s.demo.backupGuide, backupUnderstanding: s.demo.backupUnderstanding } }));
+  setState((s) => ({ ...INITIAL, demo: { ...INITIAL.demo, backupListing: s.demo.backupListing, backupGuide: s.demo.backupGuide, backupUnderstanding: s.demo.backupUnderstanding, backupPriceResearch: s.demo.backupPriceResearch } }));
 }
 
 function subscribe(listener: () => void) {
