@@ -1,7 +1,9 @@
 "use client";
 
-import { GOLDEN_GUIDE, GOLDEN_LISTING } from "./demo";
+import { applyInterview } from "./answers";
+import { GOLDEN_GUIDE, GOLDEN_LISTING, offlineUnderstanding } from "./demo";
 import { base64Of } from "./image";
+import type { Interview, Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 import { getState } from "./store";
 import type { Listing, Profile, Sale } from "./types";
@@ -99,27 +101,47 @@ export function demoGuide(): ShipGuide {
   return getState().demo.backupGuide ?? GOLDEN_GUIDE;
 }
 
-export function generateListing(photo: string, description: string, profile: Profile | null) {
+const profileFacts = (profile: Profile | null) =>
+  profile && {
+    businessName: profile.businessName,
+    businessType: profile.businessType,
+    location: profile.location,
+    language: profile.language,
+    currency: profile.currency,
+  };
+
+/**
+ * The first look: what kind of product it is, what was already said, and the
+ * few questions to ask before writing. Offline demo mode answers from the
+ * saved example and the playbook, with no network.
+ */
+export function understandItem(photo: string, description: string, profile: Profile | null) {
+  return run(
+    async (signal) =>
+      (
+        await postJson<{ understanding: Understanding }>(
+          "/api/understand",
+          { image: base64Of(photo), transcript: description, profile: profileFacts(profile) },
+          signal,
+        )
+      ).understanding,
+    offlineUnderstanding(description, getState().demo.backupUnderstanding),
+    { timeoutMs: 25_000, minMs: 2_200 },
+  );
+}
+
+export function generateListing(photo: string, description: string, profile: Profile | null, interview?: Interview) {
   return run(
     async (signal) =>
       (
         await postJson<{ draft: ListingDraft }>(
           "/api/listing",
-          {
-            image: base64Of(photo),
-            transcript: description,
-            profile: profile && {
-              businessName: profile.businessName,
-              businessType: profile.businessType,
-              location: profile.location,
-              language: profile.language,
-              currency: profile.currency,
-            },
-          },
+          { image: base64Of(photo), transcript: description, profile: profileFacts(profile), interview },
           signal,
         )
       ).draft,
-    demoListing(),
+    // The saved example has no AI to weave the answers in; add them as given.
+    applyInterview(demoListing(), interview),
     { timeoutMs: 45_000, minMs: 4_500 },
   );
 }

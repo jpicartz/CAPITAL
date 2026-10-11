@@ -50,8 +50,8 @@ export const ListingDraftSchema = z.object({
   attributes: z
     .array(
       z.object({
-        key: z.string().describe(`One of: ${ATTRIBUTE_KEYS.join(", ")}`),
-        es: z.string(),
+        key: z.string().describe(`The fact's key for the product type when one is given; otherwise one of: ${ATTRIBUTE_KEYS.join(", ")}`),
+        es: z.string().describe("The fact as a phrase that reads on its own: 'Talla M', not 'M'"),
         en: z.string(),
       }),
     )
@@ -118,3 +118,37 @@ export function normalizeGuide(guide: ShipGuide): ShipGuide {
     }),
   };
 }
+
+/*
+  The understand step, before anything is written: what kind of product this
+  is, what the owner already said, and what to ask. The server checks the type
+  against the taxonomy and repairs the questions (see planQuestions), so the
+  "one of" fields are plain strings here too.
+*/
+export const UnderstandSchema = z.object({
+  product_type: z.string().describe("The id of the product type that fits best"),
+  item_name: Bilingual.describe("Short everyday name, 2-4 words, e.g. 'vestido de lino' / 'linen dress'"),
+  known: z
+    .array(
+      z.object({
+        field: z.string().describe("The fact's key from the product type, or 'price', 'color'"),
+        es: z.string().describe("The fact as a short phrase that reads on its own, e.g. 'Talla M'"),
+        en: z.string(),
+      }),
+    )
+    .describe("Facts the owner already stated or the photo leaves no doubt about"),
+  questions: z
+    .array(
+      z.object({
+        field: z.string().describe("The fact's key from the product type, or a short snake_case key for an extra question"),
+        label: Bilingual.describe("1-2 word name of the fact, e.g. 'Talla' / 'Size'"),
+        question: Bilingual.describe("Short, friendly question about this specific item"),
+        kind: z.string().describe("One of: choice, multi, number, dimensions, yesno, text"),
+        options: z.array(Bilingual).describe("For choice and multi: 3-6 likely answers for this item, most likely first. Otherwise empty."),
+        units: z.array(z.string()).describe("For number and dimensions: units to offer, the owner's usual one first. Otherwise empty."),
+      }),
+    )
+    .describe("What a buyer still needs to know, most important first"),
+});
+
+export type UnderstandOutput = z.infer<typeof UnderstandSchema>;

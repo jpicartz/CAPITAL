@@ -1,3 +1,4 @@
+import type { Interview } from "./productTypes";
 import type { ListingDraft, MissingField } from "./schema";
 import type { Lang, Profile } from "./types";
 
@@ -83,6 +84,27 @@ export function applyAnswer(
   // anything off-list still lands as its own attribute rather than vanishing.
   const attributes = [...draft.attributes.filter((a) => a.key !== field), { key: field, es: text, en: text }];
   return { ...draft, attributes, missing };
+}
+
+/**
+ * Put the questions-screen answers onto a draft without the AI. Used for the
+ * saved example (offline demo mode), where no model is there to weave them
+ * in: the owner's words go in as they are, in both languages.
+ */
+export function applyInterview(draft: ListingDraft, interview: Interview | undefined): ListingDraft {
+  if (!interview) return draft;
+  const answered = new Map(interview.answers.map((a) => [a.field, a.answer]));
+  const attributes = [
+    ...draft.attributes.filter((a) => !answered.has(a.key)),
+    ...interview.answers.map((a) => ({ key: a.field, es: a.answer, en: a.answer })),
+  ];
+  const gone = new Set([...answered.keys(), ...interview.skipped, ...(interview.price ? ["price"] : [])]);
+  return {
+    ...draft,
+    attributes,
+    price: interview.price ?? draft.price,
+    missing: draft.missing.filter((m) => !gone.has(m.field)),
+  };
 }
 
 /**

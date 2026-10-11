@@ -1,6 +1,7 @@
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
-import { ListingDraftSchema, normalizeDraft } from "@/lib/schema";
+import { PRODUCT_TYPE_IDS, productType } from "@/lib/productTypes";
+import { ListingDraftSchema, normalizeDraft, type ListingDraft } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
 import { COPY_RULES } from "@/lib/server/copy";
 import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
@@ -8,9 +9,13 @@ import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/se
 /**
  * The listening agent: photo + the owner's own words -> one master listing.
  *
- * Takes data ({image, transcript, profile}), never a prompt. The image must be
- * a base64 JPEG; URL image sources are refused so this key can't be made to
- * fetch arbitrary URLs.
+ * Takes data ({image, transcript, profile, interview}), never a prompt. The
+ * image must be a base64 JPEG; URL image sources are refused so this key
+ * can't be made to fetch arbitrary URLs.
+ *
+ * `interview` is what the owner answered on the questions screen: the product
+ * type, their answers, what they skipped and the price they set. Those answers
+ * count as the owner's own words.
  */
 
 export const runtime = "nodejs";
@@ -31,9 +36,79 @@ Rules that matter more than polish:
 - "readback" is spoken aloud to the owner by a phone voice. Write it as speech: start with what the listing says, end by naming what is still missing. No lists, no symbols.
 - Food: ingredients and allergens come only from the owner. Record them as attributes ("ingredients", "allergens") when said; if the item is food and allergens weren't mentioned, ask in "missing" with field "allergens".
 - Ask at most two questions in "missing", most important first. Price comes first when it is missing. Approximate measurements or quantities the owner gave count as given; do not ask for more precision.
+- When the message includes the owner's answers to follow-up questions, they are the owner's own words: use every one of them. Give each answered fact its own attribute, with the fact's key as "key", and work the ones buyers care most about into the description. The owner was already asked what a buyer needs, so "missing" may then contain only "price" (when no price was given) and, for food, "allergens". Never ask again about something the owner skipped.
+- Each attribute reads on its own in both languages ("Talla M", not "M"; "Sin níquel", not "Sí"). State a yes or no answer as a plain fact ("Viene sin marco"). Use a product-type key only for the fact it names; any other fact the owner gave gets its own short snake_case key ("pockets", "buckle").
+- Never name the owner or the business in the title or description. When the owner makes it themselves, say so in their own voice, first person ("Lo hago a mano", "I make each one by hand"). Don't assume the owner's gender: write "yo misma" or "yo mismo" only if the owner's own words did.
 - tags_en: buyer search phrases a shopper would actually type, lowercase, under 20 characters each.
 
 ${COPY_RULES}`;
+
+interface Asked {
+  text: string;
+  price: { amount: number; currency: string } | null;
+}
+
+/** The questions-screen answers, as a block of text for the model. Null when there was no interview. */
+function readInterview(value: unknown): Asked | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const typeId = PRODUCT_TYPE_IDS.includes(String(v.productType)) ? String(v.productType) : null;
+  if (!typeId) return null;
+  const type = productType(typeId);
+
+  const answers = (Array.isArray(v.answers) ? v.answers : [])
+    .slice(0, 10)
+    .map((a) => {
+      const r = (a ?? {}) as Record<string, unknown>;
+      return { field: cleanText(r.field, 40), label: cleanText(r.label, 60), answer: cleanText(r.answer, 300) };
+    })
+    .filter((a) => a.field && a.answer);
+  const skipped = (Array.isArray(v.skipped) ? v.skipped : []).slice(0, 10).map((f) => cleanText(f, 40)).filter(Boolean);
+  const known = (Array.isArray(v.known) ? v.known : [])
+    .slice(0, 12)
+    .map((k) => {
+      const r = (k ?? {}) as Record<string, unknown>;
+      return { field: cleanText(r.field, 40), fact: cleanText(r.fact, 120) };
+    })
+    .filter((k) => k.field && k.fact && k.field !== "price");
+
+  const rawPrice = (v.price ?? {}) as Record<string, unknown>;
+  const amount = Number(rawPrice.amount);
+  const price =
+    Number.isFinite(amount) && amount > 0 && amount < 1e9 && /^[A-Z]{3}$/.test(String(rawPrice.currency))
+      ? { amount, currency: String(rawPrice.currency) }
+      : null;
+
+  const lines = [
+    `Product type: ${type.id} (${type.label.en})`,
+    `Buyers of this type care most about: ${type.copyFocus}.`,
+    `Attribute keys for this type: ${type.fields.map((f) => f.key).join(", ")} (also color, and any other fact the owner gave).`,
+  ];
+  if (known.length) {
+    lines.push(
+      "",
+      "Facts already recognized from the owner's words and the photo (key: fact). Keep each one that the words or the photo support, as an attribute under the same key:",
+      ...known.map((k) => `- ${k.field}: ${k.fact}`),
+    );
+  }
+  if (answers.length) {
+    lines.push("", "The owner's answers to follow-up questions:", ...answers.map((a) => `- ${a.field}${a.label ? ` (${a.label})` : ""}: ${a.answer}`));
+  }
+  if (skipped.length) lines.push("", `The owner skipped: ${skipped.join(", ")}`);
+  if (price) lines.push("", `Price the owner set: ${price.amount} ${price.currency}`);
+  return { text: lines.join("\n"), price };
+}
+
+/** What the code guarantees after an interview, whatever the model wrote. */
+function settle(draft: ListingDraft, asked: Asked | null): ListingDraft {
+  if (!asked) return draft;
+  const allowed = (field: string) => (field === "price" && !asked.price) || field === "allergens";
+  return {
+    ...draft,
+    price: asked.price ?? draft.price,
+    missing: draft.missing.filter((m) => allowed(m.field)),
+  };
+}
 
 export async function POST(request: Request) {
   if (!requestAllowed(request)) return fail(403, "Forbidden origin");
@@ -41,7 +116,7 @@ export async function POST(request: Request) {
 
   const body = await readJson(request, MAX_BODY_BYTES);
   if (body instanceof Response) return body;
-  const { image, transcript, profile } = (body ?? {}) as Record<string, unknown>;
+  const { image, transcript, profile, interview } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof image !== "string" || !/^[A-Za-z0-9+/=]+$/.test(image.slice(0, 200))) {
     return fail(400, "A JPEG photo is required");
@@ -57,6 +132,8 @@ export async function POST(request: Request) {
     `Owner's language: ${p.language === "en" ? "English" : "Spanish"}`,
     `Owner's preferred currency: ${/^[A-Z]{3}$/.test(String(p.currency)) ? p.currency : "not set"}`,
   ].join("\n");
+
+  const asked = readInterview(interview);
 
   const client = claude();
   if (!client) {
@@ -82,7 +159,7 @@ export async function POST(request: Request) {
             { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
             {
               type: "text",
-              text: `${business}\n\nWhat the owner said about the item:\n"""${words}"""`,
+              text: `${business}\n\nWhat the owner said about the item:\n"""${words}"""${asked ? `\n\n${asked.text}` : ""}`,
             },
           ],
         },
@@ -96,7 +173,7 @@ export async function POST(request: Request) {
     }
 
     return Response.json(
-      { draft: normalizeDraft(response.parsed_output), model: response.model, ms: Date.now() - started },
+      { draft: settle(normalizeDraft(response.parsed_output), asked), model: response.model, ms: Date.now() - started },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

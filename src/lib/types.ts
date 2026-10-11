@@ -1,3 +1,4 @@
+import type { Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 
 export type Lang = "es" | "en";
@@ -55,6 +56,10 @@ export interface Listing {
   /** The AI's draft before the owner answered questions; what "save as backup" keeps. */
   originalDraft: ListingDraft;
   draftSource: "ai" | "backup";
+  /** Product type id from the questions step (see productTypes.ts). */
+  productType?: string;
+  /** What the AI understood and asked before writing; what "save as backup" replays offline. */
+  understanding?: Understanding;
   platforms: Partial<Record<PlatformId, PlatformStatus>>;
   /** Fields copied so far in guided setup, per platform. */
   guidedCopied: Partial<Record<PlatformId, string[]>>;
@@ -88,6 +93,7 @@ export interface DemoSettings {
   /** Last real AI results, saved during rehearsal to use as the safety net. */
   backupListing?: ListingDraft;
   backupGuide?: ShipGuide;
+  backupUnderstanding?: Understanding;
 }
 
 export interface AppState {

@@ -109,6 +109,7 @@ export function saveBackupFromLatest(): boolean {
     demo: {
       ...s.demo,
       backupListing: latest.originalDraft,
+      backupUnderstanding: latest.understanding ?? s.demo.backupUnderstanding,
       backupGuide: latest.shipGuide ?? latest.shipGuidePrefetch?.guide ?? s.demo.backupGuide,
     },
   }));

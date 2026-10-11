@@ -6,22 +6,25 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { ChannelStatus } from "@/components/Channels";
-import { CurrencySelect, currencyName } from "@/components/CurrencySelect";
 import { ListingEditor } from "@/components/ListingEditor";
+import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
 import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
-import { demoListing, errorReason, generateListing } from "@/lib/ai";
-import { applyAnswer, currencyFor, localCurrency, readbackFor } from "@/lib/answers";
+import { demoListing, errorReason, generateListing, understandItem } from "@/lib/ai";
+import { applyAnswer, readbackFor } from "@/lib/answers";
 import { useHelpContext } from "@/lib/help";
-import { useLang, useT } from "@/lib/i18n";
+import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { preparePhoto, type PreparedPhoto } from "@/lib/image";
 import { PLATFORMS, formatPrice, platformMeta } from "@/lib/platforms";
+import { completeness, type Interview, type Understanding } from "@/lib/productTypes";
 import { publishTo } from "@/lib/publish";
 import type { ListingDraft } from "@/lib/schema";
 import { useDictation, useSpeechSupported } from "@/lib/speech";
 import { getState, newId, setState, useAppState } from "@/lib/store";
 import { isPlatformId, type PlatformId } from "@/lib/types";
 
-type Step = "photo" | "speak" | "building" | "failed" | "review" | "edit" | "where" | "posting";
+import { InterviewStep } from "./Interview";
+
+type Step = "photo" | "speak" | "understanding" | "questions" | "building" | "failed" | "review" | "edit" | "where" | "posting";
 
 export function SellFlow() {
   const router = useRouter();
@@ -31,6 +34,10 @@ export function SellFlow() {
   const [step, setStep] = useState<Step>("photo");
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
   const [transcript, setTranscript] = useState("");
+  // The first look (type, what was said, what to ask) and what the owner answered.
+  const [understanding, setUnderstanding] = useState<Understanding | null>(null);
+  const [interview, setInterview] = useState<Interview | undefined>(undefined);
+  const understoodFor = useRef("");
   const [draft, setDraft] = useState<ListingDraft | null>(null);
   const [original, setOriginal] = useState<ListingDraft | null>(null);
   const [source, setSource] = useState<"ai" | "backup">("ai");
@@ -43,7 +50,9 @@ export function SellFlow() {
   const profile = useAppState((s) => s.profile);
 
   // Tell "Help me" where the owner is: the price question gets price help.
-  const asksPrice = step === "review" && Boolean(draft?.missing.some((m) => m.field === "price"));
+  const asksPrice =
+    (step === "review" && Boolean(draft?.missing.some((m) => m.field === "price"))) ||
+    (step === "questions" && understanding?.priceKnown === false);
   useHelpContext({
     screen: asksPrice ? "price" : step === "where" || step === "posting" ? "post" : "sell",
     platform: preselected ?? undefined,
@@ -62,15 +71,50 @@ export function SellFlow() {
     setStep("review");
   };
 
-  const build = async () => {
+  const build = async (asked?: Interview) => {
     if (!photo) return;
+    setInterview(asked);
     setStep("building");
     try {
-      const result = await generateListing(photo.upload, transcript, getState().profile);
+      const result = await generateListing(photo.upload, transcript, getState().profile, asked);
       show(result.value, result.source);
     } catch (error) {
       setFailure(error);
       setStep("failed");
+    }
+  };
+
+  /** The first look. Same photo and words as last time: go straight back to the questions. */
+  const understand = async () => {
+    if (!photo) return;
+    const key = `${photo.upload.length}:${transcript}`;
+    if (understanding && understoodFor.current === key) {
+      setStep("questions");
+      return;
+    }
+    setStep("understanding");
+    try {
+      const result = await understandItem(photo.upload, transcript, getState().profile);
+      understoodFor.current = key;
+      setUnderstanding(result.value);
+      // Nothing left to ask: don't make the owner tap through an empty screen.
+      if (result.value.questions.length === 0 && result.value.priceKnown) {
+        const lang = getState().profile?.language ?? "es";
+        void build({
+          productType: result.value.productType,
+          known: result.value.known.map((k) => ({ field: k.field, fact: k[lang] })),
+          answers: [],
+          skipped: [],
+        });
+      } else {
+        setStep("questions");
+      }
+    } catch (error) {
+      // The questions are a head start, not a gate: write the listing from the
+      // photo and words alone, and let it ask what it still needs afterwards.
+      console.warn("Understand step failed; writing without questions:", error);
+      setUnderstanding(null);
+      void build(undefined);
     }
   };
 
@@ -88,6 +132,8 @@ export function SellFlow() {
           draft,
           originalDraft: original,
           draftSource: source,
+          productType: interview?.productType ?? understanding?.productType,
+          understanding: understanding ?? undefined,
           platforms: {},
           guidedCopied: {},
         },
@@ -108,9 +154,11 @@ export function SellFlow() {
   const back: Record<Step, string | (() => void) | undefined> = {
     photo: "/home",
     speak: () => setStep("photo"),
+    understanding: undefined,
+    questions: () => setStep("speak"),
     building: undefined,
-    failed: () => setStep("speak"),
-    review: () => setStep("speak"),
+    failed: () => setStep(understanding ? "questions" : "speak"),
+    review: () => setStep(understanding ? "questions" : "speak"),
     edit: () => setStep("review"),
     where: undefined,
     posting: undefined,
@@ -128,13 +176,29 @@ export function SellFlow() {
 
       {step === "photo" && <PhotoStep photo={photo} onPhoto={setPhoto} onNext={() => setStep("speak")} />}
       {step === "speak" && photo && (
-        <SpeakStep photo={photo} transcript={transcript} onTranscript={setTranscript} onBuild={build} />
+        <SpeakStep photo={photo} transcript={transcript} onTranscript={setTranscript} onBuild={understand} />
       )}
-      {step === "building" && <BuildingStep platform={preselected} />}
+      {step === "understanding" && (
+        <Narration title={t("understandingTitle")} steps={[t("buildListen"), t("buildLook"), t("undType"), t("undQuestions")]} everyMs={800} />
+      )}
+      {step === "questions" && photo && understanding && (
+        <InterviewStep photo={photo} understanding={understanding} onSubmit={build} />
+      )}
+      {step === "building" && (
+        <Narration
+          title={t("building")}
+          steps={[
+            ...(interview ? [t("buildAnswers")] : [t("buildListen"), t("buildLook")]),
+            preselected ? `${t("buildWrite")} · ${platformMeta(preselected).name}` : t("buildWrite"),
+            t("buildTranslate"),
+            t("buildCheck"),
+          ]}
+        />
+      )}
       {step === "failed" && (
         <FailedStep
           failure={failure}
-          onRetry={build}
+          onRetry={() => build(interview)}
           onEdit={() => setStep("speak")}
           onDemo={() => show(demoListing(), "backup")}
         />
@@ -145,6 +209,7 @@ export function SellFlow() {
           draft={draft}
           original={original}
           source={source}
+          productType={interview?.productType ?? understanding?.productType}
           onChange={setDraft}
           onEdit={() => setStep("edit")}
           onApprove={approve}
@@ -327,7 +392,7 @@ function SpeakStep({
           onClick={onBuild}
         >
           <Icon name="checkCircle" size={22} />
-          {t("buildListing")}
+          {t("continue")}
         </button>
       </div>
     </section>
@@ -372,29 +437,21 @@ function FailedStep({
 }
 
 /**
- * Narrates the four agents while the request runs. The steps are paced by a
- * timer, not by real progress: the call is a single request, and this is the
- * story of what happens inside it.
+ * Narrates what the AI is doing while a request runs. The steps are paced by
+ * a timer, not by real progress: each call is a single request, and this is
+ * the story of what happens inside it.
  */
-function BuildingStep({ platform }: { platform: PlatformId | null }) {
-  const t = useT();
-  const steps = [
-    t("buildListen"),
-    t("buildLook"),
-    platform ? `${t("buildWrite")} · ${platformMeta(platform).name}` : t("buildWrite"),
-    t("buildTranslate"),
-    t("buildCheck"),
-  ];
+function Narration({ title, steps, everyMs = 1100 }: { title: string; steps: string[]; everyMs?: number }) {
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrent((c) => Math.min(c + 1, steps.length - 1)), 1100);
+    const timer = setInterval(() => setCurrent((c) => Math.min(c + 1, steps.length - 1)), everyMs);
     return () => clearInterval(timer);
-  }, [steps.length]);
+  }, [steps.length, everyMs]);
 
   return (
     <section className="rise flex flex-1 flex-col justify-center gap-6 py-10">
-      <h1 className="text-[30px] font-bold tracking-tight text-deep">{t("building")}</h1>
+      <h1 className="text-[30px] font-bold tracking-tight text-deep">{title}</h1>
       <ol className="flex flex-col gap-4">
         {steps.map((label, i) => (
           <li
@@ -423,6 +480,7 @@ function ReviewStep({
   draft,
   original,
   source,
+  productType,
   onChange,
   onEdit,
   onApprove,
@@ -431,6 +489,7 @@ function ReviewStep({
   draft: ListingDraft;
   original: ListingDraft;
   source: "ai" | "backup";
+  productType?: string;
   onChange: (d: ListingDraft) => void;
   onEdit: () => void;
   onApprove: () => void;
@@ -438,6 +497,7 @@ function ReviewStep({
   const t = useT();
   const lang = useLang();
   const demoMode = useAppState((s) => s.demo.demoMode);
+  const facts = productType ? completeness(draft, productType) : null;
   const price = formatPrice(draft, lang);
   const question = draft.missing[0];
   // Only a missing price blocks posting; other questions can be skipped.
@@ -481,6 +541,21 @@ function ReviewStep({
       </div>
 
       <Card className="mt-4">
+        {facts && (
+          <div className="mb-4 rounded-2xl bg-cream px-3 py-2.5">
+            <p className="flex items-center gap-2 text-[14px] font-bold text-deep">
+              <Icon name={facts.filled === facts.total ? "checkCircle" : "sparkles"} size={17} className="shrink-0 text-teal" />
+              {t("keyFacts", { type: lowerFirst(facts.type.label[lang]), n: facts.filled, total: facts.total })}
+            </p>
+            {facts.filled < facts.total && (
+              <p className="mt-0.5 pl-[25px] text-[13px] text-muted">
+                {t("keyFactsMissing", {
+                  list: [...facts.missing.map((m) => lowerFirst(m[lang])), ...(facts.priced ? [] : [lowerFirst(t("price"))])].join(", "),
+                })}
+              </p>
+            )}
+          </div>
+        )}
         <h3 className="text-[13px] font-bold uppercase tracking-wide text-muted">{t("details")}</h3>
         <ul className="mt-2 flex flex-col gap-1.5">
           {draft.attributes.map((a) => (
@@ -530,15 +605,10 @@ function QuestionCard({
   const lang = useLang();
   const profile = useAppState((s) => s.profile);
   const question = draft.missing[0];
-  const [answer, setAnswer] = useState("");
+  const { text: answer, setText: setAnswer, currency, setCurrency } = usePriceEntry(profile);
   const [invalid, setInvalid] = useState(false);
-  // Follows what was said ("dólares" → USD) until the owner picks one.
-  const [pickedCurrency, setPickedCurrency] = useState<string | null>(null);
-  const [otherCurrency, setOtherCurrency] = useState(false);
   const supported = useSpeechSupported();
   const isPrice = question.field === "price";
-  const currency = pickedCurrency ?? currencyFor(answer, profile);
-  const local = localCurrency(profile);
 
   const submit = (text: string) => {
     const next = applyAnswer(draft, question.field, text, profile, isPrice ? currency : undefined);
@@ -598,29 +668,8 @@ function QuestionCard({
         />
       </div>
       {isPrice && (
-        <div className="mt-3 flex flex-wrap items-center gap-2" role="radiogroup" aria-label={t("fieldCurrency")}>
-          {Array.from(new Set([local, "USD"])).map((code) => (
-            <button
-              key={code}
-              type="button"
-              role="radio"
-              aria-checked={currency === code}
-              onClick={() => {
-                setPickedCurrency(code);
-                setOtherCurrency(false);
-              }}
-              className={`rounded-full border px-4 py-2 text-[15px] font-semibold transition ${currency === code ? "border-deep bg-deep text-white" : "border-line bg-card text-ink"}`}
-            >
-              {code === "USD" ? t("dollars") : currencyName(code, lang)}
-            </button>
-          ))}
-          {otherCurrency || (currency !== local && currency !== "USD") ? (
-            <CurrencySelect value={currency} onChange={setPickedCurrency} profile={profile} className="py-2 text-[15px]" />
-          ) : (
-            <button type="button" className="px-2 text-[14px] font-semibold text-teal" onClick={() => setOtherCurrency(true)}>
-              {t("otherCurrency")}
-            </button>
-          )}
+        <div className="mt-3">
+          <CurrencyChips currency={currency} onChange={setCurrency} profile={profile} />
         </div>
       )}
       <div className="mt-3 flex gap-2">

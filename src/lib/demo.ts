@@ -1,4 +1,5 @@
 import { isDelivery } from "./platforms";
+import { defaultQuestions, productType, type Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
 import type { Lang, Profile, Sale } from "./types";
 
@@ -24,6 +25,66 @@ export const DEMO_PROFILE: Profile = {
 /** What the presenter says to match the golden listing. */
 export const DEMO_SCRIPT =
   "Es un bolso de cuero que hago yo a mano en mi taller de Montevideo. Es de cuero vacuno con curtido vegetal, color coñac, con correa larga regulable y hebilla de bronce. Mide más o menos treinta por veinticinco centímetros. Tengo tres disponibles.";
+
+/** What the understand step returns for the script above: everything said is known, one thing left to ask. */
+export const GOLDEN_UNDERSTANDING: Understanding = {
+  productType: "bags",
+  itemName: { es: "bolso de cuero", en: "leather bag" },
+  known: [
+    { field: "material", es: "Cuero vacuno, curtido vegetal", en: "Vegetable-tanned cowhide" },
+    { field: "color", es: "Color coñac", en: "Cognac color" },
+    { field: "dimensions", es: "Aprox. 30 × 25 cm", en: "Approx. 30 × 25 cm" },
+    { field: "strap", es: "Correa larga regulable", en: "Long adjustable strap" },
+    { field: "closure", es: "Hebilla de bronce", en: "Bronze buckle" },
+    { field: "quantity", es: "3 disponibles", en: "3 available" },
+  ],
+  questions: [
+    {
+      field: "interior",
+      label: { es: "Interior", en: "Inside" },
+      question: { es: "¿Cómo es el bolso por dentro?", en: "What is the bag like inside?" },
+      kind: "multi",
+      options: [
+        { es: "Bolsillo interior", en: "Inside pocket" },
+        { es: "Bolsillo con cierre", en: "Zip pocket" },
+        { es: "Forro de tela", en: "Fabric lining" },
+        { es: "Sin forro", en: "Unlined" },
+      ],
+      units: [],
+      required: false,
+    },
+  ],
+  priceKnown: false,
+};
+
+const TYPE_WORDS: [RegExp, string][] = [
+  [/bolso|cartera|mochila|billetera|cintur|cuero|\bbag\b|wallet|leather|backpack/i, "bags"],
+  [/vestido|camis|remera|blusa|pantal|falda|pollera|zapat|buzo|su[eé]ter|dress|shirt|skirt|sweater|shoe/i, "clothing"],
+  [/\baros?\b|arete|pendiente|collar|pulsera|anillo|earring|necklace|bracelet|\bring\b|joya/i, "jewelry"],
+  [/maceta|cer[aá]mica|florero|canasta|almohad[oó]n|manta|pot\b|vase|basket|decor/i, "home_decor"],
+  [/torta|alfajor|galleta|\bpan\b|mermelada|empanada|cake|cookie|bread|jam/i, "food"],
+  [/cuadro|pintura|acuarela|l[aá]mina|painting|print\b|drawing/i, "art"],
+  [/jab[oó]n|vela|crema|b[aá]lsamo|soap|candle/i, "beauty"],
+  [/juguete|peluche|mu[ñn]ec|toy|plush|doll/i, "toys_kids"],
+];
+
+/**
+ * The understand step without the internet. The bag script gets its saved
+ * result; anything else gets its type from plain keywords and that type's
+ * standard questions, so offline mode still asks sensible things.
+ */
+export function offlineUnderstanding(transcript: string, saved?: Understanding): Understanding {
+  const guess = TYPE_WORDS.find(([words]) => words.test(transcript))?.[1] ?? "other";
+  const golden = saved ?? GOLDEN_UNDERSTANDING;
+  if (guess === golden.productType) return golden;
+  return {
+    productType: guess,
+    itemName: { es: productType(guess).label.es.toLowerCase(), en: productType(guess).label.en.toLowerCase() },
+    known: [],
+    questions: defaultQuestions(guess),
+    priceKnown: false,
+  };
+}
 
 export const GOLDEN_LISTING: ListingDraft = {
   item_name: { es: "bolso de cuero", en: "leather bag" },
