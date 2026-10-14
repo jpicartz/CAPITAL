@@ -61,7 +61,9 @@ export function ListingEditor({
   const other = (l: Lang): Lang => (l === "es" ? "en" : "es");
   const langName = (l: Lang) => t(l === "es" ? "langEs" : "langEn");
 
-  const [lang, setLang] = useState<Lang>(ownerLang);
+  // Open on the language the screen is in: flipping to English and tapping
+  // Edit should show the English text, not the owner's Spanish.
+  const [lang, setLang] = useState<Lang>(uiLang);
   const [title, setTitle] = useState({ ...original.title });
   const [description, setDescription] = useState({ ...original.description });
   const [details, setDetails] = useState<Detail[]>(original.attributes.map((a) => ({ ...a })));
@@ -170,7 +172,7 @@ export function ListingEditor({
     <section className="rise mt-3 flex flex-1 flex-col gap-5">
       <div>
         <h1 className="text-[28px] font-bold leading-tight tracking-tight text-deep">{heading}</h1>
-        <p className="mt-1 text-[15px] leading-relaxed text-muted">{t("editHint", { other: langName(other(ownerLang)) })}</p>
+        <p className="mt-1 text-[15px] leading-relaxed text-muted">{t("editHint", { other: langName(other(lang)) })}</p>
       </div>
 
       <div className="flex items-center gap-3">

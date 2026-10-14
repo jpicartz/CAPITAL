@@ -164,6 +164,12 @@ export interface VariantField {
 }
 
 export function formatMoney(amount: number, currency: string | null | undefined, lang: Lang): string {
+  // Uruguayan pesos print as a bare "$" in Spanish, which reads as dollars to
+  // anyone else (judges included). "$U" is how Uruguay writes it.
+  if (currency === "UYU") {
+    const digits = new Intl.NumberFormat(lang === "es" ? "es-UY" : "en-US", { maximumFractionDigits: amount % 1 === 0 ? 0 : 2 });
+    return `$U ${digits.format(amount)}`;
+  }
   try {
     return new Intl.NumberFormat(lang === "es" ? "es-UY" : "en-US", {
       style: "currency",
@@ -275,7 +281,7 @@ export function buildVariant(
         { key: "description", label: label(L.description), value: draft.description.en, multiline: true },
         { key: "price", label: label(L.price), value: formatPrice(draft, "en") ?? "—" },
         { key: "tags", label: `${label(L.tags)} (${tags.length}/13)`, value: tags.join(", ") },
-        { key: "materials", label: "Materials", value: attr(draft, "material", "en") ?? "—" },
+        { key: "materials", label: uiLang === "es" ? "Materiales" : "Materials", value: attr(draft, "material", "en") ?? "—" },
       ];
     }
 
@@ -295,11 +301,11 @@ export function buildVariant(
 
     case "mercadolibre":
       return [
-        { key: "title", label: "Título", value: clip(draft.title.es, 60) },
-        { key: "condition", label: "Condición", value: "Nuevo" },
-        { key: "price", label: "Precio", value: formatPrice(draft, "es") ?? "—" },
-        { key: "attributes", label: "Características", value: specifics.join("\n") || "—", multiline: true },
-        { key: "description", label: "Descripción", value: draft.description.es, multiline: true },
+        { key: "title", label: label(L.title), value: clip(draft.title.es, 60) },
+        { key: "condition", label: label(L.condition), value: attr(draft, "condition", "es") ?? "Nuevo" },
+        { key: "price", label: label(L.price), value: formatPrice(draft, "es") ?? "—" },
+        { key: "attributes", label: uiLang === "es" ? "Características" : "Item details", value: specifics.join("\n") || "—", multiline: true },
+        { key: "description", label: label(L.description), value: draft.description.es, multiline: true },
       ];
 
     case "instagram": {

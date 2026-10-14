@@ -10,7 +10,7 @@ import { ListingEditor } from "@/components/ListingEditor";
 import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
 import { PriceResearchPanel } from "@/components/PriceResearch";
 import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
-import { demoListing, errorReason, generateListing, understandItem } from "@/lib/ai";
+import { demoListing, errorReason, generateListing, translateFields, understandItem } from "@/lib/ai";
 import { applyAnswer, readbackFor } from "@/lib/answers";
 import { useHelpContext } from "@/lib/help";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
@@ -216,6 +216,9 @@ export function SellFlow() {
           productType={interview?.productType ?? understanding?.productType}
           onPriceResearch={setPriceResearch}
           onChange={setDraft}
+          onTranslated={(field, l, text) =>
+            setDraft((d) => d && { ...d, attributes: d.attributes.map((a) => (a.key === field ? { ...a, [l]: text } : a)) })
+          }
           onEdit={() => setStep("edit")}
           onApprove={approve}
         />
@@ -346,9 +349,10 @@ function SpeakStep({
   onBuild: () => void;
 }) {
   const t = useT();
-  const profileLang = useAppState((s) => s.profile?.language ?? "es");
+  // Listen in the language on screen: whoever flipped to English will speak English.
+  const lang = useLang();
   const supported = useSpeechSupported();
-  const { listening, start, stop } = useDictation(profileLang, (text) => onTranscript(text));
+  const { listening, start, stop } = useDictation(lang, (text) => onTranscript(text));
 
   return (
     <section className="rise flex flex-1 flex-col">
@@ -491,6 +495,7 @@ function ReviewStep({
   productType,
   onPriceResearch,
   onChange,
+  onTranslated,
   onEdit,
   onApprove,
 }: {
@@ -501,6 +506,7 @@ function ReviewStep({
   productType?: string;
   onPriceResearch: (research: PriceResearch) => void;
   onChange: (d: ListingDraft) => void;
+  onTranslated: (field: string, lang: "es" | "en", text: string) => void;
   onEdit: () => void;
   onApprove: () => void;
 }) {
@@ -546,6 +552,7 @@ function ReviewStep({
           productType={productType}
           onPriceResearch={onPriceResearch}
           onChange={onChange}
+          onTranslated={onTranslated}
         />
       )}
 
@@ -615,12 +622,15 @@ function QuestionCard({
   productType,
   onPriceResearch,
   onChange,
+  onTranslated,
 }: {
   draft: ListingDraft;
   total: number;
   productType?: string;
   onPriceResearch: (research: PriceResearch) => void;
   onChange: (d: ListingDraft) => void;
+  /** A typed answer goes in as typed; its other-language version arrives a moment later. */
+  onTranslated: (field: string, lang: "es" | "en", text: string) => void;
 }) {
   const t = useT();
   const lang = useLang();
@@ -633,11 +643,23 @@ function QuestionCard({
 
   const submit = (text: string) => {
     const next = applyAnswer(draft, question.field, text, profile, isPrice ? currency : undefined);
-    if (next) onChange(next);
-    else setInvalid(true);
+    if (!next) {
+      setInvalid(true);
+      return;
+    }
+    onChange(next);
+    // The answer is in the language it was typed in; fill in the other one so
+    // flipping ES/EN doesn't show it untranslated. If this fails, both keep the typed text.
+    if (!isPrice) {
+      const field = question.field;
+      const other = lang === "es" ? "en" : "es";
+      void translateFields(lang, [{ key: "answer", text: text.trim() }])
+        .then((done) => done.answer && onTranslated(field, other, done.answer))
+        .catch(() => {});
+    }
   };
 
-  const { listening, start, stop } = useDictation(profile?.language ?? lang, (text) => {
+  const { listening, start, stop } = useDictation(lang, (text) => {
     setAnswer(text);
     setInvalid(false);
   });

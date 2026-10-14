@@ -2,7 +2,7 @@ import { isDelivery } from "./platforms";
 import { summarize, type PriceComparable, type PriceResearch } from "./pricing";
 import type { Understanding } from "./productTypes";
 import type { ListingDraft, ShipGuide } from "./schema";
-import type { Lang, Profile, Sale } from "./types";
+import type { Profile, Sale } from "./types";
 
 /*
   The safety net. If the venue wifi dies or the API errors mid-pitch, the app
@@ -77,13 +77,13 @@ const SAVED_ON = Date.UTC(2026, 9, 11, 17, 20);
 const SAVED_PRICES: Record<string, { comparables: PriceComparable[]; proposed: number; note: PriceResearch["note"] }> = {
   UYU: {
     comparables: [
-      { title: "Cartera Ibiza - Antic Marrón (cuero, hecha en Uruguay)", price: 7300, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
-      { title: "Cartera Cocó - Suela Croco (cuero, hecha en Uruguay)", price: 7200, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
-      { title: "Cartera Gypsy - Arena Croco (cuero, hecha en Uruguay)", price: 6950, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
-      { title: "Jade Piel - Blanco y Marrón (cuero)", price: 5950, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: false },
-      { title: "Cartera De Cuero Artesanal", price: 3000, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
-      { title: "Materas Tipo Bolso En Cuero", price: 3000, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
-      { title: "SEROC Bolso Grande Cuero 100%", price: 10600, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
+      { title: { es: "Cartera Ibiza de cuero marrón, hecha en Uruguay", en: "Ibiza brown leather handbag, made in Uruguay" }, price: 7300, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
+      { title: { es: "Cartera Cocó de cuero suela, hecha en Uruguay", en: "Cocó tan leather handbag, made in Uruguay" }, price: 7200, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
+      { title: { es: "Cartera Gypsy de cuero arena, hecha en Uruguay", en: "Gypsy sand leather handbag, made in Uruguay" }, price: 6950, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: true },
+      { title: { es: "Cartera Jade de cuero blanco y marrón", en: "Jade white and brown leather bag" }, price: 5950, store: "Percibal", url: "https://www.percibal.com/carteras?material=cuero", close: false },
+      { title: { es: "Cartera de cuero artesanal", en: "Handmade leather handbag" }, price: 3000, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
+      { title: { es: "Matera tipo bolso de cuero", en: "Leather mate bag" }, price: 3000, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
+      { title: { es: "Bolso grande de cuero SEROC", en: "SEROC large leather bag" }, price: 10600, store: "Mercado Libre Uruguay", url: "https://listado.mercadolibre.com.uy/bolsos-artesanales-cuero", close: false },
     ],
     proposed: 7200,
     note: {
@@ -93,13 +93,13 @@ const SAVED_PRICES: Record<string, { comparables: PriceComparable[]; proposed: n
   },
   USD: {
     comparables: [
-      { title: "Hand Stitched veg tanned leather messenger bag, crossbody", price: 130, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_crossbody", close: true },
-      { title: "Handmade Custom Leather Sling, veg-tanned, brass buckle", price: 78.55, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_crossbody_bag", close: true },
-      { title: "Handmade Leather Sling Bag: Black Vegetable Tanned Crossbody", price: 89, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_crossbody_bag", close: false },
-      { title: "Satchel in Veg Tan, handmade shoulder bag", price: 110.55, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: true },
-      { title: "Hand-Stitched Veg Tanned Crossbody Bag, rustic artisan satchel", price: 103, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: true },
-      { title: "Bonnie Leather Satchel, Italian veg-tanned, Cognac", price: 342.45, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: false },
-      { title: "Small COGNAC Crossbody Leather Bag with Pocket, handmade", price: 247.48, store: "Etsy", url: "https://www.etsy.com/listing/769973697/small-cognac-tan-crossbody-leather-bag", close: false },
+      { title: { es: "Bandolera de cuero curtido vegetal, cosida a mano", en: "Hand-stitched veg-tanned leather crossbody messenger" }, price: 130, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_crossbody", close: true },
+      { title: { es: "Bolso cruzado de cuero curtido vegetal con hebilla de bronce", en: "Handmade veg-tanned leather sling with brass buckle" }, price: 78.55, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_crossbody_bag", close: true },
+      { title: { es: "Bolso cruzado negro de cuero curtido vegetal", en: "Black veg-tanned leather sling bag" }, price: 89, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_crossbody_bag", close: false },
+      { title: { es: "Bolso de hombro de cuero curtido vegetal, hecho a mano", en: "Handmade veg-tan leather shoulder satchel" }, price: 110.55, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: true },
+      { title: { es: "Bandolera artesanal de cuero curtido vegetal", en: "Hand-stitched veg-tanned crossbody satchel" }, price: 103, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: true },
+      { title: { es: "Bolso Bonnie de cuero italiano color coñac", en: "Bonnie cognac Italian leather satchel" }, price: 342.45, store: "Etsy", url: "https://www.etsy.com/market/vegetable_tanned_leather_satchel", close: false },
+      { title: { es: "Bandolera chica de cuero coñac con bolsillo", en: "Small cognac leather crossbody with pocket" }, price: 247.48, store: "Etsy", url: "https://www.etsy.com/listing/769973697/small-cognac-tan-crossbody-leather-bag", close: false },
     ],
     proposed: 105,
     note: {
@@ -303,25 +303,11 @@ export function demoSale(profile: Profile | null, platform: Sale["platform"]): S
       ? { platform, orderNumber: "#1042", buyerName: "Daniel R.", buyerCity: city, buyerCountry: "USA", soldAt: Date.now() }
       : { platform, orderNumber: "#1042", buyerName: "Ana P.", buyerCity: city, buyerCountry: "Uruguay", soldAt: Date.now() };
   }
+  // Etsy and eBay buyers are mostly abroad: an order from there ships internationally.
+  if (!inUS && (platform === "etsy" || platform === "ebay")) {
+    return { platform, orderNumber: "#1042", buyerName: "Emily Carter", buyerCity: "Austin, TX", buyerCountry: "USA", soldAt: Date.now() };
+  }
   return inUS
     ? { platform, orderNumber: "#1042", buyerName: "Daniel Ruiz", buyerCity: "Orlando, FL", buyerCountry: "USA", soldAt: Date.now() }
     : { platform, orderNumber: "#1042", buyerName: "Ana Pereira", buyerCity: "Punta del Este", buyerCountry: "Uruguay", soldAt: Date.now() };
-}
-
-export interface ShippingOption {
-  id: string;
-  name: Record<Lang, string>;
-  days: Record<Lang, string>;
-  price: string;
-}
-
-/** Placeholder rates, clearly labeled as demo in the UI. */
-export function demoRates(sale: Sale): ShippingOption[] {
-  const usd = sale.buyerCountry === "USA";
-  const money = (n: number) => (usd ? `US$ ${n.toFixed(2)}` : `$ ${n}`);
-  return [
-    { id: "standard", name: { es: "Estándar", en: "Standard" }, days: { es: "2–4 días", en: "2–4 days" }, price: money(usd ? 8.4 : 290) },
-    { id: "fast", name: { es: "Rápido", en: "Express" }, days: { es: "1–2 días", en: "1–2 days" }, price: money(usd ? 14.9 : 420) },
-    { id: "pickup", name: { es: "Retiro en agencia", en: "Pickup point" }, days: { es: "2–3 días", en: "2–3 days" }, price: money(usd ? 6.9 : 240) },
-  ];
 }

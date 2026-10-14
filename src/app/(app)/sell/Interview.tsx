@@ -7,13 +7,14 @@ import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
 import { PriceResearchPanel } from "@/components/PriceResearch";
 import { btn } from "@/components/ui";
 import { researchPrice } from "@/lib/ai";
-import { useLang, useT } from "@/lib/i18n";
+import { translate, useLang, useT } from "@/lib/i18n";
 import type { PreparedPhoto } from "@/lib/image";
 import type { PriceQuery, PriceResearch } from "@/lib/pricing";
 import {
   PRODUCT_TYPES,
   defaultQuestions,
   productType,
+  type Bi,
   type Interview,
   type InterviewQuestion,
   type Understanding,
@@ -53,6 +54,8 @@ export function InterviewStep({
   const [typeId, setTypeId] = useState(understanding.productType);
   const [picking, setPicking] = useState(false);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  // A tapped answer is known in both languages; kept so offline mode can show either.
+  const [both, setBoth] = useState<Record<string, Bi | undefined>>({});
   const price = usePriceEntry(profile);
   const [priceInvalid, setPriceInvalid] = useState(false);
 
@@ -97,7 +100,7 @@ export function InterviewStep({
       known: understanding.known.map((k) => ({ field: k.field, fact: k[profile?.language ?? lang] })),
       answers: questions
         .filter((q) => answers[q.field]?.trim())
-        .map((q) => ({ field: q.field, label: q.label.en, answer: answers[q.field].trim() })),
+        .map((q) => ({ field: q.field, label: q.label.en, answer: answers[q.field].trim(), both: both[q.field] })),
       skipped: questions.filter((q) => !answers[q.field]?.trim()).map((q) => q.field),
       price: asksPrice ? (price.parsed ?? undefined) : undefined,
     });
@@ -168,7 +171,10 @@ export function InterviewStep({
             key={`${typeId}:${q.field}`}
             question={q}
             done={Boolean(answers[q.field]?.trim())}
-            onAnswer={(text) => setAnswers((a) => ({ ...a, [q.field]: text }))}
+            onAnswer={(text, bi) => {
+              setAnswers((a) => ({ ...a, [q.field]: text }));
+              setBoth((b) => ({ ...b, [q.field]: bi }));
+            }}
           />
         ))}
 
@@ -254,7 +260,7 @@ function QuestionBlock({
 }: {
   question: InterviewQuestion;
   done: boolean;
-  onAnswer: (text: string) => void;
+  onAnswer: Answer;
 }) {
   const lang = useLang();
   return (
@@ -269,7 +275,9 @@ function QuestionBlock({
 }
 
 /** Tap one (or several, for "multi"); "Other" opens a box for anything not listed. */
-function Choices({ question, onAnswer }: { question: InterviewQuestion; onAnswer: (text: string) => void }) {
+type Answer = (text: string, both?: Bi) => void;
+
+function Choices({ question, onAnswer }: { question: InterviewQuestion; onAnswer: Answer }) {
   const t = useT();
   const lang = useLang();
   const multi = question.kind === "multi";
@@ -279,7 +287,9 @@ function Choices({ question, onAnswer }: { question: InterviewQuestion; onAnswer
   const report = (nextPicked: number[], nextOther: string | null) => {
     setPicked(nextPicked);
     setOther(nextOther);
-    onAnswer([...nextPicked.map((i) => question.options[i][lang]), ...(nextOther?.trim() ? [nextOther.trim()] : [])].join(", "));
+    const typed = nextOther?.trim() ? [nextOther.trim()] : [];
+    const say = (l: "es" | "en") => [...nextPicked.map((i) => question.options[i][l]), ...typed].join(", ");
+    onAnswer(say(lang), typed.length ? undefined : { es: say("es"), en: say("en") });
   };
 
   return (
@@ -321,7 +331,7 @@ function Choices({ question, onAnswer }: { question: InterviewQuestion; onAnswer
   );
 }
 
-function YesNo({ onAnswer }: { onAnswer: (text: string) => void }) {
+function YesNo({ onAnswer }: { onAnswer: Answer }) {
   const t = useT();
   const [value, setValue] = useState<"yes" | "no" | null>(null);
   return (
@@ -336,7 +346,7 @@ function YesNo({ onAnswer }: { onAnswer: (text: string) => void }) {
           onClick={() => {
             const next = value === v ? null : v;
             setValue(next);
-            onAnswer(next ? t(next) : "");
+            onAnswer(next ? t(next) : "", next ? { es: translate("es", next), en: translate("en", next) } : undefined);
           }}
         >
           {t(v)}
@@ -366,14 +376,15 @@ function Units({ units, value, onChange }: { units: string[]; value: string; onC
   );
 }
 
-function NumberAnswer({ question, onAnswer }: { question: InterviewQuestion; onAnswer: (text: string) => void }) {
+function NumberAnswer({ question, onAnswer }: { question: InterviewQuestion; onAnswer: Answer }) {
   const lang = useLang();
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState(question.units[0] ?? "");
   const report = (nextValue: string, nextUnit: string) => {
     setValue(nextValue);
     setUnit(nextUnit);
-    onAnswer(nextValue.trim() ? `${nextValue.trim()} ${nextUnit}`.trim() : "");
+    const text = nextValue.trim() ? `${nextValue.trim()} ${nextUnit}`.trim() : "";
+    onAnswer(text, text ? { es: text, en: text } : undefined);
   };
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -391,7 +402,7 @@ function NumberAnswer({ question, onAnswer }: { question: InterviewQuestion; onA
 }
 
 /** Width × height, with depth optional: "30 × 25 cm" or "30 × 25 × 10 cm". */
-function Dimensions({ question, onAnswer }: { question: InterviewQuestion; onAnswer: (text: string) => void }) {
+function Dimensions({ question, onAnswer }: { question: InterviewQuestion; onAnswer: Answer }) {
   const t = useT();
   const [sides, setSides] = useState(["", "", ""]);
   const [unit, setUnit] = useState(question.units[0] ?? "cm");
@@ -399,7 +410,8 @@ function Dimensions({ question, onAnswer }: { question: InterviewQuestion; onAns
     setSides(nextSides);
     setUnit(nextUnit);
     const given = nextSides.map((s) => s.trim()).filter(Boolean);
-    onAnswer(given.length ? `${given.join(" × ")} ${nextUnit}` : "");
+    const text = given.length ? `${given.join(" × ")} ${nextUnit}` : "";
+    onAnswer(text, text ? { es: text, en: text } : undefined);
   };
   const labels = [t("dimW"), t("dimH"), `${t("dimD")} (${t("optional")})`];
   return (
@@ -429,14 +441,13 @@ function Dimensions({ question, onAnswer }: { question: InterviewQuestion; onAns
 function TextAnswer({ onAnswer, autoFocus = false }: { onAnswer: (text: string) => void; autoFocus?: boolean }) {
   const t = useT();
   const lang = useLang();
-  const profileLang = useAppState((s) => s.profile?.language);
   const supported = useSpeechSupported();
   const [value, setValue] = useState("");
   const report = (text: string) => {
     setValue(text);
     onAnswer(text);
   };
-  const { listening, start, stop } = useDictation(profileLang ?? lang, report);
+  const { listening, start, stop } = useDictation(lang, report);
 
   return (
     <div className="flex items-center gap-2">

@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { Page, PlatformMark, btn } from "@/components/ui";
 import { openHelp, useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
-import { ARTICLES } from "@/lib/knowledge";
+import { ARTICLES, articleTitle } from "@/lib/knowledge";
 import { PLATFORMS } from "@/lib/platforms";
 
 /** Platform help: each store's official help center, our summaries, and "Ask CAPITAL". */
@@ -45,7 +45,7 @@ export default function PlatformHelp() {
                         <li key={a.id}>
                           <a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-teal hover:underline">
                             <Icon name="globe" size={14} />
-                            {a.title.split(": ").slice(1).join(": ") || a.title}
+                            {articleTitle(a, lang).split(": ").slice(1).join(": ") || articleTitle(a, lang)}
                           </a>
                         </li>
                       ))}

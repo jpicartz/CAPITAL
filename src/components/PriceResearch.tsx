@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { errorReason, forgetPriceResearch, researchPrice } from "@/lib/ai";
 import { lowerFirst, useLang, useT } from "@/lib/i18n";
 import { formatMoney } from "@/lib/platforms";
-import { MIN_COMPARABLES, costFloor, priceKey, type PriceComparable, type PriceQuery, type PriceResearch } from "@/lib/pricing";
+import { MIN_COMPARABLES, comparableTitle, costFloor, priceKey, type PriceComparable, type PriceQuery, type PriceResearch } from "@/lib/pricing";
 import type { Profile } from "@/lib/types";
 
 import { Icon } from "./Icon";
@@ -194,7 +194,7 @@ function Findings({
       <p className="mt-1 min-h-[20px] text-[13px] text-ink" aria-live="polite">
         {active != null && comparables[active] ? (
           <>
-            <span className="font-bold">{money(comparables[active].price)}</span> · {comparables[active].title}
+            <span className="font-bold">{money(comparables[active].price)}</span> · {comparableTitle(comparables[active], lang)}
           </>
         ) : low != null && high != null && low !== high ? (
           <span className="text-muted">{t("prRange", { low: money(low), high: money(high) })}</span>
@@ -245,12 +245,12 @@ function Findings({
                 rel="noopener noreferrer"
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
-                aria-label={`${t("prOpenListing")}: ${c.title}`}
+                aria-label={`${t("prOpenListing")}: ${comparableTitle(c, lang)}`}
                 className={`flex items-center gap-2.5 rounded-xl border bg-card px-3 py-2.5 transition ${active === i ? "border-teal" : "border-line"}`}
               >
                 <span className={`size-2.5 shrink-0 rounded-full ${c.close ? "bg-teal" : "bg-muted/40"}`} />
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{c.title}</span>
+                  <span className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink">{comparableTitle(c, lang)}</span>
                   <span className="block truncate text-[12px] text-muted">{c.store}</span>
                 </span>
                 <span className="shrink-0 text-[15px] font-bold tabular-nums text-deep">{money(c.price)}</span>
@@ -300,6 +300,7 @@ function PriceStrip({
   onActive: (index: number | null) => void;
   money: (amount: number) => string;
 }) {
+  const lang = useLang();
   const values = [...comparables.map((c) => c.price), ...(suggested != null ? [suggested] : []), ...(floor != null ? [floor] : [])];
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -346,7 +347,7 @@ function PriceStrip({
             fill="transparent"
             tabIndex={0}
             role="button"
-            aria-label={`${money(c.price)}, ${c.title}`}
+            aria-label={`${money(c.price)}, ${comparableTitle(c, lang)}`}
             className="cursor-pointer outline-none"
             onPointerEnter={() => onActive(index)}
             onPointerDown={() => onActive(index)}

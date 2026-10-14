@@ -62,7 +62,12 @@ cannot understand a different one.
     The shipping guide is written in the background as soon as the item is posted
     (about 15 s), so the time spent on the Facebook step covers it. Fire the
     sale sooner and the guide screen shows "Preparing…" until it lands.
-12. Walk 2–3 shipping steps: point at the **Fuente** chips (grounded in official
+12. First it asks **¿Desde dónde lo envías?** (prefilled with Montevideo) and the boxed
+    weight, and shows the cheapest real option right away (Correo Uruguayo, $U 195 to
+    Punta del Este). Tap **Ver los pasos**. On the label step, show the three carriers
+    with their published prices and sources. An Etsy or eBay sale goes to a buyer in
+    the US, which shows Correo Uruguayo's international prices instead.
+    Walk 2–3 shipping steps: point at the **Fuente** chips (grounded in official
     seller help) and the label options. Tap **¿No lo entiendes? Pregunta** on a step to
     show **Ayúdame** answering about that exact step. Finish with **Marcar como enviado**.
 13. Tap **Resultados** (bottom right). The sale you just simulated is in the numbers.
@@ -122,6 +127,12 @@ redeploy. Price research and the shipping guide follow the same setting.
 - The sample products in the demo account have drawings, not photos.
 - The shipping guide is **grounded in each platform's official seller help**; don't
   say it was "trained on" those articles.
+- **Shipping prices are the carriers' own published prices**, not live quotes:
+  Correo Uruguayo's tariff (valid from Nov 1, 2025: a parcel inside Uruguay up to
+  2 kg is $U 195), DAC's published base ($U 229 + 10% postal tax, +$U 50 to the
+  door) and USPS retail (Oct 4, 2026). Each option links its source. The final
+  price is whatever the carrier charges at the counter. Pesos show as **$U** so
+  nobody reads them as dollars.
 - Facebook Marketplace shipping is US-only; for Lúcia in Uruguay it's local pickup.
   Shopify doesn't sell labels in Uruguay; the guide tells her to use a local carrier.
 

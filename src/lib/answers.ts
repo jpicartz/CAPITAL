@@ -96,7 +96,7 @@ export function applyInterview(draft: ListingDraft, interview: Interview | undef
   const answered = new Map(interview.answers.map((a) => [a.field, a.answer]));
   const attributes = [
     ...draft.attributes.filter((a) => !answered.has(a.key)),
-    ...interview.answers.map((a) => ({ key: a.field, es: a.answer, en: a.answer })),
+    ...interview.answers.map((a) => ({ key: a.field, es: a.both?.es ?? a.answer, en: a.both?.en ?? a.answer })),
   ];
   const gone = new Set([...answered.keys(), ...interview.skipped, ...(interview.price ? ["price"] : [])]);
   return {

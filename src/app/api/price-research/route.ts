@@ -140,12 +140,12 @@ export async function POST(request: Request) {
     const comparables: PriceComparable[] = [];
     for (const c of out.comparables) {
       const key = linkKey(c.url);
-      const title = cleanText(c.title, 90);
-      if (!key || !seen.has(key) || !title) continue;
+      const title = { es: cleanText(c.title.es, 90), en: cleanText(c.title.en, 90) };
+      if (!key || !seen.has(key) || !title.es || !title.en) continue;
       if (c.currency.trim().toUpperCase() !== currency) continue;
       if (!Number.isFinite(c.price) || c.price <= 0) continue;
       // One results page can show several listings; the same listing twice is a repeat.
-      const id = `${key}|${title.toLowerCase()}`;
+      const id = `${key}|${title.en.toLowerCase()}`;
       if (taken.has(id)) continue;
       taken.add(id);
       comparables.push({ title, price: c.price, store: cleanText(c.store, 40), url: c.url, close: c.close });

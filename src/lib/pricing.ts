@@ -16,7 +16,8 @@ import type { ListingDraft } from "./schema";
 */
 
 export interface PriceComparable {
-  title: string;
+  /** What the listing is, in both languages. (Results saved before Oct 14 have the listing's own title as one string.) */
+  title: Bi | string;
   price: number;
   store: string;
   url: string;
@@ -46,6 +47,10 @@ export interface PriceQuery {
 }
 
 export const MIN_COMPARABLES = 3;
+
+export function comparableTitle(c: PriceComparable, lang: "es" | "en"): string {
+  return typeof c.title === "string" ? c.title : c.title[lang];
+}
 
 export function median(values: number[]): number | null {
   if (values.length === 0) return null;

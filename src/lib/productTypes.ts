@@ -231,6 +231,52 @@ export const PRODUCT_TYPES: ProductType[] = [
     ],
   },
   {
+    id: "knives_tools",
+    label: b("Cuchillos y herramientas", "Knives & tools"),
+    examples: "handmade knives, cleavers, axes, hand tools, leather sheaths for blades",
+    copyFocus:
+      "the steel and how the blade was made, the blade length, the handle material, whether a sheath comes with it, and that it is handmade. Never claim sharpness, edge retention, hardness or uses the owner did not state",
+    fields: [
+      {
+        key: "material",
+        label: b("Acero", "Steel"),
+        hint: "the blade's steel",
+        question: b("¿De qué acero es la hoja?", "What steel is the blade?"),
+        kind: "choice",
+        options: [b("Acero al carbono", "Carbon steel"), b("Acero inoxidable", "Stainless steel"), b("Damasco", "Damascus"), b("Acero reciclado", "Recycled steel")],
+        required: true,
+      },
+      {
+        key: "dimensions",
+        label: b("Largo de la hoja", "Blade length"),
+        hint: "blade length (and overall length if said)",
+        question: b("¿Cuánto mide la hoja?", "How long is the blade?"),
+        kind: "number",
+        units: LENGTH_UNITS,
+        required: true,
+      },
+      {
+        key: "handle",
+        label: b("Mango", "Handle"),
+        hint: "what the handle is made of",
+        question: b("¿De qué es el mango?", "What is the handle made of?"),
+        kind: "choice",
+        options: [b("Madera", "Wood"), b("Asta de ciervo", "Deer antler"), b("Hueso", "Bone"), b("Cuerno", "Horn"), b("Micarta", "Micarta")],
+        required: true,
+      },
+      {
+        key: "sheath",
+        label: b("Funda", "Sheath"),
+        hint: "whether a sheath comes with it, and what it is made of",
+        question: b("¿Viene con funda?", "Does it come with a sheath?"),
+        kind: "choice",
+        options: [b("Funda de cuero", "Leather sheath"), b("Funda de cuero hecha a mano", "Handmade leather sheath"), b("Sin funda", "No sheath")],
+      },
+      HANDMADE,
+      QUANTITY,
+    ],
+  },
+  {
     id: "home_decor",
     label: b("Hogar y decoración", "Home & decor"),
     examples: "ceramics, plant pots, textiles, baskets, wood pieces, small furniture",
@@ -590,6 +636,8 @@ export interface InterviewAnswer {
   label: string;
   /** The owner's answer, as tapped or typed, in their language. */
   answer: string;
+  /** Both languages, when the answer was tapped (an option has both); typed answers have one. */
+  both?: Bi;
 }
 
 /** What the interview hands to the listing writer. */

@@ -162,7 +162,7 @@ export const PriceResearchSchema = z.object({
   comparables: z
     .array(
       z.object({
-        title: z.string().describe("The listing's title, shortened to under 70 characters, in the listing's own language"),
+        title: Bilingual.describe("What the listing is, under 70 characters, in Spanish and in English, e.g. 'Aros de plata 925 con turquesa' / '925 silver turquoise earrings'"),
         price: z.number().describe("The price exactly as shown in the search result"),
         currency: z.string().describe("ISO 4217 code of the price as shown"),
         store: z.string().describe("Marketplace or shop name"),

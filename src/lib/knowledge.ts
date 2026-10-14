@@ -158,3 +158,35 @@ export function articlesFor(platform: PlatformId, delivery = false): Article[] {
 export function articleById(id: string): Article | undefined {
   return ARTICLES.find((a) => a.id === id);
 }
+
+/*
+  The articles' names as the owner reads them. The pages themselves are in
+  their own language (most in English, Mercado Libre's in Spanish); the link
+  text follows the screen.
+*/
+const TITLES_ES: Record<string, string> = {
+  "general-packing": "eBay: Cómo empacar lo que vendiste",
+  "shopify-labels": "Ayuda de Shopify: Comprar etiquetas de envío",
+  "shopify-fulfill": "Ayuda de Shopify: Preparar un pedido",
+  "facebook-shipping": "Ayuda de Facebook: Envíos en Marketplace",
+  "facebook-mark-shipped": "Ayuda de Meta para empresas: Enviar pedidos",
+  "etsy-labels": "Ayuda de Etsy: Comprar etiquetas de envío",
+  "etsy-tracking": "Ayuda de Etsy: Agregar el seguimiento y completar el pedido",
+  "ebay-labels": "Ayuda de eBay: Imprimir y cancelar etiquetas",
+  "ebay-tracking": "Ayuda de eBay: Seguimiento de lo que vendiste",
+  "mercadolibre-agencias": "Mercado Libre Uruguay: Cómo enviar por las agencias",
+  "whatnot-labels": "Ayuda de Whatnot: Crear e imprimir etiquetas",
+  "ubereats-prepare": "Uber Eats Merchant Academy: Aceptar pedidos",
+  "ubereats-orders-app": "Ayuda de Uber Eats: Guía de la app Orders",
+  "doordash-tablet": "Ayuda de DoorDash: Pedidos en la tablet",
+  "whatnot-ship": "Ayuda de Whatnot: Lista para enviar, para vendedores nuevos",
+};
+
+const TITLES_EN: Record<string, string> = {
+  "mercadolibre-agencias": "Mercado Libre Uruguay: Shipping through drop-off points",
+};
+
+/** An article's name in the screen's language. */
+export function articleTitle(article: Article, lang: "es" | "en"): string {
+  return (lang === "es" ? TITLES_ES[article.id] : TITLES_EN[article.id]) ?? article.title;
+}

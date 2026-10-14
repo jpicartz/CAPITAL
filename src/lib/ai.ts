@@ -232,7 +232,8 @@ export function generateShipGuide(listing: Listing, sale: Sale, profile: Profile
             platform: sale.platform,
             item: { name: `${listing.draft.item_name.en} (${listing.draft.title.en})`, details },
             sale,
-            profile: profile && { location: profile.location, businessName: profile.businessName },
+            // Where it actually ships from, if the owner said; otherwise where the business is.
+            profile: profile && { location: listing.shipFrom?.place ?? profile.location, businessName: profile.businessName },
           },
           signal,
         )

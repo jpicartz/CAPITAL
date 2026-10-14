@@ -76,6 +76,8 @@ export interface Listing {
   /** Set when writing the guide failed at sale time; the ship screen offers a retry. */
   shipGuideError?: { status: number | null; message: string };
   shipStep?: number;
+  /** Where the owner ships this order from and the packed weight; asked before the shipping steps. */
+  shipFrom?: { place: string; kg: number };
 }
 
 /**
