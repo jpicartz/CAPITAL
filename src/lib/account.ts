@@ -48,7 +48,7 @@ export function logOut() {
   setState((s) => ({ ...s, session: false, notification: null }));
 }
 
-/** Lúcia's ready-made account, for getting to the good part fast on stage. */
+/** The demo maker's ready-made account (see DEMO_PROFILE), for getting to the good part fast on stage. */
 export async function enterDemoAccount() {
   const passwordHash = await hash("demo1234");
   setState((s) => ({
@@ -58,8 +58,9 @@ export async function enterDemoAccount() {
     profile: DEMO_PROFILE,
     uiLang: DEMO_PROFILE.language,
     channels: { shopify: "connected", etsy: "connected", facebook: "guided" },
-    // Lúcia already sells a few things, so Products and Resultados have a history to show.
-    listings: s.listings.some((l) => l.sample) ? s.listings : [...s.listings, ...sampleListings(Date.now())],
+    // The maker already sells a few things, so Products and Resultados have a
+    // history to show. Older samples (from an earlier demo maker) are replaced.
+    listings: [...s.listings.filter((l) => !l.sample), ...sampleListings(Date.now())],
   }));
 }
 

@@ -24,7 +24,7 @@ import { PLATFORM_IDS, type PlatformId, type PlatformStatus } from "@/lib/types"
 const STATUS_TONE: Record<PlatformStatus, string> = {
   guided: "bg-sand text-ink",
   listed: "bg-teal/15 text-teal",
-  sold: "bg-accent text-white",
+  sold: "bg-accent text-deep",
   shipped: "bg-ok/15 text-ok",
 };
 
@@ -59,15 +59,18 @@ export default function ItemPage() {
   const stats = computeAnalytics([listing], 30, now).byProduct[0];
 
   return (
-    <Screen>
+    <Screen wide>
       <TopBar back="/products" />
 
-      <section className="rise mt-3 flex gap-4">
+      <div className="lg:mt-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-14">
+      <div className="min-w-0">
+      <section className="rise mt-3 flex gap-4 lg:mt-0 lg:block">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-        <img src={listing.photo} alt="" className="size-28 shrink-0 rounded-3xl object-cover" />
-        <div className="min-w-0">
-          <h1 className="text-[22px] font-bold tracking-tight leading-snug text-deep">{listing.draft.title[lang]}</h1>
-          <p className="mt-1 text-[18px] font-bold text-ink">{price ?? t("priceMissing")}</p>
+        <img src={listing.photo} alt="" className="size-28 shrink-0 rounded-3xl object-cover lg:aspect-[4/3] lg:size-auto lg:w-full lg:rounded-none lg:border-b-4 lg:border-accent" />
+        <div className="min-w-0 lg:mt-6">
+          <h1 className="text-[22px] font-bold leading-snug text-deep lg:text-[34px] lg:leading-tight">{listing.draft.title[lang]}</h1>
+          <span className="mt-3 hidden h-[2px] w-10 bg-accent lg:block" aria-hidden="true" />
+          <p className="mt-1 font-display text-[20px] font-bold text-ink lg:mt-3 lg:text-[26px]">{price ?? t("priceMissing")}</p>
         </div>
       </section>
 
@@ -139,8 +142,11 @@ export default function ItemPage() {
         </section>
       )}
 
-      <section className="mt-7">
-        <h2 className="mb-3 text-[22px] font-bold tracking-tight text-deep">{t("storesTitle")}</h2>
+      </div>
+
+      <div className="min-w-0">
+      <section className="mt-7 lg:mt-0">
+        <h2 className="mb-3 text-[22px] font-bold tracking-tight text-deep lg:text-[28px]">{t("storesTitle")}</h2>
         <div className="flex flex-col gap-2.5">
           {active.map((p) => {
             const status = listing.platforms[p]!;
@@ -209,7 +215,9 @@ export default function ItemPage() {
         </section>
       )}
 
-      <p className="mt-8 text-center text-[12px] text-muted">{t("demoNote")}</p>
+      <p className="mt-8 text-center text-[12px] text-muted lg:text-left">{t("demoNote")}</p>
+      </div>
+      </div>
       {removing && (
         <ConfirmSheet
           title={t("removeStoreTitle", { platform: platformMeta(removing).name })}

@@ -124,7 +124,7 @@ export function HelpMe() {
         onClick={(e) => e.stopPropagation()}
       >
         <header className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <span className="grid size-10 place-items-center rounded-xl bg-accent text-white">
+          <span className="grid size-10 place-items-center rounded-xl bg-accent text-deep">
             <Icon name="help" size={22} />
           </span>
           <div className="min-w-0">
@@ -248,7 +248,7 @@ export function HelpMe() {
             type="submit"
             aria-label={t("helpSend")}
             disabled={!draft.trim() || busy}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-white disabled:bg-sand disabled:text-muted"
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-deep disabled:bg-sand disabled:text-muted"
           >
             <Icon name="send" size={20} />
           </button>

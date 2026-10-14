@@ -239,7 +239,7 @@ export function ListingEditor({
               type="button"
               onClick={improve}
               disabled={improving || (!description[lang].trim() && !title[lang].trim())}
-              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[14px] font-semibold text-white transition hover:bg-accent/90 active:scale-95 disabled:bg-sand disabled:text-muted"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-2 text-[14px] font-semibold text-deep transition hover:bg-accent/90 active:scale-95 disabled:bg-sand disabled:text-muted"
             >
               {improving ? (
                 <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />

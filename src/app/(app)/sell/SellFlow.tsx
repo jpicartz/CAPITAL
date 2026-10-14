@@ -168,15 +168,33 @@ export function SellFlow() {
     posting: undefined,
   };
 
+  // On a laptop the photo stays beside the work while the owner describes, answers and reviews.
+  const besidePhoto = photo && ["speak", "questions", "review", "edit", "where"].includes(step);
+
   return (
-    <Screen>
+    <Screen wide>
       <TopBar back={back[step]} />
+      <StepRail step={step} />
       {preselected && step !== "posting" && (
-        <div className="mt-1 inline-flex w-fit items-center gap-2 rounded-full border border-line bg-card py-1 pl-1 pr-3 text-[13px] font-semibold text-ink">
+        <div className="mt-3 inline-flex w-fit items-center gap-2 rounded-full border border-line bg-card py-1 pl-1 pr-3 text-[13px] font-semibold text-ink">
           <PlatformMark id={preselected} size={22} />
           <SellingOn platform={preselected} />
         </div>
       )}
+
+      <div
+        className={`flex flex-1 flex-col ${
+          besidePhoto ? "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-14" : "lg:mx-auto lg:w-full lg:max-w-[640px]"
+        }`}
+      >
+      {besidePhoto && photo && (
+        <aside className="hidden lg:sticky lg:top-8 lg:mt-6 lg:block">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+          <img src={photo.thumb} alt="" className="aspect-[4/5] w-full border-b-4 border-accent object-cover" />
+          {draft && <p className="mt-3 font-voice text-[16px] italic text-muted">{draft.title[lang]}</p>}
+        </aside>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col">
 
       {step === "photo" && <PhotoStep photo={photo} onPhoto={setPhoto} onNext={() => setStep("speak")} />}
       {step === "speak" && photo && (
@@ -253,7 +271,37 @@ export function SellFlow() {
           }}
         />
       )}
+      </div>
+      </div>
     </Screen>
+  );
+}
+
+const RAIL: { label: "railPhoto" | "railDescribe" | "railQuestions" | "railListing" | "railPublish"; steps: Step[] }[] = [
+  { label: "railPhoto", steps: ["photo"] },
+  { label: "railDescribe", steps: ["speak"] },
+  { label: "railQuestions", steps: ["understanding", "questions"] },
+  { label: "railListing", steps: ["building", "failed", "review", "edit"] },
+  { label: "railPublish", steps: ["where", "posting"] },
+];
+
+/** The deck's numbered steps, as a rail: where the owner is in the five. */
+function StepRail({ step }: { step: Step }) {
+  const t = useT();
+  const at = RAIL.findIndex((r) => r.steps.includes(step));
+  return (
+    <ol className="mt-3 grid grid-cols-5 gap-1.5 lg:mt-2 lg:gap-4" aria-label={t("railLabel", { n: at + 1, total: RAIL.length })}>
+      {RAIL.map((r, i) => (
+        <li
+          key={r.label}
+          aria-current={i === at ? "step" : undefined}
+          className={`border-t-[3px] pt-1.5 ${i <= at ? "border-accent" : "border-line"}`}
+        >
+          <span className={`font-display text-[17px] font-bold leading-none lg:text-[22px] ${i <= at ? "text-deep" : "text-muted/60"}`}>{i + 1}</span>
+          <span className={`mt-0.5 block truncate text-[11px] lg:text-[13px] ${i === at ? "font-semibold text-deep" : "text-muted"}`}>{t(r.label)}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -357,7 +405,7 @@ function SpeakStep({
   return (
     <section className="rise flex flex-1 flex-col">
       {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-      <img src={photo.thumb} alt="" className="mt-4 aspect-[4/3] w-full rounded-3xl object-cover lg:aspect-[16/9]" />
+      <img src={photo.thumb} alt="" className="mt-4 aspect-[4/3] w-full rounded-3xl object-cover lg:hidden" />
 
       <h1 className="mt-5 text-[28px] font-bold tracking-tight leading-tight text-deep">{t("speakTitle")}</h1>
       <p className="mt-1 text-[16px] leading-relaxed text-muted">{t("speakSub")}</p>
@@ -526,11 +574,11 @@ function ReviewStep({
 
       <Card flush className="relative mt-5">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-        <img src={photo.thumb} alt="" className="aspect-[4/3] w-full object-cover lg:aspect-[16/9]" />
+        <img src={photo.thumb} alt="" className="aspect-[4/3] w-full object-cover lg:hidden" />
         <button
           type="button"
           onClick={onEdit}
-          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-2 text-[14px] font-semibold text-deep shadow-sm hover:bg-card"
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-2 text-[14px] font-semibold text-deep shadow-sm hover:bg-card lg:hidden"
         >
           <Icon name="edit" size={16} />
           {t("edit")}
@@ -580,7 +628,7 @@ function ReviewStep({
             )}
           </div>
         )}
-        <h3 className="text-[13px] font-bold uppercase tracking-wide text-muted">{t("details")}</h3>
+        <h3 className="font-sans text-[13px] font-bold uppercase tracking-wide text-muted">{t("details")}</h3>
         <ul className="mt-2 flex flex-col gap-1.5">
           {draft.attributes.map((a) => (
             <li key={a.key} className="flex items-start gap-2 text-[15px] text-ink">
@@ -589,7 +637,7 @@ function ReviewStep({
             </li>
           ))}
         </ul>
-        <h3 className="mt-4 text-[13px] font-bold uppercase tracking-wide text-muted">{t("tags")}</h3>
+        <h3 className="font-sans mt-4 text-[13px] font-bold uppercase tracking-wide text-muted">{t("tags")}</h3>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {tags.map((tag) => (
             <span key={tag} className="rounded-full bg-cream px-2.5 py-1 text-[13px] text-ink">

@@ -18,7 +18,7 @@ export function listingStatus(listing: Listing): PlatformStatus {
 }
 
 const TONE: Record<PlatformStatus, string> = {
-  sold: "bg-accent text-white",
+  sold: "bg-accent text-deep",
   shipped: "bg-ok text-white",
   listed: "bg-teal text-white",
   guided: "bg-card/95 text-accent-ink",
@@ -39,7 +39,7 @@ export function ProductCard({ listing }: { listing: Listing }) {
       href={`/item/${listing.id}`}
       className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card transition hover:border-deep/25 hover:shadow-sm"
     >
-      <div className="relative aspect-square overflow-hidden bg-sand/40">
+      <div className="relative aspect-square overflow-hidden border-b-[3px] border-accent bg-sand/40">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
         <img src={listing.photo} alt="" className="size-full object-cover transition group-hover:scale-[1.02]" />
         <span className="absolute left-3 top-3">
@@ -48,7 +48,7 @@ export function ProductCard({ listing }: { listing: Listing }) {
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
         <p className="line-clamp-2 text-[16px] font-bold leading-snug text-ink">{listing.draft.title[lang]}</p>
-        <p className="text-[18px] font-bold text-deep">{formatPrice(listing.draft, lang) ?? t("priceMissing")}</p>
+        <p className="font-display text-[19px] font-bold text-deep">{formatPrice(listing.draft, lang) ?? t("priceMissing")}</p>
         {stores.length > 0 && (
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
             {stores.map((p) => (

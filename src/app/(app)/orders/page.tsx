@@ -48,7 +48,7 @@ export default function Orders() {
                       </span>
                     </span>
                   </span>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold ${shipped ? "bg-ok/12 text-ok" : "bg-accent text-white"}`}>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-bold ${shipped ? "bg-ok/12 text-ok" : "bg-accent text-deep"}`}>
                     {shipped ? t("status_shipped") : t("toShip")}
                   </span>
                 </Link>

@@ -243,9 +243,9 @@ export function Icon({ name, size = 22, ...props }: { name: IconName; size?: num
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#0b3c49" />
-      <path d="M22.4 9.6A9 9 0 1 0 22.4 22.4" fill="none" stroke="#e8853d" strokeWidth="2.8" strokeLinecap="round" />
-      <path d="M19.4 12.6A4.8 4.8 0 1 0 19.4 19.4" fill="none" stroke="#faf5ec" strokeWidth="1.8" strokeLinecap="round" />
+      <rect width="32" height="32" rx="4" fill="#1e2b4f" />
+      <path d="M22.4 9.6A9 9 0 1 0 22.4 22.4" fill="none" stroke="#dab365" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="M19.4 12.6A4.8 4.8 0 1 0 19.4 19.4" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
@@ -255,7 +255,7 @@ export function Brand({ size = 30, inverse = false }: { size?: number; inverse?:
   return (
     <span className="flex items-center gap-2.5">
       <Logo size={size} />
-      <span className={`text-[19px] font-extrabold tracking-[0.04em] ${inverse ? "text-cream" : "text-deep"}`}>CAPITAL</span>
+      <span className={`font-display text-[20px] font-bold tracking-[0.06em] ${inverse ? "text-white" : "text-deep"}`}>CAPITAL</span>
     </span>
   );
 }

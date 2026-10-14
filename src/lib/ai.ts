@@ -17,7 +17,7 @@ import type { Listing, Profile, Sale } from "./types";
   stage safety net). Otherwise a call is tried twice and, if it still fails,
   throws an AiError so the screen can say so and offer "try again" or "use
   the demo example". It never silently swaps in the example: that example is
-  one specific leather bag, and showing it for someone else's product is
+  one specific knife, and showing it for someone else's product is
   worse than an honest error.
 */
 
@@ -94,7 +94,7 @@ async function run<T>(
   throw lastError;
 }
 
-/** The saved example: the rehearsal backup if one was saved, else the built-in leather bag. */
+/** The saved example: the rehearsal backup if one was saved, else the built-in knife. */
 export function demoListing(): ListingDraft {
   return getState().demo.backupListing ?? GOLDEN_LISTING;
 }

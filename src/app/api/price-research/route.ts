@@ -140,7 +140,7 @@ export async function POST(request: Request) {
     const comparables: PriceComparable[] = [];
     for (const c of out.comparables) {
       const key = linkKey(c.url);
-      const title = { es: cleanText(c.title.es, 90), en: cleanText(c.title.en, 90) };
+      const title = { es: cleanText(c.title.es, 140), en: cleanText(c.title.en, 140) };
       if (!key || !seen.has(key) || !title.es || !title.en) continue;
       if (c.currency.trim().toUpperCase() !== currency) continue;
       if (!Number.isFinite(c.price) || c.price <= 0) continue;

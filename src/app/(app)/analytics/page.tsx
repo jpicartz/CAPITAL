@@ -107,13 +107,13 @@ export default function AnalyticsPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
         <Card>
-          <h2 className="text-[13px] font-bold uppercase tracking-wide text-muted">{t("anVisitsPerDay")}</h2>
+          <h2 className="font-sans text-[13px] font-bold uppercase tracking-wide text-muted">{t("anVisitsPerDay")}</h2>
           <div className="mt-2">
             <VisitsChart key={range} days={data.days} />
           </div>
         </Card>
         <Card>
-          <h2 className="mb-3 text-[13px] font-bold uppercase tracking-wide text-muted">
+          <h2 className="font-sans mb-3 text-[13px] font-bold uppercase tracking-wide text-muted">
             {t("anByStore")} · {lowerFirst(t("kVisits"))}
           </h2>
           <StoreBars stores={data.byStore} />
@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
       </div>
 
       <Card flush className="mt-4">
-        <h2 className="px-4 pt-4 text-[13px] font-bold uppercase tracking-wide text-muted">{t("anProducts")}</h2>
+        <h2 className="font-sans px-4 pt-4 text-[13px] font-bold uppercase tracking-wide text-muted">{t("anProducts")}</h2>
         <ul className="mt-1 divide-y divide-line">
           {data.byProduct.map((p) => (
             <li key={p.listing.id}>

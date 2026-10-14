@@ -75,9 +75,12 @@ export function summarize(comparables: PriceComparable[], proposed: number | nul
   const high = Math.max(...prices);
   const close = comparables.filter((c) => c.close).map((c) => c.price);
   const typical = median(close.length >= MIN_COMPARABLES ? close : prices);
-  // The AI weighs which listings are most alike; its number is used only if it sits inside what was found.
+  // The AI weighs which listings are most alike. When it found none close enough
+  // to suggest a price, there is no suggestion; when its number falls outside
+  // what was found, the typical price stands in for it.
   const inRange = proposed != null && proposed >= low && proposed <= high;
-  const suggested = comparables.length >= MIN_COMPARABLES ? roundPrice(inRange ? proposed : (typical ?? low)) : null;
+  const suggested =
+    comparables.length >= MIN_COMPARABLES && proposed != null ? roundPrice(inRange ? proposed : (typical ?? low)) : null;
   return { low, high, typical, suggested };
 }
 

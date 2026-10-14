@@ -110,7 +110,7 @@ export function InterviewStep({
     <section className="rise flex flex-1 flex-col">
       <div className="mt-4 flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
-        <img src={photo.thumb} alt="" className="size-16 shrink-0 rounded-2xl object-cover" />
+        <img src={photo.thumb} alt="" className="size-16 shrink-0 rounded-2xl object-cover lg:hidden" />
         <div className="min-w-0">
           <h1 className="text-[26px] font-bold leading-tight tracking-tight text-deep">{t("qTitle")}</h1>
           <p className="mt-1 text-[15px] leading-relaxed text-muted">{total > 0 ? t("qSub") : t("qNothing")}</p>

@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
 /*
-  Palette lifted from the pitch deck so the app and the slides read as one
-  product: deep teal ink, a brighter teal for action, the orange accent, and
-  the warm cream page.
+  The pitch deck's palette, so the app and the slides read as one product:
+  navy for structure and headlines, gold as the one accent (buttons, rules,
+  the active tab), white pages like the deck's content slides, and the
+  deck's slate blues for secondary text and lines.
+
+  Token names are older than the palette (cream, deep, teal, accent...); they
+  name roles now, not colors: cream is the page, deep is navy, accent is gold,
+  teal is the link and chart blue.
 */
 :root {
-  --cream: #faf5ec;
-  --sand: #e9dfcc;
-  --peach: #f6e3d0;
-  --ink: #1f2d33;
-  --muted: #5e6b70;
-  --deep: #0b3c49;
-  --teal: #138a8a;
-  --teal-soft: #c9d8db;
-  --accent: #e8853d;
-  --accent-ink: #b85e1c;
+  --cream: #f4f5f8;
+  --sand: #e5e8ef;
+  --peach: #f6efdf;
+  --ink: #1b2340;
+  --muted: #5a6378;
+  --deep: #1e2b4f;
+  --deep-2: #2c3e61;
+  --teal: #2b5797;
+  --teal-soft: #c9d3e6;
+  --accent: #dab365;
+  /* Gold that is dark enough for text on white (4.9:1). */
+  --accent-ink: #8a6420;
   --ok: #2f7d4f;
   --card: #ffffff;
-  --line: #e8e1d4;
-  /* nav highlight, as in the CAPITAL mock */
-  --active: #fbebdd;
+  --line: #e1e5ed;
+  --active: #eef1f7;
 }
 
 @theme inline {
@@ -38,9 +44,16 @@
   --color-card: var(--card);
   --color-line: var(--line);
   --color-active: var(--active);
+  --color-deep-2: var(--deep-2);
   --font-sans: var(--font-body);
-  /* Headings use the same sans; "font-display" now just means heading style. */
-  --font-display: var(--font-body);
+  /* The deck's voices: Playfair for headlines and big numbers, Lora italic for the occasional line. */
+  --font-display: var(--font-headline), Georgia, serif;
+  --font-voice: var(--font-lora), Georgia, serif;
+  /* The deck uses near-square corners; the app's rounded-2xl/3xl were the bubbly default. */
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.3125rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.5rem;
 }
 
 html {
@@ -52,6 +65,36 @@ body {
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  caret-color: var(--deep);
+}
+
+/* In the base layer, so a small label that happens to be an h2 can still say font-sans. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+}
+
+::selection {
+  background: rgb(218 179 101 / 0.45);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Gold is the deck's accent. A mic that is listening turns gold, and its icon turns navy to stay readable. */
+.listening {
+  color: var(--deep);
 }
 
 /* iOS zooms the page when an input under 16px gets focus. */
@@ -85,10 +128,10 @@ select {
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgb(232 133 61 / 0.55);
+    box-shadow: 0 0 0 0 rgb(218 179 101 / 0.6);
   }
   100% {
-    box-shadow: 0 0 0 26px rgb(232 133 61 / 0);
+    box-shadow: 0 0 0 26px rgb(218 179 101 / 0);
   }
 }
 

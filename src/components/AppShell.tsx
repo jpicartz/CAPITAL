@@ -41,27 +41,31 @@ function Sidebar() {
   const t = useT();
   const lang = useLang();
   const item = (active: boolean) =>
-    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition ${active ? "bg-active font-semibold text-deep" : "text-ink/80 hover:bg-sand/50"}`;
+    `flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] transition ${active ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`;
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-line bg-card px-4 py-6 lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col bg-deep px-4 py-7 text-white lg:flex">
       <div className="px-2">
         <LogoPress>
-          <Brand size={34} />
+          <Brand size={34} inverse />
         </LogoPress>
+        <span className="mt-4 block h-[2px] w-10 bg-accent" aria-hidden="true" />
       </div>
       <nav className="mt-8 flex flex-col gap-1">
-        {NAV.map((n) => (
-          <Link key={n.href} href={n.href} className={item(pathname === n.href)}>
-            <Icon name={n.icon} size={20} />
-            {t(n.label)}
-          </Link>
-        ))}
+        {NAV.map((n) => {
+          const active = pathname === n.href;
+          return (
+            <Link key={n.href} href={n.href} className={item(active)} aria-current={active ? "page" : undefined}>
+              <Icon name={n.icon} size={20} className={active ? "text-accent" : undefined} />
+              {t(n.label)}
+            </Link>
+          );
+        })}
       </nav>
-      <div className="mt-auto flex flex-col gap-1 border-t border-line pt-4">
-        <div className="flex items-center gap-3 px-3 py-2 text-[15px] text-ink/80">
+      <div className="mt-auto flex flex-col gap-1 border-t border-white/10 pt-4">
+        <div className="flex items-center gap-3 px-3 py-2 text-[15px] text-white/70">
           <Icon name="globe" size={20} />
-          <LangToggle lang={lang} />
+          <LangToggle lang={lang} inverse />
         </div>
         <Link href="/settings" className={item(pathname === "/settings")}>
           <Icon name="settings" size={20} />
@@ -70,7 +74,7 @@ function Sidebar() {
         <button
           type="button"
           onClick={() => openHelp()}
-          className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-accent px-3 py-3 text-[15px] font-semibold text-white transition hover:bg-accent/90 active:scale-[0.98]"
+          className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-accent px-3 py-3 text-[15px] font-semibold text-deep transition hover:bg-accent/90 active:scale-[0.98]"
         >
           <Icon name="help" size={20} />
           {t("getHelp")}
@@ -95,13 +99,13 @@ function MobileTopBar() {
   const t = useT();
   const lang = useLang();
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 bg-cream/90 px-4 pb-2 pt-[max(env(safe-area-inset-top),12px)] backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-20 flex items-center gap-2 bg-deep px-4 pb-2.5 pt-[max(env(safe-area-inset-top),12px)] text-white lg:hidden">
       <LogoPress>
-        <Brand size={28} />
+        <Brand size={28} inverse />
       </LogoPress>
       <div className="ml-auto flex items-center gap-2">
-        <LangToggle lang={lang} />
-        <Link href="/settings" aria-label={t("navSettings")} className="grid size-9 place-items-center rounded-full text-deep active:bg-sand">
+        <LangToggle lang={lang} inverse />
+        <Link href="/settings" aria-label={t("navSettings")} className="grid size-9 place-items-center rounded-full text-white active:bg-white/10">
           <Icon name="settings" size={21} />
         </Link>
       </div>
@@ -115,8 +119,13 @@ function BottomTabs() {
   const tab = (href: string, icon: IconName, label: string) => {
     const active = pathname === href;
     return (
-      <Link href={href} className={`flex flex-1 flex-col items-center gap-0.5 pt-1 text-[11px] font-semibold ${active ? "text-deep" : "text-muted"}`}>
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={`flex flex-1 flex-col items-center gap-0.5 pt-1 text-[11px] font-semibold ${active ? "text-deep" : "text-muted"}`}
+      >
         <Icon name={icon} size={23} strokeWidth={active ? 2.4 : 2} />
+        <span className={`h-[2px] w-5 ${active ? "bg-accent" : "bg-transparent"}`} aria-hidden="true" />
         {label}
       </Link>
     );
@@ -125,8 +134,8 @@ function BottomTabs() {
     <nav className="fixed inset-x-0 bottom-0 z-30 flex items-end border-t border-line bg-card px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 lg:hidden">
       {tab("/home", "home", t("navHome"))}
       {tab("/products", "pack", t("tabProducts"))}
-      <Link href="/sell" aria-label={t("listProduct")} className="flex flex-1 flex-col items-center gap-0.5 text-[11px] font-semibold text-accent-ink">
-        <span className="-mt-6 grid size-14 place-items-center rounded-full bg-accent text-white ring-4 ring-cream">
+      <Link href="/sell" aria-label={t("listProduct")} className="flex flex-1 flex-col items-center gap-0.5 text-[11px] font-semibold text-deep">
+        <span className="-mt-6 grid size-14 place-items-center rounded-full bg-accent text-deep ring-4 ring-card">
           <Icon name="plus" size={28} strokeWidth={2.6} />
         </span>
         {t("tabSell")}

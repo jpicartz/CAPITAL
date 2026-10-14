@@ -17,7 +17,7 @@ export const btn = {
   primary:
     "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-deep px-5 py-4 text-[17px] font-semibold text-cream transition active:scale-[0.98] hover:bg-deep/90 disabled:bg-sand disabled:text-muted disabled:active:scale-100",
   accent:
-    "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-4 text-[17px] font-semibold text-white transition active:scale-[0.98] hover:bg-accent/90 disabled:bg-sand disabled:text-muted disabled:active:scale-100",
+    "inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-4 text-[17px] font-semibold text-deep transition active:scale-[0.98] hover:bg-accent/90 disabled:bg-sand disabled:text-muted disabled:active:scale-100",
   ghost:
     "inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-[15px] font-semibold text-ink transition active:scale-[0.98] hover:border-deep/30 disabled:opacity-40",
   quiet: "inline-flex items-center gap-1.5 text-[15px] font-semibold text-teal active:opacity-60",
@@ -28,14 +28,18 @@ export const btn = {
   primarySm:
     "inline-flex items-center justify-center gap-2 rounded-2xl bg-deep px-4 py-2.5 text-[15px] font-semibold text-cream transition hover:bg-deep/90 active:scale-[0.98]",
   accentSm:
-    "inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3.5 text-[16px] font-semibold text-white transition hover:bg-accent/90 active:scale-[0.98]",
+    "inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3.5 text-[16px] font-semibold text-deep transition hover:bg-accent/90 active:scale-[0.98]",
 };
 
-/** A focused task screen (listing, posting, shipping): one column, phone-width. */
-export function Screen({ children, className = "" }: { children: ReactNode; className?: string }) {
+/**
+ * A focused task screen (listing, posting, shipping). One phone-width column
+ * on a phone; `wide` lets a laptop use the whole width, for screens laid out
+ * in two columns (photo beside the work).
+ */
+export function Screen({ children, className = "", wide = false }: { children: ReactNode; className?: string; wide?: boolean }) {
   return (
     <main
-      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pb-[max(env(safe-area-inset-bottom),24px)] lg:max-w-[560px] lg:pt-6 ${className}`}
+      className={`mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pb-[max(env(safe-area-inset-bottom),24px)] lg:pt-6 ${wide ? "lg:max-w-[1180px] lg:px-10" : "lg:max-w-[600px]"} ${className}`}
     >
       {children}
     </main>
@@ -55,15 +59,17 @@ export function Page({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-[1100px] px-4 pb-32 pt-2 lg:px-10 lg:pb-14 lg:pt-10">
+    <main className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-5 lg:px-12 lg:pb-16 lg:pt-12">
       <div className="rise flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[28px] font-bold leading-tight tracking-tight text-deep lg:text-[34px]">{title}</h1>
-          {sub && <p className="mt-1 text-[16px] text-muted lg:text-[17px]">{sub}</p>}
+          <h1 className="text-[30px] font-bold leading-[1.1] text-deep lg:text-[42px]">{title}</h1>
+          {/* The deck's short gold rule under every title. */}
+          <span className="mt-3 block h-[2px] w-10 bg-accent" aria-hidden="true" />
+          {sub && <p className="mt-3 text-[16px] text-muted lg:text-[17px]">{sub}</p>}
         </div>
         {action}
       </div>
-      <div className="mt-6 lg:mt-8">{children}</div>
+      <div className="mt-7 lg:mt-10">{children}</div>
     </main>
   );
 }
@@ -109,30 +115,30 @@ export function TopBar({ back, help = true }: { back?: string | (() => void); he
   const lang = useLang();
 
   return (
-    <header className="sticky top-0 z-20 -mx-4 flex items-center gap-2 bg-cream/90 px-4 pb-2 pt-[max(env(safe-area-inset-top),12px)] backdrop-blur lg:static lg:bg-transparent lg:backdrop-blur-none">
+    <header className="sticky top-0 z-20 -mx-4 flex items-center gap-2 bg-deep px-4 pb-2.5 pt-[max(env(safe-area-inset-top),12px)] text-white lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:text-deep">
       {back && (
         <button
           type="button"
           aria-label={t("back")}
           onClick={() => (typeof back === "string" ? router.push(back) : back())}
-          className="-ml-2 grid size-10 place-items-center rounded-full text-deep hover:bg-sand/60 active:bg-sand"
+          className="-ml-2 grid size-10 place-items-center rounded-full hover:bg-white/10 active:bg-white/15 lg:hover:bg-sand/60"
         >
           <Icon name="back" size={24} />
         </button>
       )}
       <div className="lg:hidden">
         <LogoPress>
-          <Brand size={28} />
+          <Brand size={28} inverse />
         </LogoPress>
       </div>
       <div className="ml-auto flex items-center gap-2 lg:hidden">
-        <LangToggle lang={lang} />
+        <LangToggle lang={lang} inverse />
         {help && (
           <button
             type="button"
             aria-label={t("helpMe")}
             onClick={() => openHelp()}
-            className="grid size-9 place-items-center rounded-full bg-accent text-white active:scale-95"
+            className="grid size-9 place-items-center rounded-full bg-accent text-deep active:scale-95"
           >
             <Icon name="help" size={20} />
           </button>
@@ -142,16 +148,19 @@ export function TopBar({ back, help = true }: { back?: string | (() => void); he
   );
 }
 
-export function LangToggle({ lang }: { lang: Lang }) {
+/** ES / EN switch. `inverse` is the version for the navy bars. */
+export function LangToggle({ lang, inverse = false }: { lang: Lang; inverse?: boolean }) {
   return (
-    <div className="flex rounded-full border border-line bg-card p-0.5 text-[13px] font-bold">
+    <div className={`flex rounded-full border p-0.5 text-[13px] font-bold ${inverse ? "border-white/25" : "border-line bg-card"}`}>
       {(["es", "en"] as const).map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => setUiLang(l)}
           aria-pressed={lang === l}
-          className={`rounded-full px-3 py-1.5 uppercase transition ${lang === l ? "bg-deep text-cream" : "text-muted"}`}
+          className={`rounded-full px-3 py-1.5 uppercase transition ${
+            lang === l ? (inverse ? "bg-accent text-deep" : "bg-deep text-white") : inverse ? "text-white/75" : "text-muted"
+          }`}
         >
           {l}
         </button>
@@ -267,7 +276,7 @@ export function StepDots({ total, current }: { total: number; current: number })
   return (
     <div className="flex gap-1.5" aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= current ? "bg-teal" : "bg-sand"}`} />
+        <span key={i} className={`h-1 flex-1 ${i <= current ? "bg-accent" : "bg-sand"}`} />
       ))}
     </div>
   );

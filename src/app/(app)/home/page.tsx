@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ChannelCard, SetupSheet } from "@/components/Channels";
 import { Icon } from "@/components/Icon";
 import { ProductCard } from "@/components/Products";
-import { Page } from "@/components/ui";
+import { btn } from "@/components/ui";
 import { computeAnalytics } from "@/lib/analytics";
 import { useHelpContext } from "@/lib/help";
 import { useLang, useT } from "@/lib/i18n";
@@ -19,6 +19,11 @@ function greetingKey(): "goodMorning" | "goodAfternoon" | "goodEvening" {
   return hour < 12 ? "goodMorning" : hour < 19 ? "goodAfternoon" : "goodEvening";
 }
 
+/*
+  Home, in the deck's terms: a navy band like its title slides, the maker's
+  own latest piece framed like the deck's photo cards, and the week told as
+  one sentence instead of a row of tiles.
+*/
 export default function Home() {
   const t = useT();
   const lang = useLang();
@@ -29,118 +34,136 @@ export default function Home() {
   const [now] = useState(() => Date.now());
   useHelpContext({ screen: "home" });
 
-  const week = computeAnalytics(listings, 7, now);
-  const earned = week.revenue[0];
-
   const toShip = listings.filter((l) => l.sale && l.platforms[l.sale.platform] === "sold").length;
   const tip = listings[0]?.draft.photo_tip[lang] ?? t("tipDefault");
+  const week = computeAnalytics(listings, 7, now);
+  const earned = week.revenue[0];
+  const latest = listings[0];
+  const city = profile?.location.split(",")[0]?.trim();
 
   return (
-    <Page title={t(greetingKey(), { name: profile?.name.split(" ")[0] ?? "" })} sub={t("homeSub")}>
-      <div className="rise grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5">
-        <Link
-          href="/sell"
-          className="group relative col-span-2 flex flex-col justify-between rounded-2xl bg-deep p-5 text-white transition hover:bg-deep/95 lg:col-span-1 lg:min-h-[176px] lg:p-6"
-        >
-          <Icon name="sparkles" size={20} className="absolute right-5 top-5 text-accent" />
-          <span className="grid size-11 place-items-center rounded-full bg-white/10">
-            <Icon name="plusCircle" size={26} className="text-accent" />
-          </span>
-          <span className="mt-4 lg:mt-6">
-            <span className="block text-[22px] font-bold">{t("listProduct")}</span>
-            <span className="block text-[15px] text-white/80">{t("listProductSub")}</span>
+    <main className="mx-auto w-full max-w-[1320px] px-4 pb-32 pt-4 lg:px-12 lg:pb-16 lg:pt-10">
+      <section className="rise relative overflow-hidden rounded-md bg-deep text-white">
+        {latest && (
+          // The newest piece, behind the navy like the deck's photo slides (phone only; the laptop frames it instead).
+          // eslint-disable-next-line @next/next/no-img-element -- local data URL
+          <img src={latest.photo} alt="" className="absolute inset-0 size-full object-cover opacity-50 mix-blend-multiply lg:hidden" />
+        )}
+        <div className="relative grid gap-8 p-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:p-12">
+          <div>
+            <h1 className="text-[34px] font-bold leading-[1.05] lg:text-[54px]">
+              {t(greetingKey(), { name: profile?.name.split(" ")[0] ?? "" })}
+            </h1>
+            <span className="mt-4 block h-[2px] w-12 bg-accent" aria-hidden="true" />
+            {profile && (
+              <p className="mt-4 font-voice text-[17px] italic text-white/80 lg:text-[19px]">
+                {[profile.businessName, city].filter(Boolean).join(" · ")}
+              </p>
+            )}
+
+            {hydrated && week.byProduct.length > 0 ? (
+              <Link href="/analytics" className="group mt-6 block max-w-[560px]">
+                <p className="font-display text-[22px] leading-snug lg:text-[30px]">
+                  {t("homeWeekLine", { visits: week.visits.toLocaleString(), sales: week.sales.toLocaleString() })}
+                  {earned && <span className="text-accent"> {formatMoney(earned.amount, earned.currency, lang)}.</span>}
+                </p>
+                <span className="mt-2 inline-flex items-center gap-2 text-[14px] text-white/75 group-hover:text-white">
+                  <span className="rounded-sm bg-white/10 px-1.5 py-0.5 text-[12px]">{t("anDemo")}</span>
+                  {t("seeResults")}
+                  <Icon name="chevron" size={16} />
+                </span>
+              </Link>
+            ) : (
+              <p className="mt-6 max-w-[520px] text-[17px] text-white/80">{t("homeSub")}</p>
+            )}
+
+            <Link href="/sell" className={`${btn.accentSm} mt-8`}>
+              <Icon name="camera" size={20} />
+              {t("listProduct")}
+            </Link>
+          </div>
+
+          {latest && (
+            <Link href={`/item/${latest.id}`} className="group hidden lg:block">
+              <figure>
+                {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+                <img src={latest.photo} alt="" className="aspect-[4/3] w-full border-b-4 border-accent object-cover" />
+                <figcaption className="mt-3 line-clamp-1 text-[15px] text-white/80 group-hover:text-white">
+                  {latest.draft.title[lang]}
+                </figcaption>
+              </figure>
+            </Link>
+          )}
+        </div>
+      </section>
+
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:mt-6 lg:gap-6">
+        <Link href="/products" className="flex items-center gap-3 rounded-md border border-line bg-card p-3.5 transition hover:border-deep/30 lg:gap-4 lg:p-6">
+          <Icon name="pack" size={26} className="shrink-0 text-deep" />
+          <span className="min-w-0">
+            <span className="block font-display text-[17px] font-bold leading-tight text-deep lg:text-[22px]">{t("navProducts")}</span>
+            <span className="block text-[13px] text-muted lg:text-[14px]">{t("productsCount", { n: listings.length })}</span>
           </span>
         </Link>
-        <Link href="/products" className="flex flex-col rounded-2xl border border-line bg-card p-4 transition hover:border-deep/25 hover:shadow-sm lg:min-h-[176px] lg:p-6">
-          <Icon name="pack" size={28} className="text-teal" />
-          <span className="mt-auto pt-4 lg:pt-6">
-            <span className="block text-[18px] font-bold leading-tight text-deep lg:text-[20px]">{t("navProducts")}</span>
-            <span className="block text-[14px] text-muted lg:text-[15px]">{t("productsCount", { n: listings.length })}</span>
+        <Link href="/orders" className="flex items-center gap-3 rounded-md border border-line bg-card p-3.5 transition hover:border-deep/30 lg:gap-4 lg:p-6">
+          <span className="relative shrink-0">
+            <Icon name="bag" size={26} className="text-deep" />
+            {toShip > 0 && (
+              <span className="absolute -right-2.5 -top-2 grid size-5 place-items-center rounded-full bg-accent text-[11px] font-bold text-deep">{toShip}</span>
+            )}
           </span>
-        </Link>
-        <Link href="/orders" className="flex flex-col rounded-2xl border border-line bg-card p-4 transition hover:border-deep/25 hover:shadow-sm lg:min-h-[176px] lg:p-6">
-          <span className="flex items-start justify-between">
-            <Icon name="bag" size={28} className="text-accent" />
-            {toShip > 0 && <span className="grid size-7 place-items-center rounded-full bg-accent text-[13px] font-bold text-white">{toShip}</span>}
-          </span>
-          <span className="mt-auto pt-4 lg:pt-6">
-            <span className="block text-[18px] font-bold leading-tight text-deep lg:text-[20px]">{t("navOrders")}</span>
-            <span className="block text-[14px] text-muted lg:text-[15px]">{toShip > 0 ? t("ordersToShip", { n: toShip }) : t("ordersNone")}</span>
+          <span className="min-w-0">
+            <span className="block font-display text-[17px] font-bold leading-tight text-deep lg:text-[22px]">{t("navOrders")}</span>
+            <span className="block text-[13px] text-muted lg:text-[14px]">{toShip > 0 ? t("ordersToShip", { n: toShip }) : t("ordersNone")}</span>
           </span>
         </Link>
       </div>
 
-      {hydrated && week.byProduct.length > 0 && (
-        <Link
-          href="/analytics"
-          className="rise mt-3 flex items-center gap-3 rounded-2xl border border-line bg-card p-4 transition hover:border-deep/25 hover:shadow-sm lg:mt-5 lg:p-5"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-muted">
-              <Icon name="chart" size={17} className="text-teal" />
-              {t("homeWeek")}
-              <span className="rounded-full bg-peach px-2 py-0.5 text-[11px] normal-case tracking-normal text-accent-ink">{t("anDemo")}</span>
-            </span>
-            <span className="mt-2 grid grid-cols-3 gap-2">
-              {[
-                [week.visits.toLocaleString(), t("kVisits")],
-                [week.sales.toLocaleString(), t("kSales")],
-                [earned ? formatMoney(earned.amount, earned.currency, lang) : "—", t("kEarned")],
-              ].map(([value, label]) => (
-                <span key={label} className="min-w-0">
-                  <span className="block truncate text-[22px] font-bold leading-tight tracking-tight text-deep lg:text-[26px]">{value}</span>
-                  <span className="block text-[13px] text-muted">{label}</span>
-                </span>
+      {listings.length > 0 && (
+        <section className="mt-12 grid gap-8 lg:mt-16 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)] lg:gap-12">
+          <div>
+            <div className="flex items-end justify-between">
+              <h2 className="text-[26px] font-bold text-deep lg:text-[30px]">{t("itemsTitle")}</h2>
+              <Link href="/products" className="text-[15px] font-semibold text-teal hover:underline">
+                {t("navProducts")} →
+              </Link>
+            </div>
+            <span className="mt-3 block h-[2px] w-10 bg-accent" aria-hidden="true" />
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:gap-6">
+              {listings.slice(0, 3).map((l) => (
+                <ProductCard key={l.id} listing={l} />
               ))}
-            </span>
-          </span>
-          <Icon name="chevron" size={20} className="shrink-0 text-muted" />
-        </Link>
+            </div>
+          </div>
+          <aside className="self-start border-t-2 border-accent pt-5 lg:mt-[76px]">
+            <p className="flex items-center gap-2 text-[14px] font-semibold text-accent-ink">
+              <Icon name="bulb" size={18} />
+              {t("tipTitle")}
+            </p>
+            <p className="mt-2 font-voice text-[17px] italic leading-relaxed text-ink">{tip}</p>
+          </aside>
+        </section>
       )}
 
-      <section className="mt-10">
+      <section className="mt-12 lg:mt-16">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="text-[22px] font-bold text-deep">{t("channelsTitle")}</h2>
-            <p className="text-[15px] text-muted">{t("channelsSub")}</p>
+            <h2 className="text-[26px] font-bold text-deep lg:text-[30px]">{t("channelsTitle")}</h2>
+            <span className="mt-3 block h-[2px] w-10 bg-accent" aria-hidden="true" />
+            <p className="mt-3 text-[15px] text-muted">{t("channelsSub")}</p>
           </div>
           <Link href="/help" className="hidden shrink-0 text-[15px] font-semibold text-teal hover:underline sm:inline">
             {t("navHelp")} →
           </Link>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
           {PLATFORMS.map((p) => (
             <ChannelCard key={p.id} id={p.id} onSetup={setSetup} />
           ))}
         </div>
       </section>
 
-      {listings.length > 0 && (
-        <section className="mt-10 grid gap-5 lg:grid-cols-[2fr_1fr]">
-          <div>
-            <div className="flex items-end justify-between">
-              <h2 className="text-[22px] font-bold text-deep">{t("itemsTitle")}</h2>
-              <Link href="/products" className="text-[15px] font-semibold text-teal hover:underline">
-                {t("navProducts")} →
-              </Link>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {listings.slice(0, 3).map((l) => (
-                <ProductCard key={l.id} listing={l} />
-              ))}
-            </div>
-          </div>
-          <aside className="self-start rounded-2xl bg-peach/60 p-5 lg:mt-11">
-            <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wide text-accent-ink">
-              <Icon name="bulb" size={18} />
-              {t("tipTitle")}
-            </p>
-            <p className="mt-2 text-[16px] leading-relaxed text-ink">{tip}</p>
-          </aside>
-        </section>
-      )}
-
       {setup && <SetupSheet id={setup} onClose={() => setSetup(null)} />}
-    </Page>
+    </main>
   );
 }

@@ -11,37 +11,42 @@ It's also in **Settings → Demo tools**.
 - **Save last result as backup**: makes the most recent real AI result the offline
   fallback: the questions, the listing, the price research and the shipping guide
   (if one was generated), so offline mode replays that exact product.
-- **Load demo profile**: signs in as Lúcia (Cuero Lúcia, Montevideo, Spanish), with
-  Shopify + Etsy connected, Facebook guided, and **four sample products already
-  posted** so Products and Resultados have a history. Also on the sign-up / log-in
-  screens as **Usar cuenta de demo**. Demo password: `demo1234`.
+- **Load demo profile**: signs in as Raúl (Cuchillos Raúl, Montevideo, Spanish), the
+  bladesmith from the deck's opening slide, with Shopify + Etsy connected, Facebook
+  guided, and **four sample products already posted** (a chef's knife, a leather
+  sheath, a verijero, a hatchet) so Products and Resultados have a history. Also on
+  the sign-up / log-in screens as **Usar cuenta de demo**. Demo password: `demo1234`.
+  Raúl and the shop name are placeholders, and the product pictures are drawings:
+  swap in the real maker's name and photos if he agrees to be in the demo.
 - **Script**: what to say so the offline backup matches.
 - **Reset everything**: wipes listings and profile; keeps the saved backup.
 
 If the AI fails or the network drops, the app retries once, then says so and offers
 **Try again** or **Use the demo example**. It never silently swaps in the example,
-because the example is one specific leather bag. For a pitch with shaky wifi, turn on
-**Offline demo mode** beforehand and stick to the bag script (or to the product you
+because the example is one specific knife. For a pitch with shaky wifi, turn on
+**Offline demo mode** beforehand and stick to the knife script (or to the product you
 rehearsed and saved). Offline mode replays one product from start to finish; it
 cannot understand a different one.
 
 ## Script (~3.5 min)
 
 1. Optional: show **Crear cuenta** for a few seconds (the account step), then use
-   **Usar cuenta de demo** to land on Home as Lúcia. Point at **Esta semana**: the
-   app already tracks how the business is doing.
-2. Tap the **Shopify** card under "Tus canales de venta" → take a photo of the bag.
-3. Tap **Dictar** in the description box and say (no price, on purpose), or type it:
-   > Es un bolso de cuero que hago yo a mano en mi taller de Montevideo. Es de cuero
-   > vacuno con curtido vegetal, color coñac, con correa larga regulable y hebilla de
-   > bronce. Mide más o menos treinta por veinticinco centímetros. Tengo tres disponibles.
-4. **Continuar**: about 3 seconds while the AI takes a first look.
+   **Usar cuenta de demo** to land on Home as Raúl. The navy header tells the week in
+   one line (visits, sales, money in): the app already tracks how the business is doing.
+2. Tap the gold **Publicar un producto** → take a photo of the knife.
+3. Tap **Dictar** in the description box and say (no steel, no length, no price, on
+   purpose), or type it:
+   > Es un cuchillo criollo que forjo yo a mano en mi taller de Montevideo. El mango
+   > es de madera de guayubira con remaches de bronce y viene con funda de cuero.
+   > Tengo dos disponibles.
+4. **Continuar**: about 3 seconds while the AI takes a first look. The numbered steps
+   across the top (1 Foto … 5 Publica) are the deck's slide 10, live.
 5. **Unas preguntas rápidas**. This is the judges' "smarter AI" point, so slow down:
-   - **Tipo de producto: Bolsos y cuero**: it recognized what this is.
-   - **Lo que ya me dijiste**: material, color, size, strap, buckle, quantity. It
-     does not ask again about anything she said.
-   - It asks only what a buyer of a bag would still want to know (the inside). Tap
-     an answer or two.
+   - **Tipo de producto: Cuchillos y herramientas**: it recognized what this is.
+   - **Lo que ya me dijiste**: forged by hand, guayubira handle, leather sheath, two
+     available. It does not ask again about anything he said.
+   - It asks exactly what a knife buyer needs and he didn't say: **the steel** (tap
+     *Acero al carbono*) and **the blade length** (type 14, cm).
    - To show the range, say what a different product gets: a dress is asked size and
      fabric, earrings the metal and the length, food the ingredients and allergens.
 6. **Precio** → tap **Investigar precios**. The search started when this screen
@@ -63,7 +68,7 @@ cannot understand a different one.
     (about 15 s), so the time spent on the Facebook step covers it. Fire the
     sale sooner and the guide screen shows "Preparing…" until it lands.
 12. First it asks **¿Desde dónde lo envías?** (prefilled with Montevideo) and the boxed
-    weight, and shows the cheapest real option right away (Correo Uruguayo, $U 195 to
+    weight (a knife starts at 1 kg), and shows the cheapest real option right away (Correo Uruguayo, $U 195 to
     Punta del Este). Tap **Ver los pasos**. On the label step, show the three carriers
     with their published prices and sources. An Etsy or eBay sale goes to a buyer in
     the US, which shows Correo Uruguayo's international prices instead.
@@ -133,7 +138,7 @@ redeploy. Price research and the shipping guide follow the same setting.
   door) and USPS retail (Oct 4, 2026). Each option links its source. The final
   price is whatever the carrier charges at the counter. Pesos show as **$U** so
   nobody reads them as dollars.
-- Facebook Marketplace shipping is US-only; for Lúcia in Uruguay it's local pickup.
+- Facebook Marketplace shipping is US-only; for a seller in Uruguay it's local pickup.
   Shopify doesn't sell labels in Uruguay; the guide tells her to use a local carrier.
 
 ## Editing, deleting, food delivery
@@ -153,7 +158,7 @@ redeploy. Price research and the shipping guide follow the same setting.
 
 - The AI's description is selling copy: a hook, what it's like to own, a "•" spec
   list, and a closing line. It still never invents facts (materials, sizes, how it
-  ages, durability, uses, gifts). Tested on the bag script: digits for sizes, "tú".
+  ages, durability, uses, gifts). Tested on bag, dress, earrings and knife scripts: digits for sizes, "tú".
 - **Mejorar con IA** (in Editar / Editar detalles) rewrites the current description
   into selling copy in both languages (~2 s), with **Deshacer** to undo.
 - **Currency**: the price question has **Dólares (USD)** next to the local currency
@@ -174,3 +179,12 @@ redeploy. Price research and the shipping guide follow the same setting.
 - **Resultados**: 7 or 30 days. The % under Visitas and Ventas compares with the
   days before, and only shows when a product was up for that whole earlier period.
 - On phones **Mi negocio** moved into **Ajustes** to make room for the Resultados tab.
+
+## The look
+
+The app uses the pitch deck's world: navy (#1e2b4f) for structure, gold (#dab365) as
+the one accent, white pages like the deck's content slides, Playfair Display headlines
+with the deck's short gold rule, Lora italic for the occasional line, and photos
+framed with a gold bottom edge like slide 2. On a laptop every screen uses the full
+width: the sell flow, product page and shipping keep the photo in its own column
+beside the work. Pesos print as **$U**.

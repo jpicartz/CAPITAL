@@ -3,57 +3,53 @@ import type { Listing, PlatformId } from "./types";
 
 /*
   Four products the demo account already has posted, so Products and
-  Resultados aren't empty when the presenter logs in as Lúcia.
+  Resultados aren't empty when the presenter logs in.
 
-  They are samples, flagged `sample`, written by hand in the same shape the AI
-  produces. The pictures are simple drawings, not photos: swap in real photos
-  of the team's own products when they exist. Created dates are set back from
-  the moment the demo account is loaded, which is what gives them a history.
+  They follow the pitch deck's bladesmith in Uruguay. They are samples,
+  flagged `sample`, written by hand in the same shape the AI produces, with
+  prices inside the range a live search of Mercado Libre Uruguay showed for
+  handmade criollo knives on 2026-10-14 (about $U 3,800 to $U 8,000). The
+  pictures are simple drawings, not photos: swap in photos of the maker's
+  real work when the team has them. Created dates are set back from the
+  moment the demo account is loaded, which is what gives them a history.
 */
 
 const DAY = 86_400_000;
 
-const BG = "#efe7da";
+const BG = "#d8d3cb";
 const svg = (body: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect width="800" height="800" fill="${BG}"/>${body}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect width="800" height="800" fill="${BG}"/><rect y="560" width="800" height="240" fill="#cbc5bb"/>${body}</svg>`,
   )}`;
 
 const PICTURES = {
-  wallet: svg(
-    `<rect x="170" y="250" width="460" height="300" rx="34" fill="#9a5a2e"/>` +
-      `<rect x="170" y="250" width="460" height="120" rx="34" fill="#86491f"/>` +
-      `<rect x="194" y="274" width="412" height="252" rx="20" fill="none" stroke="#d9b48a" stroke-width="5" stroke-dasharray="14 12"/>` +
-      `<rect x="520" y="352" width="150" height="96" rx="24" fill="#86491f"/>` +
-      `<circle cx="618" cy="400" r="20" fill="#c9a24a"/>`,
-  ),
-  belt: svg(
-    `<g transform="rotate(-12 400 400)">` +
-      `<rect x="90" y="352" width="620" height="96" rx="16" fill="#6f3d1c"/>` +
-      `<rect x="106" y="366" width="588" height="68" rx="8" fill="none" stroke="#c8a27a" stroke-width="4" stroke-dasharray="12 10"/>` +
-      `<rect x="560" y="322" width="150" height="156" rx="22" fill="none" stroke="#c9a24a" stroke-width="26"/>` +
-      `<rect x="575" y="388" width="110" height="24" rx="12" fill="#c9a24a"/>` +
-      [180, 250, 320, 390, 460].map((x) => `<circle cx="${x}" cy="400" r="11" fill="${BG}"/>`).join("") +
+  chef: svg(
+    `<g transform="rotate(-8 400 420)">` +
+      `<path d="M90 430 Q330 300 560 380 L560 452 L90 452 Z" fill="#c4c8ce"/>` +
+      `<path d="M120 438 Q330 330 552 392" fill="none" stroke="#9aa0a8" stroke-width="3"/>` +
+      `<rect x="556" y="372" width="230" height="78" rx="22" fill="#26262b"/>` +
+      [610, 680, 750].map((x) => `<circle cx="${x}" cy="411" r="8" fill="#c9a24a"/>`).join("") +
       `</g>`,
   ),
-  cardholder: svg(
-    `<rect x="250" y="210" width="300" height="130" rx="18" fill="#f4efe6" stroke="#cfc6b6" stroke-width="5"/>` +
-      `<rect x="290" y="244" width="120" height="16" rx="8" fill="#cfc6b6"/>` +
-      `<rect x="220" y="270" width="360" height="320" rx="34" fill="#2b2a2a"/>` +
-      `<path d="M220 370 L580 320 L580 590 Q580 590 546 590 L254 590 Q220 590 220 556 Z" fill="#3a3838"/>` +
-      `<rect x="246" y="296" width="308" height="268" rx="20" fill="none" stroke="#8a8580" stroke-width="5" stroke-dasharray="14 12"/>`,
+  sheath: svg(
+    `<path d="M300 170 L500 170 L500 520 Q500 640 400 690 Q300 640 300 520 Z" fill="#7a4524"/>` +
+      `<path d="M322 192 L478 192 L478 518 Q478 618 400 664 Q322 618 322 518 Z" fill="none" stroke="#d9b48a" stroke-width="5" stroke-dasharray="14 11"/>` +
+      `<rect x="280" y="150" width="240" height="60" rx="10" fill="#66381c"/>` +
+      `<rect x="370" y="210" width="60" height="120" rx="8" fill="#5a3118"/>`,
   ),
-  satchel: svg(
-    `<path d="M250 300 Q400 90 550 300" fill="none" stroke="#5d3317" stroke-width="26"/>` +
-      `<rect x="170" y="290" width="460" height="350" rx="44" fill="#8a4d24"/>` +
-      `<path d="M170 334 Q170 290 214 290 L586 290 Q630 290 630 334 L630 470 Q400 560 170 470 Z" fill="#6f3d1c"/>` +
-      [300, 500]
-        .map(
-          (x) =>
-            `<rect x="${x - 24}" y="430" width="48" height="150" rx="12" fill="#5d3317"/>` +
-            `<rect x="${x - 34}" y="500" width="68" height="56" rx="10" fill="none" stroke="#c9a24a" stroke-width="14"/>`,
-        )
-        .join(""),
+  verijero: svg(
+    `<g transform="rotate(10 400 400)">` +
+      `<path d="M160 410 Q330 340 470 392 L470 438 L160 438 Z" fill="#c9ccd1"/>` +
+      `<path d="M466 384 C520 370 560 372 640 386 C700 398 720 420 700 440 C640 456 560 452 466 444 Z" fill="#cdb894"/>` +
+      `<path d="M500 400 Q560 396 640 410 M520 428 Q590 424 660 430" fill="none" stroke="#a48d68" stroke-width="5"/>` +
+      `</g>`,
+  ),
+  hatchet: svg(
+    `<g transform="rotate(-18 400 400)">` +
+      `<rect x="370" y="250" width="44" height="430" rx="18" fill="#8a5a33"/>` +
+      `<path d="M300 200 L470 200 L470 300 L300 330 Q250 270 300 200 Z" fill="#3c3f45"/>` +
+      `<path d="M300 210 Q262 266 304 322" fill="none" stroke="#a7acb4" stroke-width="10"/>` +
+      `</g>`,
   ),
 };
 
@@ -67,169 +63,161 @@ interface Sample {
 
 const SAMPLES: Sample[] = [
   {
-    id: "demo-satchel",
+    id: "demo-chef",
     daysAgo: 33,
-    photo: PICTURES.satchel,
+    photo: PICTURES.chef,
     stores: ["shopify", "etsy", "facebook"],
     draft: {
-      item_name: { es: "morral de cuero", en: "leather satchel" },
+      item_name: { es: "cuchillo de chef", en: "chef's knife" },
       title: {
-        es: "Morral de cuero marrón hecho a mano, con dos hebillas",
-        en: "Handmade Brown Leather Satchel with Two Buckles",
+        es: "Cuchillo de chef forjado a mano, hoja de 20 cm",
+        en: "Hand-Forged Chef's Knife, 20 cm Blade",
       },
       description: {
-        es: "Cuero vacuno marrón, cortado y cosido a mano en mi taller de Montevideo.\n\nLa solapa se cierra con dos hebillas de bronce y la correa regulable permite llevarlo cruzado o al hombro.\n\n• Cuero vacuno\n• Color marrón\n• 36 × 28 × 10 cm\n• Solapa con dos hebillas de bronce\n• Bolsillo interior\n\nEscríbeme si tienes alguna pregunta.",
-        en: "Brown cowhide leather, cut and stitched by hand in my Montevideo workshop.\n\nThe flap closes with two bronze buckles, and the adjustable strap lets you wear it across the body or on the shoulder.\n\n• Cowhide leather\n• Brown\n• 36 × 28 × 10 cm (14 × 11 × 4 in)\n• Flap with two bronze buckles\n• Inside pocket\n\nSend me a message with any questions.",
+        es: "Forjado a mano en mi taller de Montevideo, con hoja de acero al carbono de 20 cm y mango negro con remaches de bronce.\n\nCada uno sale de mi forja, hecho pieza por pieza.\n\n• Acero al carbono\n• Hoja de 20 cm\n• Mango negro con remaches de bronce\n• Forjado a mano\n\nEscríbeme si tienes alguna pregunta.",
+        en: "Forged by hand in my Montevideo workshop, with a 20 cm carbon steel blade and a black handle with bronze rivets.\n\nEach one comes out of my forge, made one piece at a time.\n\n• Carbon steel\n• 20 cm blade (8 in)\n• Black handle with bronze rivets\n• Hand-forged\n\nSend me a message with any questions.",
       },
       short_pitch: {
-        es: "Un morral de cuero marrón hecho a mano, con dos hebillas de bronce.",
-        en: "A handmade brown leather satchel with two bronze buckles.",
+        es: "Un cuchillo de chef forjado a mano, con hoja de acero al carbono de 20 cm.",
+        en: "A hand-forged chef's knife with a 20 cm carbon steel blade.",
       },
-      category: { es: "Carteras y bolsos", en: "Bags & purses" },
+      category: { es: "Cuchillos y herramientas", en: "Knives & tools" },
       attributes: [
-        { key: "material", es: "Cuero vacuno", en: "Cowhide leather" },
-        { key: "color", es: "Marrón", en: "Brown" },
-        { key: "dimensions", es: "36 × 28 × 10 cm", en: "36 × 28 × 10 cm (14 × 11 × 4 in)" },
-        { key: "closure", es: "Solapa con dos hebillas de bronce", en: "Flap with two bronze buckles" },
-        { key: "strap", es: "Correa regulable", en: "Adjustable strap" },
-        { key: "interior", es: "Bolsillo interior", en: "Inside pocket" },
-        { key: "condition", es: "Nuevo, hecho a mano", en: "New, handmade" },
+        { key: "material", es: "Acero al carbono", en: "Carbon steel" },
+        { key: "dimensions", es: "Hoja de 20 cm", en: "20 cm blade (8 in)" },
+        { key: "handle", es: "Mango negro con remaches de bronce", en: "Black handle with bronze rivets" },
+        { key: "handmade", es: "Forjado a mano", en: "Hand-forged" },
       ],
-      tags_en: ["leather satchel", "handmade bag", "messenger bag", "brown leather bag", "crossbody bag", "made in uruguay"],
-      tags_es: ["morral de cuero", "bolso de cuero", "hecho a mano", "bandolera", "cuero uruguayo"],
-      price: { amount: 6900, currency: "UYU" },
+      tags_en: ["chef knife", "hand forged knife", "carbon steel knife", "kitchen knife", "handmade knife", "made in uruguay"],
+      tags_es: ["cuchillo de chef", "cuchillo forjado", "acero al carbono", "cuchillo de cocina", "hecho a mano"],
+      price: { amount: 7900, currency: "UYU" },
       missing: [],
       readback: {
-        es: "Tu anuncio dice: morral de cuero marrón hecho a mano, con dos hebillas de bronce y correa regulable. El precio es seis mil novecientos pesos.",
-        en: "Your listing says: a handmade brown leather satchel with two bronze buckles and an adjustable strap. The price is six thousand nine hundred pesos.",
+        es: "Tu anuncio dice: cuchillo de chef forjado a mano, con hoja de acero al carbono de veinte centímetros. El precio es siete mil novecientos pesos.",
+        en: "Your listing says: a hand-forged chef's knife with a twenty-centimeter carbon steel blade. The price is seven thousand nine hundred pesos.",
       },
       photo_tip: {
-        es: "Suma una foto con el morral abierto para que se vea el interior.",
-        en: "Add a photo with the satchel open so buyers can see inside.",
+        es: "Muestra el cuchillo sobre una tabla de madera, con el filo de perfil.",
+        en: "Show the knife on a wooden board, with the edge in profile.",
       },
     },
   },
   {
-    id: "demo-wallet",
+    id: "demo-sheath",
     daysAgo: 26,
-    photo: PICTURES.wallet,
-    stores: ["shopify", "etsy"],
-    draft: {
-      item_name: { es: "billetera de cuero", en: "leather wallet" },
-      title: {
-        es: "Billetera de cuero color suela, cosida a mano",
-        en: "Hand-Stitched Tan Leather Wallet with Snap",
-      },
-      description: {
-        es: "Cuero vacuno color suela con costura a mano en hilo claro, hecha en mi taller de Montevideo.\n\nCierra con un broche a presión y tiene lugar para billetes y tarjetas.\n\n• Cuero vacuno\n• Color suela\n• 19 × 10 cm cerrada\n• Broche a presión\n• 6 ranuras para tarjetas\n\nEscríbeme si quieres saber más.",
-        en: "Tan cowhide with hand stitching in a light thread, made in my Montevideo workshop.\n\nIt closes with a snap and has room for bills and cards.\n\n• Cowhide leather\n• Tan\n• 19 × 10 cm closed (7.5 × 4 in)\n• Snap closure\n• 6 card slots\n\nSend me a message if you'd like to know more.",
-      },
-      short_pitch: {
-        es: "Una billetera de cuero color suela, cosida a mano.",
-        en: "A tan leather wallet, stitched by hand.",
-      },
-      category: { es: "Billeteras", en: "Wallets" },
-      attributes: [
-        { key: "material", es: "Cuero vacuno", en: "Cowhide leather" },
-        { key: "color", es: "Color suela", en: "Tan" },
-        { key: "dimensions", es: "19 × 10 cm cerrada", en: "19 × 10 cm closed (7.5 × 4 in)" },
-        { key: "closure", es: "Broche a presión", en: "Snap closure" },
-        { key: "interior", es: "6 ranuras para tarjetas", en: "6 card slots" },
-        { key: "condition", es: "Nueva, hecha a mano", en: "New, handmade" },
-      ],
-      tags_en: ["leather wallet", "handmade wallet", "tan leather", "hand stitched", "snap wallet", "made in uruguay"],
-      tags_es: ["billetera de cuero", "billetera artesanal", "hecho a mano", "cuero uruguayo"],
-      price: { amount: 1800, currency: "UYU" },
-      missing: [],
-      readback: {
-        es: "Tu anuncio dice: billetera de cuero color suela, cosida a mano, con broche a presión. El precio es mil ochocientos pesos.",
-        en: "Your listing says: a tan leather wallet, stitched by hand, with a snap closure. The price is one thousand eight hundred pesos.",
-      },
-      photo_tip: {
-        es: "Muestra la billetera abierta, con una tarjeta en una ranura.",
-        en: "Show the wallet open, with a card in one slot.",
-      },
-    },
-  },
-  {
-    id: "demo-belt",
-    daysAgo: 19,
-    photo: PICTURES.belt,
+    photo: PICTURES.sheath,
     stores: ["shopify", "facebook"],
     draft: {
-      item_name: { es: "cinturón de cuero", en: "leather belt" },
+      item_name: { es: "funda de cuero", en: "leather sheath" },
       title: {
-        es: "Cinturón de cuero marrón oscuro con hebilla de bronce",
-        en: "Dark Brown Leather Belt with Bronze Buckle",
+        es: "Funda de cuero para cuchillo, cosida a mano",
+        en: "Hand-Stitched Leather Knife Sheath",
       },
       description: {
-        es: "Una tira de cuero vacuno marrón oscuro con hebilla de bronce, cortada y terminada a mano.\n\nTiene cinco ojales, así que se ajusta a varias medidas de cintura.\n\n• Cuero vacuno\n• Marrón oscuro\n• 110 cm de largo, 3,5 cm de ancho\n• Hebilla de bronce\n• 5 ojales\n\nEscríbeme si necesitas otra medida.",
-        en: "A strip of dark brown cowhide with a bronze buckle, cut and finished by hand.\n\nIt has five holes, so it adjusts to several waist sizes.\n\n• Cowhide leather\n• Dark brown\n• 110 cm long, 3.5 cm wide (43 × 1.4 in)\n• Bronze buckle\n• 5 holes\n\nSend me a message if you need a different length.",
+        es: "Cuero vacuno marrón, cortado y cosido a mano, con pasador para el cinturón.\n\nPara cuchillos de hoja de hasta 15 cm.\n\n• Cuero vacuno\n• Cosida a mano\n• Pasador para cinturón\n• Para hojas de hasta 15 cm\n\nEscríbeme si necesitas otra medida.",
+        en: "Brown cowhide, cut and stitched by hand, with a belt loop.\n\nFits knives with blades up to 15 cm.\n\n• Cowhide leather\n• Hand-stitched\n• Belt loop\n• For blades up to 15 cm (6 in)\n\nSend me a message if you need another size.",
       },
       short_pitch: {
-        es: "Un cinturón de cuero marrón oscuro con hebilla de bronce.",
-        en: "A dark brown leather belt with a bronze buckle.",
+        es: "Una funda de cuero cosida a mano, con pasador para el cinturón.",
+        en: "A hand-stitched leather sheath with a belt loop.",
       },
-      category: { es: "Cinturones", en: "Belts" },
+      category: { es: "Cuchillos y herramientas", en: "Knives & tools" },
       attributes: [
         { key: "material", es: "Cuero vacuno", en: "Cowhide leather" },
-        { key: "color", es: "Marrón oscuro", en: "Dark brown" },
-        { key: "dimensions", es: "110 cm de largo, 3,5 cm de ancho", en: "110 cm long, 3.5 cm wide (43 × 1.4 in)" },
-        { key: "closure", es: "Hebilla de bronce", en: "Bronze buckle" },
-        { key: "condition", es: "Nuevo, hecho a mano", en: "New, handmade" },
+        { key: "dimensions", es: "Para hojas de hasta 15 cm", en: "For blades up to 15 cm (6 in)" },
+        { key: "handmade", es: "Cosida a mano", en: "Hand-stitched" },
       ],
-      tags_en: ["leather belt", "handmade belt", "brown leather belt", "bronze buckle", "made in uruguay"],
-      tags_es: ["cinturón de cuero", "cinto de cuero", "hecho a mano", "hebilla de bronce"],
-      price: { amount: 2400, currency: "UYU" },
+      tags_en: ["knife sheath", "leather sheath", "handmade sheath", "belt sheath", "made in uruguay"],
+      tags_es: ["funda de cuero", "funda para cuchillo", "hecho a mano", "cuero vacuno"],
+      price: { amount: 1400, currency: "UYU" },
       missing: [],
       readback: {
-        es: "Tu anuncio dice: cinturón de cuero marrón oscuro con hebilla de bronce, de ciento diez centímetros. El precio es dos mil cuatrocientos pesos.",
-        en: "Your listing says: a dark brown leather belt with a bronze buckle, one hundred and ten centimeters long. The price is two thousand four hundred pesos.",
+        es: "Tu anuncio dice: funda de cuero para cuchillo, cosida a mano, para hojas de hasta quince centímetros. El precio es mil cuatrocientos pesos.",
+        en: "Your listing says: a hand-stitched leather knife sheath for blades up to fifteen centimeters. The price is one thousand four hundred pesos.",
       },
       photo_tip: {
-        es: "Sácale una foto enrollado y otra estirado junto a una cinta métrica.",
-        en: "Take one photo of it rolled up and one laid flat next to a measuring tape.",
+        es: "Sácale una foto con un cuchillo adentro, para que se vea cómo calza.",
+        en: "Photograph it with a knife inside, so buyers see the fit.",
       },
     },
   },
   {
-    id: "demo-cardholder",
-    daysAgo: 12,
-    photo: PICTURES.cardholder,
-    stores: ["shopify", "etsy"],
+    id: "demo-verijero",
+    daysAgo: 19,
+    photo: PICTURES.verijero,
+    stores: ["shopify", "etsy", "facebook"],
     draft: {
-      item_name: { es: "tarjetero de cuero", en: "leather card holder" },
+      item_name: { es: "cuchillo verijero", en: "verijero knife" },
       title: {
-        es: "Tarjetero de cuero negro, cosido a mano",
-        en: "Hand-Stitched Black Leather Card Holder",
+        es: "Cuchillo verijero forjado a mano, mango de asta de ciervo",
+        en: "Hand-Forged Verijero Knife, Deer Antler Handle",
       },
       description: {
-        es: "Cuero vacuno negro con costura a mano en hilo gris, del tamaño justo para el bolsillo.\n\nTiene dos ranuras y un compartimento central para billetes doblados.\n\n• Cuero vacuno\n• Negro\n• 10 × 7,5 cm\n• 2 ranuras y 1 compartimento\n\nEscríbeme si tienes alguna pregunta.",
-        en: "Black cowhide with hand stitching in gray thread, sized to fit a pocket.\n\nIt has two slots and a center pocket for folded bills.\n\n• Cowhide leather\n• Black\n• 10 × 7.5 cm (4 × 3 in)\n• 2 slots and 1 center pocket\n\nSend me a message with any questions.",
+        es: "Un cuchillo chico, forjado a mano, con mango de asta de ciervo.\n\nHoja de acero al carbono de 10 cm; viene con funda de cuero.\n\n• Acero al carbono\n• Hoja de 10 cm\n• Mango de asta de ciervo\n• Incluye funda de cuero\n\nEscríbeme si tienes alguna pregunta.",
+        en: "A small hand-forged knife with a deer antler handle.\n\n10 cm carbon steel blade; comes with a leather sheath.\n\n• Carbon steel\n• 10 cm blade (4 in)\n• Deer antler handle\n• Leather sheath included\n\nSend me a message with any questions.",
       },
       short_pitch: {
-        es: "Un tarjetero de cuero negro, cosido a mano.",
-        en: "A black leather card holder, stitched by hand.",
+        es: "Un verijero forjado a mano, con mango de asta y funda de cuero.",
+        en: "A hand-forged verijero with an antler handle and leather sheath.",
       },
-      category: { es: "Tarjeteros", en: "Card holders" },
+      category: { es: "Cuchillos y herramientas", en: "Knives & tools" },
       attributes: [
-        { key: "material", es: "Cuero vacuno", en: "Cowhide leather" },
-        { key: "color", es: "Negro", en: "Black" },
-        { key: "dimensions", es: "10 × 7,5 cm", en: "10 × 7.5 cm (4 × 3 in)" },
-        { key: "interior", es: "2 ranuras y 1 compartimento", en: "2 slots and 1 center pocket" },
-        { key: "condition", es: "Nuevo, hecho a mano", en: "New, handmade" },
+        { key: "material", es: "Acero al carbono", en: "Carbon steel" },
+        { key: "dimensions", es: "Hoja de 10 cm", en: "10 cm blade (4 in)" },
+        { key: "handle", es: "Mango de asta de ciervo", en: "Deer antler handle" },
+        { key: "sheath", es: "Con funda de cuero", en: "Leather sheath included" },
       ],
-      tags_en: ["leather card holder", "card wallet", "black leather", "hand stitched", "slim wallet", "made in uruguay"],
-      tags_es: ["tarjetero de cuero", "porta tarjetas", "hecho a mano", "cuero negro"],
-      price: { amount: 950, currency: "UYU" },
+      tags_en: ["verijero knife", "gaucho knife", "antler handle knife", "hand forged knife", "made in uruguay"],
+      tags_es: ["cuchillo verijero", "cuchillo criollo", "mango de asta", "forjado a mano"],
+      price: { amount: 5200, currency: "UYU" },
       missing: [],
       readback: {
-        es: "Tu anuncio dice: tarjetero de cuero negro, cosido a mano, con dos ranuras. El precio es novecientos cincuenta pesos.",
-        en: "Your listing says: a black leather card holder, stitched by hand, with two slots. The price is nine hundred and fifty pesos.",
+        es: "Tu anuncio dice: cuchillo verijero forjado a mano, con mango de asta de ciervo y funda de cuero. El precio es cinco mil doscientos pesos.",
+        en: "Your listing says: a hand-forged verijero knife with a deer antler handle and leather sheath. The price is five thousand two hundred pesos.",
       },
       photo_tip: {
-        es: "Ponle una tarjeta asomando para que se entienda el tamaño.",
-        en: "Leave a card peeking out so the size is clear.",
+        es: "Muestra el mango de cerca: el asta es lo que más llama la atención.",
+        en: "Show the handle up close: the antler is what catches the eye.",
+      },
+    },
+  },
+  {
+    id: "demo-hatchet",
+    daysAgo: 12,
+    photo: PICTURES.hatchet,
+    stores: ["shopify", "etsy"],
+    draft: {
+      item_name: { es: "hachuela", en: "hatchet" },
+      title: {
+        es: "Hachuela forjada a mano con mango de madera",
+        en: "Hand-Forged Hatchet with Wooden Handle",
+      },
+      description: {
+        es: "Cabeza forjada a mano en acero al carbono y mango de madera de 35 cm.\n\n• Acero al carbono\n• Mango de madera de 35 cm\n• Forjada a mano\n\nEscríbeme si tienes alguna pregunta.",
+        en: "A hand-forged carbon steel head on a 35 cm wooden handle.\n\n• Carbon steel\n• 35 cm wooden handle (14 in)\n• Hand-forged\n\nSend me a message with any questions.",
+      },
+      short_pitch: {
+        es: "Una hachuela forjada a mano, con mango de madera de 35 cm.",
+        en: "A hand-forged hatchet on a 35 cm wooden handle.",
+      },
+      category: { es: "Cuchillos y herramientas", en: "Knives & tools" },
+      attributes: [
+        { key: "material", es: "Acero al carbono", en: "Carbon steel" },
+        { key: "dimensions", es: "Mango de 35 cm", en: "35 cm handle (14 in)" },
+        { key: "handle", es: "Mango de madera", en: "Wooden handle" },
+        { key: "handmade", es: "Forjada a mano", en: "Hand-forged" },
+      ],
+      tags_en: ["hatchet", "hand forged hatchet", "camp axe", "carbon steel", "made in uruguay"],
+      tags_es: ["hachuela", "hacha forjada", "forjado a mano", "acero al carbono"],
+      price: { amount: 6500, currency: "UYU" },
+      missing: [],
+      readback: {
+        es: "Tu anuncio dice: hachuela forjada a mano, con mango de madera de treinta y cinco centímetros. El precio es seis mil quinientos pesos.",
+        en: "Your listing says: a hand-forged hatchet on a thirty-five centimeter wooden handle. The price is six thousand five hundred pesos.",
+      },
+      photo_tip: {
+        es: "Saca una foto apoyada sobre un tronco, para que se entienda el tamaño.",
+        en: "Shoot it resting on a log, so the size is clear.",
       },
     },
   },
@@ -247,7 +235,7 @@ export function sampleListings(now: number): Listing[] {
       draft: s.draft,
       originalDraft: s.draft,
       draftSource: "backup" as const,
-      productType: "bags",
+      productType: "knives_tools",
       sample: true,
       platforms: Object.fromEntries(s.stores.map((p) => [p, "listed" as const])),
       guidedCopied: {},

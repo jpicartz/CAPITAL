@@ -28,6 +28,7 @@ const STEP_ICON: Record<StepKind, IconName> = {
 
 export default function ShipPage() {
   const { id } = useParams<{ id: string }>();
+  const lang = useLang();
   const t = useT();
   const listing = useAppState((s) => s.listings.find((l) => l.id === id));
 
@@ -47,9 +48,20 @@ export default function ShipPage() {
   const shipped = listing.platforms[sale.platform] === "shipped";
 
   return (
-    <Screen>
+    <Screen wide>
       <TopBar back={`/item/${listing.id}`} />
-      <section className="rise mt-3 flex items-center gap-3">
+      <div className="flex flex-1 flex-col lg:mt-4 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-start lg:gap-14">
+      {/* On a laptop, the order stays in view beside the steps. */}
+      <aside className="hidden lg:sticky lg:top-8 lg:block">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
+        <img src={listing.photo} alt="" className="aspect-[4/3] w-full border-b-4 border-accent object-cover" />
+        <p className="mt-4 font-display text-[22px] font-bold leading-snug text-deep">{listing.draft.title[lang]}</p>
+        <p className="mt-2 text-[15px] text-muted">
+          {sale.buyerName} · {sale.buyerCity}, {sale.buyerCountry}
+        </p>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+      <section className="rise mt-3 flex items-center gap-3 lg:mt-0">
         <PlatformMark id={sale.platform} size={44} />
         <div className="min-w-0">
           <h1 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{t(isDelivery(sale.platform) ? "prepTitle" : "shipTitle")}</h1>
@@ -73,6 +85,8 @@ export default function ShipPage() {
           <p className="text-[17px] font-semibold text-deep">{t("preparing")}</p>
         </div>
       )}
+      </div>
+      </div>
     </Screen>
   );
 }
@@ -113,7 +127,7 @@ function Wizard({ listing, guide }: { listing: Listing; guide: ShipGuide }) {
 
       <div key={index} className="rise mt-5 flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-white">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-deep">
             <Icon name={STEP_ICON[step.kind as StepKind] ?? "pack"} size={28} />
           </span>
           <h2 className="text-[26px] font-bold tracking-tight leading-tight text-deep">{step.title[lang]}</h2>
