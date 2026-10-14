@@ -164,6 +164,12 @@ redeploy. Price research and the shipping guide follow the same setting.
 - **Currency**: the price question has **Dólares (USD)** next to the local currency
   (and "Otra moneda"). Saying "dólares" picks USD automatically. **Ajustes → Moneda de
   tus precios** sets dollars as the default for every new price.
+- **Changing an existing price's currency converts it** at today's exchange rate
+  (ExchangeRate-API's daily rate, shown with its date): in **Editar**, $U 7.900
+  becomes US$ 196, with **Deshacer**. A suggested price from price research converts
+  the same way. A number the owner just typed doesn't: picking its currency says what
+  the number means. Changing **Moneda de tus precios** in Ajustes offers to convert
+  the products already priced in another currency, also with undo.
 
 ## Smart questions, price research, results
 

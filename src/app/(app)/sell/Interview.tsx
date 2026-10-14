@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/Icon";
+import { FxNote } from "@/components/FxNote";
 import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
 import { PriceResearchPanel } from "@/components/PriceResearch";
 import { btn } from "@/components/ui";
@@ -194,7 +195,8 @@ export function InterviewStep({
             />
             {priceInvalid && <p className="mt-1.5 text-[13px] font-semibold text-accent-ink">{t("qPriceInvalid")}</p>}
             <div className="mt-3">
-              <CurrencyChips currency={price.currency} onChange={price.setCurrency} profile={profile} />
+              <CurrencyChips currency={price.currency} onChange={(code) => void price.setCurrency(code)} profile={profile} />
+              {price.fx && <FxNote result={price.fx} onUndo={price.fx.kind === "converted" ? price.undo : undefined} />}
             </div>
             <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted">
               <Icon name="shield" size={14} />
@@ -206,8 +208,7 @@ export function InterviewStep({
                 profile={profile}
                 onResult={onPriceResearch}
                 onUse={(amount, currency) => {
-                  price.setText(String(amount));
-                  price.setCurrency(currency);
+                  price.applySuggestion(amount, currency);
                   setPriceInvalid(false);
                 }}
               />

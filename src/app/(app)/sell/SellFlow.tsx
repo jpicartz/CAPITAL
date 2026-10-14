@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { VariantPreview } from "@/components/VariantPreview";
 import { ChannelStatus } from "@/components/Channels";
 import { ListingEditor } from "@/components/ListingEditor";
+import { FxNote } from "@/components/FxNote";
 import { CurrencyChips, usePriceEntry } from "@/components/PriceInput";
 import { PriceResearchPanel } from "@/components/PriceResearch";
 import { AskLink, Card, ListenButton, MicButton, PlatformMark, Screen, TopBar, btn } from "@/components/ui";
@@ -684,7 +685,7 @@ function QuestionCard({
   const lang = useLang();
   const profile = useAppState((s) => s.profile);
   const question = draft.missing[0];
-  const { text: answer, setText: setAnswer, currency, setCurrency } = usePriceEntry(profile);
+  const { text: answer, setText: setAnswer, currency, setCurrency, applySuggestion, fx, undo } = usePriceEntry(profile);
   const [invalid, setInvalid] = useState(false);
   const supported = useSpeechSupported();
   const isPrice = question.field === "price";
@@ -761,7 +762,8 @@ function QuestionCard({
       {isPrice && (
         <>
           <div className="mt-3">
-            <CurrencyChips currency={currency} onChange={setCurrency} profile={profile} />
+            <CurrencyChips currency={currency} onChange={(code) => void setCurrency(code)} profile={profile} />
+            {fx && <FxNote result={fx} onUndo={fx.kind === "converted" ? undo : undefined} />}
           </div>
           <div className="mt-3">
             <PriceResearchPanel
@@ -769,8 +771,7 @@ function QuestionCard({
               profile={profile}
               onResult={onPriceResearch}
               onUse={(amount, code) => {
-                setAnswer(String(amount));
-                setCurrency(code);
+                applySuggestion(amount, code);
                 setInvalid(false);
               }}
             />

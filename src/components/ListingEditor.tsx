@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 
 import { improveDescription, translateFields } from "@/lib/ai";
+import { convertPrice, loadRates } from "@/lib/fx";
 import { currencyFor } from "@/lib/answers";
 import { useLang, useT } from "@/lib/i18n";
 import { preparePhoto } from "@/lib/image";
@@ -11,6 +12,7 @@ import type { ListingDraft } from "@/lib/schema";
 import type { Lang, Profile } from "@/lib/types";
 
 import { CurrencySelect } from "./CurrencySelect";
+import { FxNote, type FxResult } from "./FxNote";
 import { Icon } from "./Icon";
 import { PriceResearchPanel } from "./PriceResearch";
 import { btn } from "./ui";
@@ -69,6 +71,38 @@ export function ListingEditor({
   const [details, setDetails] = useState<Detail[]>(original.attributes.map((a) => ({ ...a })));
   const [amount, setAmount] = useState(original.price.amount != null ? String(original.price.amount) : "");
   const [currency, setCurrency] = useState(original.price.currency ?? currencyFor("", profile));
+  // Whether the number in the price box is one the owner typed just now (then
+  // picking a currency only says what it means) or an existing price (then
+  // changing the currency converts it).
+  const [typedPrice, setTypedPrice] = useState(false);
+  const [fx, setFx] = useState<FxResult | null>(null);
+
+  const changeCurrency = async (code: string) => {
+    if (code === currency) return;
+    // Going back to the currency it was converted from restores the original number exactly.
+    if (fx?.kind === "converted" && code === fx.from.currency) {
+      setAmount(String(fx.from.amount));
+      setCurrency(code);
+      setFx(null);
+      return;
+    }
+    const value = Number(amount.replace(",", "."));
+    const from = currency;
+    setCurrency(code);
+    if (typedPrice || !(value > 0)) {
+      setFx(null);
+      return;
+    }
+    try {
+      const rates = await loadRates();
+      const converted = convertPrice(value, from, code, rates);
+      if (converted == null) throw new Error("no rate");
+      setAmount(String(converted));
+      setFx({ kind: "converted", from: { amount: value, currency: from }, to: { amount: converted, currency: code }, rates });
+    } catch {
+      setFx({ kind: "failed" });
+    }
+  };
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -265,13 +299,37 @@ export function ListingEditor({
       <div className="grid grid-cols-[1fr_auto] gap-3">
         <label className="block">
           <span className="mb-1.5 block text-[15px] font-semibold text-ink">{t("price")}</span>
-          <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="4500" className={input} />
+          <input
+            value={amount}
+            onChange={(e) => {
+              setAmount(e.target.value);
+              setTypedPrice(true);
+              setFx(null);
+            }}
+            inputMode="decimal"
+            placeholder="4500"
+            className={input}
+          />
         </label>
         <label className="block">
           <span className="mb-1.5 block text-[15px] font-semibold text-ink">{t("fieldCurrency")}</span>
-          <CurrencySelect value={currency} onChange={setCurrency} profile={profile} className="w-full max-w-[220px]" />
+          <CurrencySelect value={currency} onChange={(code) => void changeCurrency(code)} profile={profile} className="w-full max-w-[220px]" />
         </label>
       </div>
+      {fx && (
+        <FxNote
+          result={fx}
+          onUndo={
+            fx.kind === "converted"
+              ? () => {
+                  setAmount(String(fx.from.amount));
+                  setCurrency(fx.from.currency);
+                  setFx(null);
+                }
+              : undefined
+          }
+        />
+      )}
       <PriceResearchPanel
         query={queryFromDraft(original, productType, ownerLang, currency)}
         profile={profile}
@@ -280,6 +338,9 @@ export function ListingEditor({
         onUse={(value, code) => {
           setAmount(String(value));
           setCurrency(code);
+          // A suggested price is an existing price: changing its currency converts it.
+          setTypedPrice(false);
+          setFx(null);
         }}
       />
 
