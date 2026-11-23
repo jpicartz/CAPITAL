@@ -95,17 +95,11 @@ a {
 }
 
 /*
-  The headline gradient from the team's material: navy through slate blue to
-  gold. Used on the two hero headlines only (Home greeting, sign-in tagline),
-  which sit on navy, so the dark-ground version runs white to gold.
+  The headline gradient from the team's reference (2026-11-23, the team's
+  choice): on the two hero headlines only, Home greeting and sign-in tagline.
+  Both sit on navy, so it runs white to slate blue to gold. Everything else is
+  solid color.
 */
-.text-gradient {
-  background: linear-gradient(90deg, #1e2b4f 0%, #3f5a93 40%, #8a8577 70%, #d2a64e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .text-gradient-on-dark {
   background: linear-gradient(90deg, #ffffff 0%, #c9d3e6 45%, #dab365 100%);
   -webkit-background-clip: text;

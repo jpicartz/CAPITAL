@@ -26,7 +26,7 @@ One font everywhere: Inter (latin + latin-ext, for Spanish), loaded with next/fo
 - h1: weight 800, letter-spacing -0.035em, balanced wrapping (`@layer base` in `globals.css`). h2: -0.025em.
 - Big numbers (prices, stats, step numbers): `font-extrabold tracking-tight`.
 - Body and controls: Inter 400-600.
-- Gradient text only on the two hero headlines (Home greeting, sign-in tagline), both on navy: `.text-gradient-on-dark` (white → slate blue → gold). `.text-gradient` (navy → slate → gold) exists for light backgrounds. Everything else is solid color, so the gradient stays special.
+- Gradient text only on the two hero headlines (Home greeting, sign-in tagline), both on navy: `.text-gradient-on-dark` (white → slate blue → gold). Everything else is solid color, so the gradient stays special.
 
 ## Shape and composition
 
