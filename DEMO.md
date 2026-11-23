@@ -189,8 +189,8 @@ redeploy. Price research and the shipping guide follow the same setting.
 ## The look
 
 The app uses the pitch deck's world: navy (#1e2b4f) for structure, gold (#dab365) as
-the one accent, white pages like the deck's content slides, Playfair Display headlines
-with the deck's short gold rule, Lora italic for the occasional line, and photos
-framed with a gold bottom edge like slide 2. On a laptop every screen uses the full
+the one accent, white pages like the deck's content slides, and photos framed with a
+gold bottom edge like slide 2. Type is one font, Inter, with heavy tightly set
+headlines; the Home greeting and the sign-in tagline carry a white-to-gold gradient. On a laptop every screen uses the full
 width: the sell flow, product page and shipping keep the photo in its own column
 beside the work. Pesos print as **$U**.

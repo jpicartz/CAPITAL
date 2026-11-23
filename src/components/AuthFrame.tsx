@@ -25,7 +25,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
           </span>
         </LogoPress>
         <div>
-          <p className="max-w-[500px] font-display text-[46px] font-bold leading-[1.08]">{t("tagline")}</p>
+          <p className="text-gradient-on-dark max-w-[500px] text-[46px] font-extrabold leading-[1.06] tracking-[-0.035em]">{t("tagline")}</p>
           <span className="mt-6 block h-[2px] w-12 bg-accent" aria-hidden="true" />
           <ul className="mt-8 flex flex-col gap-4">
             {points.map((p) => (
@@ -38,7 +38,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </div>
-        <p className="font-voice text-[15px] italic text-white/60">AIS Tech Challenge × UN SDG #8</p>
+        <p className="text-[15px] text-white/60">AIS Tech Challenge × UN SDG #8</p>
       </aside>
 
       <main className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-5 pb-8 pt-[max(env(safe-area-inset-top),16px)] lg:max-w-[460px] lg:justify-center lg:pt-8">

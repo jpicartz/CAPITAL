@@ -32,7 +32,7 @@ Phone-first web app (Next.js on Vercel), mirrored on stage; also used on laptops
 ## Brand Commitments
 
 - Name: CAPITAL. Pitch: AIS Tech Challenge × UN SDG #8, "Making the Digital Economy Easier to Enter."
-- The app matches the team's pitch deck (2026-10-14, user decision): deep navy #1e2b4f, gold #dab365, white, slate blues; Playfair Display headlines; Lora italic accents; short gold rules; photo-led navy slides.
+- The app matches the team's pitch deck (2026-10-14, user decision): deep navy #1e2b4f, gold #dab365, white, slate blues; short gold rules; photo-led navy slides. Type (2026-11-23, user decision): Inter everywhere, heavy tight headlines, gradient only on hero headlines.
 - Demo persona follows the deck's opening story: a bladesmith in Uruguay. The name used in the app (Raúl, "Cuchillos Raúl") is a placeholder until the real maker agrees.
 - Say "simulated" and "grounded in official seller help"; never "trained on".
 

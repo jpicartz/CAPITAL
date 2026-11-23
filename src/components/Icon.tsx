@@ -255,7 +255,7 @@ export function Brand({ size = 30, inverse = false }: { size?: number; inverse?:
   return (
     <span className="flex items-center gap-2.5">
       <Logo size={size} />
-      <span className={`font-display text-[20px] font-bold tracking-[0.06em] ${inverse ? "text-white" : "text-deep"}`}>CAPITAL</span>
+      <span className={`text-[19px] font-extrabold tracking-[0.04em] ${inverse ? "text-white" : "text-deep"}`}>CAPITAL</span>
     </span>
   );
 }

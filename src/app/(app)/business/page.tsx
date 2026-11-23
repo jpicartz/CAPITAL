@@ -30,7 +30,7 @@ export default function Business() {
         </Link>
       }
     >
-      <div className="rise grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+      <div className="rise grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="rounded-2xl border border-line bg-card p-6">
           <div className="flex items-center gap-4">
             <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-deep text-cream">

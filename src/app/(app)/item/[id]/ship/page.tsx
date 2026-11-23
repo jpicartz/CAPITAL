@@ -55,7 +55,7 @@ export default function ShipPage() {
       <aside className="hidden lg:sticky lg:top-8 lg:block">
         {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
         <img src={listing.photo} alt="" className="aspect-[4/3] w-full border-b-4 border-accent object-cover" />
-        <p className="mt-4 font-display text-[22px] font-bold leading-snug text-deep">{listing.draft.title[lang]}</p>
+        <p className="mt-4 text-[22px] font-extrabold tracking-tight leading-snug text-deep">{listing.draft.title[lang]}</p>
         <p className="mt-2 text-[15px] text-muted">
           {sale.buyerName} · {sale.buyerCity}, {sale.buyerCountry}
         </p>

@@ -51,7 +51,7 @@ export function ChannelCard({ id, onSetup }: { id: PlatformId; onSetup: (id: Pla
   const status = useAppState((s) => s.channels[id]);
   const body = (
     <>
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <PlatformMark id={id} size={40} />
         <ChannelStatus id={id} />
       </div>

@@ -200,7 +200,7 @@ export function ListingEditor({
     );
   };
 
-  const input = "w-full rounded-2xl border border-line bg-card px-4 py-3.5 text-[17px] outline-none transition focus:border-teal";
+  const input = "w-full min-w-0 rounded-2xl border border-line bg-card px-4 py-3.5 text-[17px] outline-none transition focus:border-teal";
 
   return (
     <section className="rise mt-3 flex flex-1 flex-col gap-5">
@@ -296,7 +296,7 @@ export function ListingEditor({
         {improving && <p className="mt-1.5 text-[13px] font-medium text-accent-ink">{t("improving")}</p>}
       </div>
 
-      <div className="grid grid-cols-[1fr_auto] gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
         <label className="block">
           <span className="mb-1.5 block text-[15px] font-semibold text-ink">{t("price")}</span>
           <input

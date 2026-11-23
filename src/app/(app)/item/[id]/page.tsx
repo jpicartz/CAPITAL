@@ -70,7 +70,7 @@ export default function ItemPage() {
         <div className="min-w-0 lg:mt-6">
           <h1 className="text-[22px] font-bold leading-snug text-deep lg:text-[34px] lg:leading-tight">{listing.draft.title[lang]}</h1>
           <span className="mt-3 hidden h-[2px] w-10 bg-accent lg:block" aria-hidden="true" />
-          <p className="mt-1 font-display text-[20px] font-bold text-ink lg:mt-3 lg:text-[26px]">{price ?? t("priceMissing")}</p>
+          <p className="mt-1 text-[20px] font-extrabold tracking-tight text-ink lg:mt-3 lg:text-[26px]">{price ?? t("priceMissing")}</p>
         </div>
       </section>
 

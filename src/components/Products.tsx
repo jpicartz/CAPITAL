@@ -48,7 +48,7 @@ export function ProductCard({ listing }: { listing: Listing }) {
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
         <p className="line-clamp-2 text-[16px] font-bold leading-snug text-ink">{listing.draft.title[lang]}</p>
-        <p className="font-display text-[19px] font-bold text-deep">{formatPrice(listing.draft, lang) ?? t("priceMissing")}</p>
+        <p className="text-[19px] font-extrabold tracking-tight text-deep">{formatPrice(listing.draft, lang) ?? t("priceMissing")}</p>
         {stores.length > 0 && (
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
             {stores.map((p) => (

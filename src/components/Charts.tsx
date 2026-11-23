@@ -203,7 +203,7 @@ export function Stat({ label, value, delta, note, extra }: { label: string; valu
   return (
     <div className="flex min-w-0 flex-col rounded-2xl border border-line bg-card p-4">
       <p className="text-[13px] font-semibold leading-snug text-muted">{label}</p>
-      <p className="mt-1 font-display text-[24px] font-bold leading-tight text-deep sm:text-[30px]">{value}</p>
+      <p className="mt-1 text-[24px] font-extrabold tracking-tight leading-tight text-deep sm:text-[30px]">{value}</p>
       {extra}
       {delta != null ? (
         <p className={`mt-auto flex items-center gap-1 pt-1.5 text-[12px] font-semibold ${delta > 0 ? "text-ok" : delta < 0 ? "text-accent-ink" : "text-muted"}`}>

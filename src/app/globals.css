@@ -46,9 +46,6 @@
   --color-active: var(--active);
   --color-deep-2: var(--deep-2);
   --font-sans: var(--font-body);
-  /* The deck's voices: Playfair for headlines and big numbers, Lora italic for the occasional line. */
-  --font-display: var(--font-headline), Georgia, serif;
-  --font-voice: var(--font-lora), Georgia, serif;
   /* The deck uses near-square corners; the app's rounded-2xl/3xl were the bubbly default. */
   --radius-lg: 0.25rem;
   --radius-xl: 0.3125rem;
@@ -70,10 +67,15 @@ body {
 
 /* In the base layer, so a small label that happens to be an h2 can still say font-sans. */
 @layer base {
-  h1,
+  /* Headlines like the reference: heavy and tightly set. */
+  h1 {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
   h2 {
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 }
@@ -90,6 +92,25 @@ body {
 
 a {
   text-underline-offset: 3px;
+}
+
+/*
+  The headline gradient from the team's material: navy through slate blue to
+  gold. Used on the two hero headlines only (Home greeting, sign-in tagline),
+  which sit on navy, so the dark-ground version runs white to gold.
+*/
+.text-gradient {
+  background: linear-gradient(90deg, #1e2b4f 0%, #3f5a93 40%, #8a8577 70%, #d2a64e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-on-dark {
+  background: linear-gradient(90deg, #ffffff 0%, #c9d3e6 45%, #dab365 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Gold is the deck's accent. A mic that is listening turns gold, and its icon turns navy to stay readable. */

@@ -51,19 +51,19 @@ export default function Home() {
         )}
         <div className="relative grid gap-8 p-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:p-12">
           <div>
-            <h1 className="text-[34px] font-bold leading-[1.05] lg:text-[54px]">
+            <h1 className="text-gradient-on-dark text-[34px] leading-[1.05] lg:text-[54px]">
               {t(greetingKey(), { name: profile?.name.split(" ")[0] ?? "" })}
             </h1>
             <span className="mt-4 block h-[2px] w-12 bg-accent" aria-hidden="true" />
             {profile && (
-              <p className="mt-4 font-voice text-[17px] italic text-white/80 lg:text-[19px]">
+              <p className="mt-4 text-[17px] text-white/80 lg:text-[19px]">
                 {[profile.businessName, city].filter(Boolean).join(" · ")}
               </p>
             )}
 
             {hydrated && week.byProduct.length > 0 ? (
               <Link href="/analytics" className="group mt-6 block max-w-[560px]">
-                <p className="font-display text-[22px] leading-snug lg:text-[30px]">
+                <p className="text-[22px] leading-snug lg:text-[30px]">
                   {t("homeWeekLine", { visits: week.visits.toLocaleString(), sales: week.sales.toLocaleString() })}
                   {earned && <span className="text-accent"> {formatMoney(earned.amount, earned.currency, lang)}.</span>}
                 </p>
@@ -101,7 +101,7 @@ export default function Home() {
         <Link href="/products" className="flex items-center gap-3 rounded-md border border-line bg-card p-3.5 transition hover:border-deep/30 lg:gap-4 lg:p-6">
           <Icon name="pack" size={26} className="shrink-0 text-deep" />
           <span className="min-w-0">
-            <span className="block font-display text-[17px] font-bold leading-tight text-deep lg:text-[22px]">{t("navProducts")}</span>
+            <span className="block text-[17px] font-extrabold tracking-tight leading-tight text-deep lg:text-[22px]">{t("navProducts")}</span>
             <span className="block text-[13px] text-muted lg:text-[14px]">{t("productsCount", { n: listings.length })}</span>
           </span>
         </Link>
@@ -113,7 +113,7 @@ export default function Home() {
             )}
           </span>
           <span className="min-w-0">
-            <span className="block font-display text-[17px] font-bold leading-tight text-deep lg:text-[22px]">{t("navOrders")}</span>
+            <span className="block text-[17px] font-extrabold tracking-tight leading-tight text-deep lg:text-[22px]">{t("navOrders")}</span>
             <span className="block text-[13px] text-muted lg:text-[14px]">{toShip > 0 ? t("ordersToShip", { n: toShip }) : t("ordersNone")}</span>
           </span>
         </Link>
@@ -140,7 +140,7 @@ export default function Home() {
               <Icon name="bulb" size={18} />
               {t("tipTitle")}
             </p>
-            <p className="mt-2 font-voice text-[17px] italic leading-relaxed text-ink">{tip}</p>
+            <p className="mt-2 text-[17px] leading-relaxed text-ink">{tip}</p>
           </aside>
         </section>
       )}
@@ -156,7 +156,7 @@ export default function Home() {
             {t("navHelp")} →
           </Link>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 lg:gap-4">
           {PLATFORMS.map((p) => (
             <ChannelCard key={p.id} id={p.id} onSetup={setSetup} />
           ))}

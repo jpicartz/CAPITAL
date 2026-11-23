@@ -192,7 +192,7 @@ export function SellFlow() {
         <aside className="hidden lg:sticky lg:top-8 lg:mt-6 lg:block">
           {/* eslint-disable-next-line @next/next/no-img-element -- local data URL */}
           <img src={photo.thumb} alt="" className="aspect-[4/5] w-full border-b-4 border-accent object-cover" />
-          {draft && <p className="mt-3 font-voice text-[16px] italic text-muted">{draft.title[lang]}</p>}
+          {draft && <p className="mt-3 text-[16px] text-muted">{draft.title[lang]}</p>}
         </aside>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -298,7 +298,7 @@ function StepRail({ step }: { step: Step }) {
           aria-current={i === at ? "step" : undefined}
           className={`border-t-[3px] pt-1.5 ${i <= at ? "border-accent" : "border-line"}`}
         >
-          <span className={`font-display text-[17px] font-bold leading-none lg:text-[22px] ${i <= at ? "text-deep" : "text-muted/60"}`}>{i + 1}</span>
+          <span className={`text-[17px] font-extrabold tracking-tight leading-none lg:text-[22px] ${i <= at ? "text-deep" : "text-muted/60"}`}>{i + 1}</span>
           <span className={`mt-0.5 block truncate text-[11px] lg:text-[13px] ${i === at ? "font-semibold text-deep" : "text-muted"}`}>{t(r.label)}</span>
         </li>
       ))}
