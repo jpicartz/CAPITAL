@@ -17,7 +17,7 @@ It's also in **Settings → Demo tools**.
   sheath, a verijero, a hatchet) so Products and Resultados have a history. Also on
   the sign-up / log-in screens as **Usar cuenta de demo**. Demo password: `demo1234`.
   Raúl and the shop name are placeholders, and the product pictures are drawings:
-  swap in the real maker's name and photos if he agrees to be in the demo.
+  swap in the real maker's name and photos if they agree to be in the demo.
 - **Script**: what to say so the offline backup matches.
 - **Reset everything**: wipes listings and profile; keeps the saved backup.
 
@@ -44,8 +44,8 @@ cannot understand a different one.
 5. **Unas preguntas rápidas**. This is the judges' "smarter AI" point, so slow down:
    - **Tipo de producto: Cuchillos y herramientas**: it recognized what this is.
    - **Lo que ya me dijiste**: forged by hand, guayubira handle, leather sheath, two
-     available. It does not ask again about anything he said.
-   - It asks exactly what a knife buyer needs and he didn't say: **the steel** (tap
+     available. It does not ask again about anything already said.
+   - It asks exactly what a knife buyer needs and hasn't been told: **the steel** (tap
      *Acero al carbono*) and **the blade length** (type 14, cm).
    - To show the range, say what a different product gets: a dress is asked size and
      fabric, earrings the metal and the length, food the ingredients and allergens.
@@ -54,8 +54,8 @@ cannot understand a different one.
    Show the suggested price, the dots (each one is a real listing), **Ver los N
    productos** (tap one: it opens the real page), and **¿Cubre tus costos?** with
    materials, hours and the store fee. Say: *these are prices listed today, not
-   sales, and she decides.* Tap **Usar** or type your own.
-7. **Escribir mi anuncio** (~9 s). The listing uses her answers; **Datos clave** shows
+   sales, and the owner decides.* Tap **Usar** or type your own.
+7. **Escribir mi anuncio** (~9 s). The listing uses the owner's answers; **Datos clave** shows
    it has what buyers of this kind of product look for.
 8. **Escucharlo en voz alta**: the read-back in Spanish. Flip **ES → EN** at the top
    so the judges can read it. Flip back.
@@ -139,7 +139,7 @@ redeploy. Price research and the shipping guide follow the same setting.
   price is whatever the carrier charges at the counter. Pesos show as **$U** so
   nobody reads them as dollars.
 - Facebook Marketplace shipping is US-only; for a seller in Uruguay it's local pickup.
-  Shopify doesn't sell labels in Uruguay; the guide tells her to use a local carrier.
+  Shopify doesn't sell labels in Uruguay; the guide says to use a local carrier.
 
 ## Editing, deleting, food delivery
 

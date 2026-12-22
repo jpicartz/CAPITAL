@@ -2,7 +2,10 @@
 
 *Speak about what you sell. We help the world find it.*
 
-The pitch demo for CAPITAL (AIS competition, UN SDG 8; earlier drafts called it TradeBridge). A small-business owner
+**[Open the live demo](https://trade-bridge-virid.vercel.app)** and, on the sign-up or log-in screen, tap
+*Use demo account* (*Usar cuenta de demo*). Every screen is in Spanish and English.
+
+The pitch demo for CAPITAL (AIS Tech Challenge, UN SDG 8). A small-business owner
 photographs an item and describes it out loud. The AI works out what kind of product
 it is, asks the few questions a buyer of that product would ask, researches what
 similar products are listed for, and writes a marketplace-ready listing. When it
@@ -13,13 +16,16 @@ the sale, shipping labels and the results figures are simulated. The photo, the 
 the AI questions, the AI listing, the web price research, the read-back, the AI
 shipping guide and the "Help me" assistant are real.
 
-For running it on stage, see **[DEMO.md](DEMO.md)**.
+Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, zod and the Claude API.
+
+More detail: [PRODUCT.md](PRODUCT.md) (who it's for and the principles behind it),
+[DESIGN.md](DESIGN.md) (the design system) and [DEMO.md](DEMO.md) (running it on stage).
 
 ## Run it
 
 ```bash
 npm install
-echo 'ANTHROPIC_API_KEY=sk-ant-...' > .env.local   # this app's own key, not another app's
+cp .env.local.example .env.local   # then add your Anthropic API key
 npm run dev
 ```
 
@@ -30,7 +36,7 @@ the saved results in `src/lib/demo.ts` (or the product you saved at rehearsal).
 The writing model is `claude-sonnet-5-5`, picked for on-stage speed (8–10 s per
 listing; Opus 5.5 takes about 11 s). `TRADEBRIDGE_MODEL=claude-opus-5-5` switches to
 Opus. The quick first look and the results note run on `claude-haiku-5-5` (~3 s).
-Timings are in [DEMO.md](DEMO.md).
+Timings are in [DEMO.md](DEMO.md). (`TRADEBRIDGE_` is the project's earlier name.)
 
 ## How it fits together
 
