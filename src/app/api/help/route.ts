@@ -5,7 +5,7 @@ import { z } from "zod";
 import { ARTICLES } from "@/lib/knowledge";
 import { PLATFORMS } from "@/lib/platforms";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, ok, readRequest } from "@/lib/server/guard";
 import { isPlatformId } from "@/lib/types";
 
 /**
@@ -58,12 +58,9 @@ ${ARTICLES.map((a) => `<article id="${a.id}" platform="${a.platform}" title="${a
 const knownIds = new Set(ARTICLES.map((a) => a.id));
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 20)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 20, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { question, history, context, lang } = (body ?? {}) as Record<string, unknown>;
+  const { question, history, context, lang } = body;
 
   const q = cleanText(question, 500);
   if (q.length < 2) return fail(400, "Ask a question first");
@@ -99,10 +96,7 @@ export async function POST(request: Request) {
     .join("\n");
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = modelId();
   try {
@@ -120,14 +114,11 @@ export async function POST(request: Request) {
     const out = response.parsed_output;
     if (response.stop_reason === "max_tokens" || !out) return fail(502, "The AI response was incomplete");
 
-    return Response.json(
-      {
-        answer: out.answer,
-        source_ids: out.source_ids.filter((id) => knownIds.has(id)),
-        follow_ups: out.follow_ups.slice(0, 2),
-      },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return ok({
+      answer: out.answer,
+      source_ids: out.source_ids.filter((id) => knownIds.has(id)),
+      follow_ups: out.follow_ups.slice(0, 2),
+    });
   } catch (error) {
     console.error("Help answer failed:", error);
     return fail(upstreamStatus(error), "The AI could not answer");

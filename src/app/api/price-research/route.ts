@@ -5,7 +5,7 @@ import { summarize, type PriceComparable, type PriceResearch } from "@/lib/prici
 import { PRODUCT_TYPE_IDS, productType } from "@/lib/productTypes";
 import { PriceResearchSchema } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, ok, readRequest } from "@/lib/server/guard";
 
 /**
  * Price research: Claude searches the web for similar products on sale right
@@ -57,12 +57,9 @@ function linkKey(url: string): string | null {
 }
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 6)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 6, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { item, location, currency, stores } = (body ?? {}) as Record<string, unknown>;
+  const { item, location, currency, stores } = body;
 
   const i = (item ?? {}) as Record<string, unknown>;
   const name = cleanText(i.name, 80);
@@ -74,10 +71,7 @@ export async function POST(request: Request) {
   const sellsOn = (Array.isArray(stores) ? stores : []).slice(0, 9).map((s) => cleanText(s, 30)).filter(Boolean);
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = modelId();
   const started = Date.now();
@@ -161,10 +155,7 @@ export async function POST(request: Request) {
       source: "ai",
     };
 
-    return Response.json(
-      { research, model: response.model, ms: Date.now() - started, dropped: out.comparables.length - comparables.length },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return ok({ research, model: response.model, ms: Date.now() - started, dropped: out.comparables.length - comparables.length });
   } catch (error) {
     console.error("Price research failed:", error);
     return fail(upstreamStatus(error), "The AI could not research prices");

@@ -5,15 +5,16 @@ import { useSyncExternalStore } from "react";
 import type { AppState, Listing } from "./types";
 
 /*
-  The whole app's state, persisted to localStorage. There is no backend and no
-  account: this is a pitch demo, and the demo panel can wipe it between
-  rehearsals.
+  The whole app's state, persisted to localStorage. There is no backend, and
+  accounts exist only on this device: this is a pitch demo, and the demo panel
+  can wipe it between rehearsals.
 
   useSyncExternalStore gives server render and hydration the empty initial
   state, then switches to the stored state on the client without a
   set-state-in-effect round trip.
 */
 
+// The app's earlier name. Renaming the key would drop everyone's saved state.
 const KEY = "tradebridge:v1";
 
 const INITIAL: AppState = {

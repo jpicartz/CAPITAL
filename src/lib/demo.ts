@@ -38,7 +38,7 @@ export const DEMO_SCRIPT =
   "Es un cuchillo criollo que forjo yo a mano en mi taller de Montevideo. El mango es de madera de guayubira con remaches de bronce y viene con funda de cuero. Tengo dos disponibles.";
 
 /** What the understand step returned for the script: everything said is known; the steel and the blade length are asked. */
-export const GOLDEN_UNDERSTANDING: Understanding = {
+const GOLDEN_UNDERSTANDING: Understanding = {
   productType: "knives_tools",
   itemName: { es: "Cuchillo criollo forjado a mano", en: "Handmade criollo knife" },
   known: [

@@ -50,8 +50,12 @@ export function fallbackParams(model: string) {
 
 let client: Anthropic | null = null;
 
+/** The shared client, or null (and a line in the server log) when no key is set. */
 export function claude(): Anthropic | null {
-  if (!process.env.ANTHROPIC_API_KEY) return null;
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error("ANTHROPIC_API_KEY is not configured");
+    return null;
+  }
   client ??= new Anthropic();
   return client;
 }

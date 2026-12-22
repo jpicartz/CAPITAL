@@ -9,7 +9,7 @@ import { PLATFORM_IDS, type Listing, type PlatformStatus } from "@/lib/types";
 import { PlatformMark } from "./ui";
 
 /** The most advanced status across a listing's stores. */
-export function listingStatus(listing: Listing): PlatformStatus {
+function listingStatus(listing: Listing): PlatformStatus {
   const all = PLATFORM_IDS.map((p) => listing.platforms[p]).filter(Boolean);
   if (all.includes("sold")) return "sold";
   if (all.includes("shipped")) return "shipped";
@@ -24,7 +24,7 @@ const TONE: Record<PlatformStatus, string> = {
   guided: "bg-card/95 text-accent-ink",
 };
 
-export function StatusBadge({ status }: { status: PlatformStatus }) {
+function StatusBadge({ status }: { status: PlatformStatus }) {
   const t = useT();
   return <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold shadow-sm ${TONE[status]}`}>{t(`status_${status}`)}</span>;
 }

@@ -54,7 +54,7 @@ function seeded(seed: number): () => number {
 }
 
 /** Local midnight for a moment in time. */
-export function dayStart(time: number): number {
+function dayStart(time: number): number {
   const d = new Date(time);
   d.setHours(0, 0, 0, 0);
   return d.getTime();

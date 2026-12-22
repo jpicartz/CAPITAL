@@ -61,6 +61,17 @@ async function postJson<T>(url: string, body: unknown, signal: AbortSignal): Pro
   return (await res.json()) as T;
 }
 
+/** One attempt with a deadline, for the calls that have no saved example to fall back on. */
+async function postWithin<T>(timeoutMs: number, url: string, body: unknown): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await postJson<T>(url, body, controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function run<T>(
   call: (signal: AbortSignal) => Promise<T>,
   demo: T,
@@ -183,7 +194,7 @@ export function researchPrice(query: PriceQuery, profile: Profile | null): Promi
   return running;
 }
 
-/** The research already done for this item and currency in this session, if any. */
+/** Drop the saved request, so the next one searches the web again. */
 export function forgetPriceResearch(query: PriceQuery) {
   priceRuns.delete(priceKey(query));
 }
@@ -210,11 +221,7 @@ export function readResults(input: InsightInput): Promise<{ es: string; en: stri
   const key = JSON.stringify(input);
   let running = insights.get(key);
   if (!running) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20_000);
-    running = postJson<{ insight: { es: string; en: string } }>("/api/insights", input, controller.signal)
-      .then((r) => r.insight)
-      .finally(() => clearTimeout(timer));
+    running = postWithin<{ insight: { es: string; en: string } }>(20_000, "/api/insights", input).then((r) => r.insight);
     insights.set(key, running);
     running.catch(() => insights.delete(key));
   }
@@ -275,13 +282,7 @@ export async function askHelp(
   context: Record<string, string | undefined>,
   lang: "es" | "en",
 ): Promise<HelpAnswer> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30_000);
-  try {
-    return await postJson<HelpAnswer>("/api/help", { question, history, context, lang }, controller.signal);
-  } finally {
-    clearTimeout(timer);
-  }
+  return postWithin<HelpAnswer>(30_000, "/api/help", { question, history, context, lang });
 }
 
 /**
@@ -290,13 +291,7 @@ export async function askHelp(
  * wasn't updated.
  */
 export async function translateFields(from: "es" | "en", fields: { key: string; text: string }[]): Promise<Record<string, string>> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30_000);
-  try {
-    return (await postJson<{ translated: Record<string, string> }>("/api/translate", { from, fields }, controller.signal)).translated;
-  } finally {
-    clearTimeout(timer);
-  }
+  return (await postWithin<{ translated: Record<string, string> }>(30_000, "/api/translate", { from, fields })).translated;
 }
 
 /** "Improve with AI": a selling description in both languages, from the listing's own facts. */
@@ -308,11 +303,5 @@ export async function improveDescription(input: {
   category: string;
   business?: { name?: string; type?: string; location?: string };
 }): Promise<{ es: string; en: string }> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45_000);
-  try {
-    return (await postJson<{ description: { es: string; en: string } }>("/api/copywrite", input, controller.signal)).description;
-  } finally {
-    clearTimeout(timer);
-  }
+  return (await postWithin<{ description: { es: string; en: string } }>(45_000, "/api/copywrite", input)).description;
 }

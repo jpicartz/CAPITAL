@@ -43,7 +43,7 @@ const COUNTRY_WORDS: [RegExp, Country][] = [
   [/francia|france|alemania|germany|italia|italy|portugal|reino unido|united kingdom|\buk\b|holanda|netherlands|suiza|switzerland|suecia|sweden|irlanda|ireland|b[eé]lgica|belgium|austria|polonia|poland/i, "OTHER_EU"],
 ];
 
-export const US_STATES: Record<string, [number, number]> = {
+const US_STATES: Record<string, [number, number]> = {
   AL: [32.8, -86.8], AK: [61.4, -152.3], AZ: [34.2, -111.7], AR: [34.9, -92.4], CA: [37.2, -119.4], CO: [39.0, -105.5],
   CT: [41.6, -72.7], DE: [39.0, -75.5], DC: [38.9, -77.0], FL: [28.6, -82.4], GA: [32.7, -83.4], HI: [20.8, -156.3],
   ID: [44.4, -114.6], IL: [40.0, -89.2], IN: [39.9, -86.3], IA: [42.1, -93.5], KS: [38.5, -98.4], KY: [37.5, -85.3],
@@ -245,7 +245,7 @@ function miles(a: [number, number], b: [number, number]): number {
  * USPS prices by "zone", which is set by distance between the two ZIP codes.
  * Without ZIPs, estimate it from the two states (or the same city), and say so.
  */
-export function uspsZone(from: Place, to: Place): number {
+function uspsZone(from: Place, to: Place): number {
   if (from.text.split(",")[0].trim().toLowerCase() === to.text.split(",")[0].trim().toLowerCase()) return 1;
   if (!from.state || !to.state) return 5;
   if (from.state === to.state) return 3;

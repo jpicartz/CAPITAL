@@ -52,7 +52,7 @@ export function comparableTitle(c: PriceComparable, lang: "es" | "en"): string {
   return typeof c.title === "string" ? c.title : c.title[lang];
 }
 
-export function median(values: number[]): number | null {
+function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
@@ -60,7 +60,7 @@ export function median(values: number[]): number | null {
 }
 
 /** A price people actually type: 4,480 -> 4,500; 233 -> 230; 28.4 -> 28. */
-export function roundPrice(value: number): number {
+function roundPrice(value: number): number {
   if (value >= 2000) return Math.round(value / 100) * 100;
   if (value >= 200) return Math.round(value / 10) * 10;
   if (value >= 50) return Math.round(value / 5) * 5;

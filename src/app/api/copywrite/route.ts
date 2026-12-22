@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
 import { COPY_RULES } from "@/lib/server/copy";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, ok, readRequest } from "@/lib/server/guard";
 
 /**
  * "Improve with AI": rewrite a product description as selling copy, in both
@@ -27,12 +27,9 @@ const SYSTEM = `You improve product descriptions for small-business owners selli
 ${COPY_RULES}`;
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 20)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 20, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { lang, title, description, details, category, business } = (body ?? {}) as Record<string, unknown>;
+  const { lang, title, description, details, category, business } = body;
 
   const desc = typeof description === "string" ? description.trim().slice(0, 3000) : "";
   const name = cleanText(title, 160);
@@ -50,10 +47,7 @@ export async function POST(request: Request) {
   ].join("\n");
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = modelId();
   try {
@@ -70,7 +64,7 @@ export async function POST(request: Request) {
     if (response.stop_reason === "refusal") return fail(422, "The AI declined this text");
     const out = response.parsed_output;
     if (response.stop_reason === "max_tokens" || !out) return fail(502, "The AI response was incomplete");
-    return Response.json({ description: out }, { headers: { "Cache-Control": "no-store" } });
+    return ok({ description: out });
   } catch (error) {
     console.error("Copywriting failed:", error);
     return fail(upstreamStatus(error), "The AI could not write the description");

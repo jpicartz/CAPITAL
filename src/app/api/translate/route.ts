@@ -2,7 +2,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, ok, readRequest } from "@/lib/server/guard";
 
 /**
  * Keeps both languages of an edited listing in step. The owner edits in the
@@ -23,12 +23,9 @@ const TranslationSchema = z.object({
 const SYSTEM = `You translate a small business owner's product listing between Spanish and English for online marketplaces. Translate meaning, not word for word, keeping the owner's plain, warm tone. Spanish is neutral Latin American. Do not add, remove or embellish facts: no new materials, sizes, claims or prices. Keep numbers and units as written (add an inch conversion in English only if the source already gives centimeters and it's a size). Return every input key exactly once, with its translated text.`;
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 20)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 20, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { from, fields } = (body ?? {}) as Record<string, unknown>;
+  const { from, fields } = body;
   if (from !== "es" && from !== "en") return fail(400, "Unknown language");
   if (!Array.isArray(fields) || fields.length === 0 || fields.length > 30) return fail(400, "Nothing to translate");
 
@@ -41,10 +38,7 @@ export async function POST(request: Request) {
   if (input.length === 0) return fail(400, "Nothing to translate");
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = modelId();
   try {
@@ -70,7 +64,7 @@ export async function POST(request: Request) {
     // Only keys we sent come back.
     const wanted = new Set(input.map((f) => f.key));
     const translated = Object.fromEntries(out.fields.filter((f) => wanted.has(f.key)).map((f) => [f.key, f.text]));
-    return Response.json({ translated }, { headers: { "Cache-Control": "no-store" } });
+    return ok({ translated });
   } catch (error) {
     console.error("Translation failed:", error);
     return fail(upstreamStatus(error), "The AI could not translate");

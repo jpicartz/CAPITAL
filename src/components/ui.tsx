@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 
@@ -284,14 +283,6 @@ export function StepDots({ total, current }: { total: number; current: number })
 
 export function Card({ children, className = "", flush = false }: { children: ReactNode; className?: string; flush?: boolean }) {
   return <div className={`rounded-2xl border border-line bg-card ${flush ? "overflow-hidden" : "p-4"} ${className}`}>{children}</div>;
-}
-
-export function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className={btn.quiet}>
-      {children}
-    </Link>
-  );
 }
 
 /** "Don't get it? Ask" — opens Help me with a question already filled in. */

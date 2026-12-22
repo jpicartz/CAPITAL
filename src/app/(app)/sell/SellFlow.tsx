@@ -332,6 +332,7 @@ function PhotoStep({
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const [unreadable, setUnreadable] = useState(false);
 
   return (
     <section className="rise flex flex-1 flex-col">
@@ -347,13 +348,21 @@ function PhotoStep({
           e.target.value = "";
           if (!file) return;
           setBusy(true);
+          setUnreadable(false);
           try {
             onPhoto(await preparePhoto(file));
+          } catch {
+            setUnreadable(true);
           } finally {
             setBusy(false);
           }
         }}
       />
+      {unreadable && (
+        <p role="alert" className="mt-3 text-[15px] font-semibold text-accent-ink">
+          {t("photoUnreadable")}
+        </p>
+      )}
 
       {photo ? (
         <>

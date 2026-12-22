@@ -2,7 +2,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
 import { InsightSchema } from "@/lib/schema";
 import { claude, fastModelId, upstreamStatus } from "@/lib/server/claude";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, ok, readRequest } from "@/lib/server/guard";
 
 /**
  * The note on the Resultados screen: what the period's numbers show, and one
@@ -46,28 +46,21 @@ function rows(value: unknown) {
 }
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 10)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 10, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const b = (body ?? {}) as Record<string, unknown>;
-  const stores = rows(b.stores);
-  const products = rows(b.products);
+  const stores = rows(body.stores);
+  const products = rows(body.products);
   if (stores.length === 0) return fail(400, "No results to read");
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
-  const previous = b.previous && typeof b.previous === "object" ? (b.previous as Record<string, unknown>) : null;
+  const previous = body.previous && typeof body.previous === "object" ? (body.previous as Record<string, unknown>) : null;
   const list = (items: typeof stores) =>
     items.map((r) => `- ${r.name}: ${r.visits} visits, ${r.sales} sales${r.on.length ? ` (already on: ${r.on.join(", ")})` : ""}`).join("\n");
   const text = [
-    `Period: the last ${count(b.range) || 7} days`,
-    `Total: ${count(b.visits)} visits, ${count(b.sales)} sales`,
+    `Period: the last ${count(body.range) || 7} days`,
+    `Total: ${count(body.visits)} visits, ${count(body.sales)} sales`,
     previous ? `The same number of days before that: ${count(previous.visits)} visits, ${count(previous.sales)} sales` : "No earlier period to compare with.",
     `By store:\n${list(stores)}`,
     products.length ? `By product:\n${list(products)}` : "",
@@ -85,10 +78,7 @@ export async function POST(request: Request) {
     });
     if (response.stop_reason !== "end_turn" || !response.parsed_output) return fail(502, "The AI response was incomplete");
     const { es, en } = response.parsed_output.insight;
-    return Response.json(
-      { insight: { es: cleanText(es, 400), en: cleanText(en, 400) } },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return ok({ insight: { es: cleanText(es, 400), en: cleanText(en, 400) } });
   } catch (error) {
     console.error("Insight failed:", error);
     return fail(upstreamStatus(error), "The AI could not read the results");

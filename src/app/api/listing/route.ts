@@ -4,7 +4,7 @@ import { PRODUCT_TYPE_IDS, productType } from "@/lib/productTypes";
 import { ListingDraftSchema, normalizeDraft, type ListingDraft } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
 import { COPY_RULES } from "@/lib/server/copy";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, isBase64, ok, readRequest } from "@/lib/server/guard";
 
 /**
  * The listening agent: photo + the owner's own words -> one master listing.
@@ -111,16 +111,11 @@ function settle(draft: ListingDraft, asked: Asked | null): ListingDraft {
 }
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 12)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 12, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { image, transcript, profile, interview } = (body ?? {}) as Record<string, unknown>;
+  const { image, transcript, profile, interview } = body;
 
-  if (typeof image !== "string" || !/^[A-Za-z0-9+/=]+$/.test(image.slice(0, 200))) {
-    return fail(400, "A JPEG photo is required");
-  }
+  if (!isBase64(image)) return fail(400, "A JPEG photo is required");
   const words = cleanText(transcript, 2000);
   if (words.length < 3) return fail(400, "Describe the item first");
 
@@ -136,10 +131,7 @@ export async function POST(request: Request) {
   const asked = readInterview(interview);
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = modelId();
   const started = Date.now();
@@ -172,10 +164,7 @@ export async function POST(request: Request) {
       return fail(502, "The AI response was incomplete");
     }
 
-    return Response.json(
-      { draft: settle(normalizeDraft(response.parsed_output), asked), model: response.model, ms: Date.now() - started },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return ok({ draft: settle(normalizeDraft(response.parsed_output), asked), model: response.model, ms: Date.now() - started });
   } catch (error) {
     console.error("Listing generation failed:", error);
     return fail(upstreamStatus(error), "The AI could not build the listing");

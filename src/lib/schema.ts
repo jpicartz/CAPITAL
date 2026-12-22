@@ -20,7 +20,7 @@ const Bilingual = z.object({
   en: z.string(),
 });
 
-export const ATTRIBUTE_KEYS = [
+const ATTRIBUTE_KEYS = [
   "material",
   "color",
   "dimensions",
@@ -32,7 +32,7 @@ export const ATTRIBUTE_KEYS = [
   "allergens",
 ] as const;
 
-export const MISSING_FIELDS = [
+const MISSING_FIELDS = [
   "price",
   "dimensions",
   "material",
@@ -77,7 +77,7 @@ export const ListingDraftSchema = z.object({
 export type ListingDraft = z.infer<typeof ListingDraftSchema>;
 export type MissingField = string;
 
-export const STEP_KINDS = ["pack", "measure", "label", "dropoff", "message", "confirm"] as const;
+const STEP_KINDS = ["pack", "measure", "label", "dropoff", "message", "confirm"] as const;
 
 export const ShipGuideSchema = z.object({
   steps: z.array(

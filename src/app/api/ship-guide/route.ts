@@ -4,7 +4,7 @@ import { articlesFor } from "@/lib/knowledge";
 import { isDelivery, platformMeta } from "@/lib/platforms";
 import { ShipGuideSchema, normalizeGuide } from "@/lib/schema";
 import { claude, fallbackParams, modelId, upstreamStatus } from "@/lib/server/claude";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, ok, readRequest } from "@/lib/server/guard";
 import { isPlatformId } from "@/lib/types";
 
 /**
@@ -53,12 +53,9 @@ safety_tip is about protecting the seller from scams or mistakes (for example: $
 }
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 12)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 12, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { platform, item, sale, profile } = (body ?? {}) as Record<string, unknown>;
+  const { platform, item, sale, profile } = body;
 
   if (!isPlatformId(platform)) return fail(400, "Unknown platform");
   const i = (item ?? {}) as Record<string, unknown>;
@@ -83,10 +80,7 @@ export async function POST(request: Request) {
   ].join("\n");
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = modelId();
   const started = Date.now();
@@ -119,10 +113,7 @@ export async function POST(request: Request) {
       step.source_ids = step.source_ids.filter((id) => knownIds.has(id));
     }
 
-    return Response.json(
-      { guide, model: response.model, ms: Date.now() - started },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return ok({ guide, model: response.model, ms: Date.now() - started });
   } catch (error) {
     console.error("Ship guide generation failed:", error);
     return fail(upstreamStatus(error), "The AI could not build the shipping guide");

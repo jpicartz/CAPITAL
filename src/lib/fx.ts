@@ -41,7 +41,7 @@ export function loadRates(): Promise<Rates> {
 }
 
 /** How many units of `to` one unit of `from` buys. */
-export function rateBetween(from: string, to: string, rates: Rates): number | null {
+function rateBetween(from: string, to: string, rates: Rates): number | null {
   const a = rates.rates[from];
   const b = rates.rates[to];
   return a && b ? b / a : null;
@@ -51,7 +51,7 @@ export function rateBetween(from: string, to: string, rates: Rates): number | nu
 const WHOLE = new Set(["UYU", "ARS", "CLP", "COP", "MXN", "PYG", "JPY"]);
 
 /** A converted price as someone would actually write it: $U 7,880 not 7,883.4; US$ 196 not 196.43; US$ 24.90 stays. */
-export function tidyPrice(value: number, currency: string): number {
+function tidyPrice(value: number, currency: string): number {
   if (WHOLE.has(currency)) return value >= 1000 ? Math.round(value / 10) * 10 : Math.round(value);
   return value >= 100 ? Math.round(value) : Math.round(value * 100) / 100;
 }

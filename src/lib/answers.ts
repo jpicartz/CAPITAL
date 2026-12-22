@@ -34,11 +34,7 @@ export function localCurrency(profile: Profile | null): string {
 export function currencyFor(text: string, profile: Profile | null): string {
   if (/d[oó]lar|dollar|usd|us\$|u\$s/i.test(text)) return "USD";
   if (/euro/i.test(text)) return "EUR";
-  if (profile?.currency) return profile.currency;
-  for (const [pattern, code] of CURRENCY_BY_COUNTRY) {
-    if (pattern.test(profile?.location ?? "")) return code;
-  }
-  return "USD";
+  return profile?.currency || localCurrency(profile);
 }
 
 /**

@@ -19,7 +19,7 @@ export interface Bi {
   en: string;
 }
 
-export const FIELD_KINDS = ["choice", "multi", "number", "dimensions", "yesno", "text"] as const;
+const FIELD_KINDS = ["choice", "multi", "number", "dimensions", "yesno", "text"] as const;
 export type FieldKind = (typeof FIELD_KINDS)[number];
 
 export interface PlaybookField {
@@ -650,7 +650,7 @@ export interface Interview {
   price?: { amount: number; currency: string };
 }
 
-export const MAX_QUESTIONS = 4;
+const MAX_QUESTIONS = 4;
 
 /** A question as the AI proposes it: any of it may be missing or off-list. */
 export interface ProposedQuestion {

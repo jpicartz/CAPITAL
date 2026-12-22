@@ -104,6 +104,7 @@ export function ListingEditor({
     }
   };
   const [photo, setPhoto] = useState<string | null>(null);
+  const [unreadable, setUnreadable] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [improving, setImproving] = useState(false);
@@ -220,7 +221,13 @@ export function ListingEditor({
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file) setPhoto((await preparePhoto(file)).thumb);
+            if (!file) return;
+            setUnreadable(false);
+            try {
+              setPhoto((await preparePhoto(file)).thumb);
+            } catch {
+              setUnreadable(true);
+            }
           }}
         />
         <button type="button" className={btn.ghost} onClick={() => photoInput.current?.click()}>
@@ -228,6 +235,11 @@ export function ListingEditor({
           {t("changePhoto")}
         </button>
       </div>
+      {unreadable && (
+        <p role="alert" className="-mt-2 text-[15px] font-semibold text-accent-ink">
+          {t("photoUnreadable")}
+        </p>
+      )}
 
       <div className="flex items-center gap-3">
         <span className="text-[14px] font-semibold text-muted">{t("editingIn")}</span>

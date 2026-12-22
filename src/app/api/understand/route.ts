@@ -3,7 +3,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { PRODUCT_TYPE_IDS, planQuestions, taxonomyForPrompt, type Understanding } from "@/lib/productTypes";
 import { UnderstandSchema } from "@/lib/schema";
 import { claude, fastModelId, upstreamStatus } from "@/lib/server/claude";
-import { cleanText, fail, rateLimited, readJson, requestAllowed } from "@/lib/server/guard";
+import { cleanText, fail, isBase64, ok, readRequest } from "@/lib/server/guard";
 
 /**
  * The first look: photo + the owner's words -> what kind of product this is,
@@ -45,16 +45,11 @@ Rules:
 - Only ask what changes a buyer's decision. Fewer good questions beat more.`;
 
 export async function POST(request: Request) {
-  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
-  if (rateLimited(request, 12)) return fail(429, "Too many requests");
-
-  const body = await readJson(request, MAX_BODY_BYTES);
+  const body = await readRequest(request, { perMinute: 12, maxBytes: MAX_BODY_BYTES });
   if (body instanceof Response) return body;
-  const { image, transcript, profile } = (body ?? {}) as Record<string, unknown>;
+  const { image, transcript, profile } = body;
 
-  if (typeof image !== "string" || !/^[A-Za-z0-9+/=]+$/.test(image.slice(0, 200))) {
-    return fail(400, "A JPEG photo is required");
-  }
+  if (!isBase64(image)) return fail(400, "A JPEG photo is required");
   const words = cleanText(transcript, 2000);
   if (words.length < 3) return fail(400, "Describe the item first");
 
@@ -66,10 +61,7 @@ export async function POST(request: Request) {
   ].join("\n");
 
   const client = claude();
-  if (!client) {
-    console.error("ANTHROPIC_API_KEY is not configured");
-    return fail(503, "AI not configured");
-  }
+  if (!client) return fail(503, "AI not configured");
 
   const model = fastModelId();
   const started = Date.now();
@@ -115,10 +107,7 @@ export async function POST(request: Request) {
       priceKnown: knownFields.has("price"),
     };
 
-    return Response.json(
-      { understanding, model: response.model, ms: Date.now() - started },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return ok({ understanding, model: response.model, ms: Date.now() - started });
   } catch (error) {
     console.error("Understand failed:", error);
     return fail(upstreamStatus(error), "The AI could not read the item");

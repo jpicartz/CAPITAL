@@ -1,6 +1,5 @@
 /*
-  Request gating shared by the AI routes. Carried over from Cortex's coach
-  route, which learned it from VitalQuest's proxy:
+  Request gating shared by the API routes:
 
   - the routes take DATA, never prompts, so they can't be used as a free
     general-purpose Claude endpoint by anyone reading the client bundle;
@@ -38,11 +37,13 @@ const hits = new Map<string, { count: number; resetAt: number }>();
 
 export function rateLimited(request: Request, limit: number, windowMs = 60_000): boolean {
   const pick = (value: string | null) => (value ?? "").split(",")[0].trim();
-  const key =
+  const visitor =
     pick(request.headers.get("x-vercel-forwarded-for")) ||
     pick(request.headers.get("x-real-ip")) ||
     pick(request.headers.get("x-forwarded-for")) ||
     "unknown";
+  // Counted per route: each has its own limit, so asking for help must not use up price research.
+  const key = `${new URL(request.url).pathname}|${visitor}`;
 
   const now = Date.now();
   if (hits.size > 5000) {
@@ -61,8 +62,13 @@ export function fail(status: number, message: string) {
   return Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+/** A successful answer. Never cached: every one is specific to its request. */
+export function ok(body: unknown) {
+  return Response.json(body, { headers: { "Cache-Control": "no-store" } });
+}
+
 /** Read and size-check a JSON body. content-length is absent under chunked encoding. */
-export async function readJson(request: Request, maxBytes: number): Promise<unknown | Response> {
+async function readJson(request: Request, maxBytes: number): Promise<unknown | Response> {
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > maxBytes) return fail(413, "Request too large");
   try {
@@ -72,6 +78,25 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
   } catch {
     return fail(400, "Invalid JSON");
   }
+}
+
+/**
+ * The checks every AI route makes before looking at its own fields: same
+ * origin, rate limit, body size. Returns the body, or the refusal to send back.
+ */
+export async function readRequest(
+  request: Request,
+  { perMinute, maxBytes }: { perMinute: number; maxBytes: number },
+): Promise<Record<string, unknown> | Response> {
+  if (!requestAllowed(request)) return fail(403, "Forbidden origin");
+  if (rateLimited(request, perMinute)) return fail(429, "Too many requests");
+  const body = await readJson(request, maxBytes);
+  return body instanceof Response ? body : ((body ?? {}) as Record<string, unknown>);
+}
+
+/** A base64 payload, not a URL: the API key must not be usable to fetch arbitrary addresses. */
+export function isBase64(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9+/=]+$/.test(value.slice(0, 200));
 }
 
 export function cleanText(value: unknown, max: number): string {

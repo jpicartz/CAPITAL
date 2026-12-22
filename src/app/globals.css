@@ -17,7 +17,6 @@
   --ink: #1b2340;
   --muted: #5a6378;
   --deep: #1e2b4f;
-  --deep-2: #2c3e61;
   --teal: #2b5797;
   --teal-soft: #c9d3e6;
   --accent: #dab365;
@@ -44,7 +43,6 @@
   --color-card: var(--card);
   --color-line: var(--line);
   --color-active: var(--active);
-  --color-deep-2: var(--deep-2);
   --font-sans: var(--font-body);
   /* The deck uses near-square corners; the app's rounded-2xl/3xl were the bubbly default. */
   --radius-lg: 0.25rem;
